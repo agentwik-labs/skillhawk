@@ -104,6 +104,7 @@ async function* lines(file) {
 export async function scanSession(file, source) {
   let project = source === 'claude' ? projectName(path.basename(path.dirname(file))) : 'codex';
   let cwd = null;
+  let key = null;
   let branch = null;
   const prompts = [];
   const corrections = [];
@@ -119,7 +120,8 @@ export async function scanSession(file, source) {
       cwd = rec.cwd || rec.payload.cwd;
       branch = rec.gitBranch || rec.payload?.git?.branch || null;
       project = repoOf(cwd) || project;
-      for (const c of corrections) c.project = project;
+      key = repoKey(cwd);
+      for (const c of corrections) { c.project = project; c.repoKey = key; }
     }
     let human = null;
     if (source === 'claude') {
@@ -160,8 +162,9 @@ export async function scanSession(file, source) {
     tools = [];
     sinceAsk = 0;
   }
-  for (const d of decisions) d.project = project;
-  return { prompts, corrections, asks, decisions, project, branch, cwd: cwd ? redact(cwd) : null };
+  for (const d of decisions) { d.project = project; d.repoKey = key; }
+  for (const c of corrections) c.repoKey ??= key;
+  return { prompts, corrections, asks, decisions, project, repoKey: key, branch, cwd: cwd ? redact(cwd) : null };
 }
 
 // Resolve a session's working folder to its git repository name. Worktrees point back to their main repository
@@ -191,6 +194,34 @@ export function repoOf(cwd) {
   if (!name) name = path.basename(cwd) || null;
   repoMemo.set(cwd, name);
   return name;
+}
+
+// A repo's identity across clones and worktrees: its git remote (origin first), normalised so ssh and https forms of
+// one URL agree; with no remote, "name:<repo root folder>". Null when the folder is not in a repo and does not exist.
+const keyMemo = new Map();
+export function normaliseRemote(url) {
+  return String(url).trim().replace(/^[a-z+]+:\/\//i, '').replace(/^[^@/]+@/, '').replace(/^([^/:]+):(?!\d+\/)/, '$1/').replace(/:\d+\//, '/').replace(/\.git\/?$/, '').replace(/\/+$/, '').toLowerCase();
+}
+export function repoKey(cwd) {
+  if (!cwd) return null;
+  if (keyMemo.has(cwd)) return keyMemo.get(cwd);
+  let key = null;
+  for (let dir = cwd, i = 0; i < 12 && dir && dir !== path.dirname(dir); i++, dir = path.dirname(dir)) {
+    const git = path.join(dir, '.git');
+    let st; try { st = fs.statSync(git); } catch { continue; }
+    let gitDir = git;
+    if (!st.isDirectory()) {
+      // a worktree: .git is "gitdir: <main>/.git/worktrees/<name>", and the remotes live in <main>/.git/config
+      try { const m = /gitdir:\s*(.+)/.exec(fs.readFileSync(git, 'utf8')); if (m) { const g = path.resolve(dir, m[1].trim()); gitDir = /[/\\]worktrees[/\\][^/\\]+$/.test(g) ? path.dirname(path.dirname(g)) : g; } } catch { /* unreadable */ }
+    }
+    let config = ''; try { config = fs.readFileSync(path.join(gitDir, 'config'), 'utf8'); } catch { /* none */ }
+    const remotes = [...config.matchAll(/\[remote\s+"([^"]+)"\][^[]*?\burl\s*=\s*(\S+)/g)].map((m) => [m[1], m[2]]);
+    const url = (remotes.find(([n]) => n === 'origin') || remotes[0])?.[1];
+    key = url ? normaliseRemote(url) : `name:${path.basename(path.basename(gitDir) === '.git' ? path.dirname(gitDir) : dir).toLowerCase()}`;
+    break;
+  }
+  keyMemo.set(cwd, key);
+  return key;
 }
 
 export function projectName(dir) {

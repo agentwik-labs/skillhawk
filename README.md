@@ -33,6 +33,17 @@ week (`usage`, with caps learned from your own limit hits), sessions stuck on a 
 agent work across every worktree (`snapshot` saves it in hidden git refs without touching your files; `restore` brings
 it back as a new branch), clutter (`tidy`: merged worktrees, stale `node_modules`, forgotten dev servers, old logs,
 listed until you say `--yes`) and keys that ended up in your agent logs (`logs-secrets`, `--redact`).
+
+**Check the agent's work and its rules:** `npx skillhawk done --run` says whether "done" is true (deleted or skipped tests,
+fewer assertions, assertions that cannot fail, a test script or CI step that can no longer fail, then runs the tests);
+as a Claude Code Stop hook (`skillhawk done --hook`) it sends the agent back to work instead of letting it stop.
+`npx skillhawk permissions` lints Claude Code and Codex permission rules that look narrow but are not.
+
+Turn on the done gate for a project in `.claude/settings.json` (it runs the tests at each stop; add `--no-run` to skip them):
+
+```json
+{ "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "npx -y skillhawk done --hook" } ] } ] } }
+```
 Skillhawk Autopilot (paid) runs all of it for you: per problem you choose once whether it tells you, prepares the fix
 or does it, and every action is logged with an undo.
 

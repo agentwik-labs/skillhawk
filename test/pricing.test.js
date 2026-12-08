@@ -26,7 +26,7 @@ test('waitlist cards say so, and Watch matches src/plans.js PREORDERS', () => {
 });
 
 test('listed prices match src/plans.js', () => {
-  for (const p of PRICING.plans.filter((x) => !x.inquiry && PLANS[x.id])) {
+  for (const p of PRICING.plans.filter((x) => !x.inquiry && !x.perSeatUsd && PLANS[x.id])) { // per-seat Teams is checked against PREORDERS.teams below
     const src = PLANS[p.id];
     assert.ok(src, `unknown plan ${p.id}`);
     assert.equal(p.name, src.name, p.id);
@@ -35,16 +35,17 @@ test('listed prices match src/plans.js', () => {
   }
 });
 
-test('Teams has no price and points to the inquiry form', () => {
-  const t = PRICING.plans.find((p) => p.id === 'team');
-  assert.equal(t.inquiry, true);
-  assert.equal(t.monthlyUsd, null);
-  assert.doesNotMatch(`${t.price} ${t.per} ${t.blurb}`, /\$\d/);
-  assert.equal(t.cta.href, '#/teams');
+test('Teams card matches src/plans.js PREORDERS.teams and says what is built and what is not', () => {
+  const t = PRICING.plans.find((p) => p.id === 'team'), P = PREORDERS.teams;
+  assert.equal(t.price, `$${P.perSeatUsd}`);
+  assert.match(t.per, new RegExp(`\\$${P.annualPerSeatUsd} billed yearly`));
+  assert.match(t.per, new RegExp(`${P.minSeats} seats minimum; \\$${P.capUsd} a month covers up to ${P.capSeats}`));
+  assert.ok(t.items.every((i) => /^(Built|Building): /.test(i)), 'every Teams item says Built or Building');
+  assert.match(t.cta.href, /^mailto:hello@skillhawk\.ai\?subject=Skillhawk%20Teams%20waitlist/);
 });
 
 test('heading states the Watch price', () => {
-  assert.equal(PRICING.heading, `Free now. Autopilot: $${PREORDERS.watch.foundingUsd} a month.`);
+  assert.equal(PRICING.heading, `Free now. Autopilot $${PREORDERS.watch.foundingUsd}, Teams $${PREORDERS.teams.perSeatUsd}.`);
   const w = PRICING.plans.find((p) => p.id === 'watch');
   assert.match(w.per, new RegExp(`first ${PREORDERS.watch.foundingLimit}`), 'the founding limit is stated on the card');
 });

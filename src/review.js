@@ -34,7 +34,10 @@ const STOP = new Set(('a an the and or but of to in on for with by at from as is
   'if then than so not no do does did can could should would will may might must have has had into out up down over under about via per each any all ' +
   'use used using when whenever skill skills user users agent agents ask asked asking task tasks also such other more most only same just like need needs').split(' '));
 const NEG = /\b(?:never|don'?t|do not|must not|should not|shouldn'?t|avoid|cannot|can'?t|forbidden|prohibited|no\b[^.]{0,12}\bwithout)\b/i;
-const POS = /\b(?:always|must|required|requires?|every|ensure|make sure|only)\b/i;
+const POS = /\b(?:always|must|required|ensure|make sure)\b/i;
+// "every", "only", "requires" make an instruction ("Squash every PR") but not a description ("The review step checks every file")
+const POS_WEAK = /\b(?:every|only|requires?)\b/i;
+const DESCRIBES = /^(?:the|this|that|these|those|it|its|we|they|our|their|a|an|each|all|there|here|which|who|what|same|followed|after)\b/i;
 const POLARITY_WORDS = new Set(['never', 'dont', 'do', 'not', 'must', 'should', 'shouldnt', 'avoid', 'cannot', 'cant', 'without', 'always', 'required', 'require', 'requires', 'every', 'prefer', 'ensure', 'make', 'sure', 'forbidden', 'prohibited']);
 
 const stem = (w) => w.replace(/(?:ing|ed|es|s)$/, (m) => (w.length - m.length >= 3 ? '' : m));
@@ -125,6 +128,7 @@ function mapValidation(kind, msg, lines, fmLines) {
 function polarityOf(text) {
   if (NEG.test(text)) return 'neg';
   if (POS.test(text)) return 'pos';
+  if (POS_WEAK.test(text) && !DESCRIBES.test(text.trim())) return 'pos';
   return null;
 }
 function lineTokens(text) {
@@ -137,10 +141,12 @@ const subjectOf = (x) => new Set([...x.tok].filter((w) => !GENERIC.has(w) && w.l
 /** Near-identical wording (a repeated rule), whatever the polarity words say. */
 export function nearDuplicate(a, b) {
   if (a.text.length < 25 || b.text.length < 25) return false;
+  if (a.pol && b.pol && a.pol !== b.pol) return false; // "always X" and "never X" are a contradiction, not a repeat
   const sa = subjectOf(a); const sb = subjectOf(b);
   if (sa.size < 3 || sb.size < 3) return false;
   let n = 0; for (const x of sa) if (sb.has(x)) n++;
-  return jaccard(sa, sb) >= 0.8 || (Math.min(sa.size, sb.size) >= 4 && n / Math.min(sa.size, sb.size) >= 0.9);
+  const ratio = Math.min(sa.size, sb.size) / Math.max(sa.size, sb.size);
+  return jaccard(sa, sb) >= 0.8 || (Math.min(sa.size, sb.size) >= 4 && ratio >= 0.75 && n / Math.min(sa.size, sb.size) >= 0.9);
 }
 /** 'strong' | 'possible' | null. Same specific subject with opposite polarity; scoped rules count for less. */
 function opposed(a, b, minShared) {
@@ -153,20 +159,24 @@ function opposed(a, b, minShared) {
   const cover = shared / Math.min(sa.size, sb.size);
   if (cover < 0.8) return null;
   if (nearDuplicate(a, b)) return null;
-  return cover === 1 && !(isScoped(a) && isScoped(b)) && Math.min(sa.size, sb.size) <= 3 ? 'strong' : 'possible';
+  return cover === 1 && !(isScoped(a) && isScoped(b)) && (Math.min(sa.size, sb.size) <= 3 || jaccard(sa, sb) >= 0.8) ? 'strong' : 'possible';
 }
 const TAB_SPACE = [/\btabs?\b/i, /\b(?:\d-)?spaces?\b|\bspace[- ]indent/i];
+// "the Warnings tab" or "--max-old-space-size" is not an indentation rule; the line has to be about indenting
+const INDENT = /\bindent|\b(?:use|uses|using|prefer|with)\s+(?:hard\s+|soft\s+)?(?:tabs|\d+\s*spaces?|spaces)\b|\b\d[- ]space\b|\btab (?:width|size|stops?)\b/i;
 export function instructionLines(lines, fenced, from) {
   const out = [];
+  const labelOfCode = (i) => { if (!/:\s*$/.test(lines[i])) return false; let j = i + 1; while (j < lines.length && !lines[j].trim()) j++; return fenced.has(j); };
   lines.forEach((l, i) => {
-    if (i < from || fenced.has(i) || /^\s*(?:\||#|<!--)/.test(l) || !l.trim()) return;
-    const clean = l.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/[*_`]/g, '').trim();
+    if (i < from || fenced.has(i) || /^\s*(?:\||#|<!--)/.test(l) || !l.trim() || labelOfCode(i)) return;
+    const clean = l.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/`[^`]*`/g, ' ').replace(/\bhttps?:\/\/\S+/g, ' ').replace(/[*_`]/g, '').trim();
     for (const clause of clean.split(/(?<=[.!?;:])\s+|\s+(?:but|however|though)\s+/)) {
       const text = clause.trim().replace(/[;:]$/, '');
       if (text.length < 8) continue;
       const tok = lineTokens(text);
       if (!tok.size) continue;
-      out.push({ line: i + 1, text, pol: polarityOf(text), tok, tabs: TAB_SPACE.map((r) => r.test(text)) });
+      const indent = INDENT.test(text);
+      out.push({ line: i + 1, text, pol: polarityOf(text), tok, tabs: TAB_SPACE.map((r) => indent && r.test(text)) });
     }
   });
   return out;
@@ -195,15 +205,22 @@ export function reviewFiles(files, dir = '.') {
   for (const e of v.errors) add(mapValidation('error', e, lines, fmLines));
   for (const w of v.warnings) add(mapValidation('warning', w, lines, fmLines));
 
+  // A path the skill names may live in the skill or in the repo it sits in (scripts/, docs/): both count.
+  const onDisk = existsNear(dir);
+  for (let k = findings.length - 1; k >= 0; k--) {
+    const ref = findings[k].rule === 'broken-link' && /references (\S+), which is not in/.exec(findings[k].message);
+    if (ref && onDisk(ref[1])) findings.splice(k, 1);
+  }
   // Markdown links to files that are not in the skill.
   const known = new Set(findings.filter((f) => f.rule === 'broken-link').map((f) => f.message));
   lines.forEach((l, i) => {
     if (fenced.has(i)) return;
-    for (const m of l.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+    for (const m of l.replace(/`[^`]*`/g, '').matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
       const target = m[1].split('#')[0];
       if (!target || /^(?:[a-z]+:|\/|#)/i.test(m[1])) continue;
       const rel = path.posix.normalize(target);
       if (files[rel] || Object.keys(files).some((f) => f.startsWith(`${rel}/`))) continue;
+      if (onDisk(target)) continue;
       if ([...known].some((k) => k.includes(rel))) continue;
       add({ rule: 'broken-link', severity: 'medium', file: 'SKILL.md', line: i + 1, message: `link to ${target} points at a file that is not in the skill`, fix: `Ship ${target} in the skill or remove the link.` });
     }
@@ -219,6 +236,20 @@ export function reviewFiles(files, dir = '.') {
         add({ rule: 'vague-instruction', severity: 'low', file: 'SKILL.md', line: i + 1, message: `vague or hedging wording ("${label}"): the model already does this, so it costs context and changes nothing`, fix: 'Replace with a concrete rule: a number, a command, a format, or an example of right versus wrong.' });
       }
     }
+  });
+
+  // A rule that quotes a statistic must be backed by it. "Leave semicolons off (55% do)" argues against itself, and
+  // "Name functions in PascalCase (56% of functions)" is a coin flip, not a convention.
+  lines.forEach((l, i) => {
+    if (i < fmLines || fenced.has(i) || !/^\s*(?:[-*+]|\d+[.)])\s+/.test(l)) return;
+    const m = /\((\d{1,3})%\s+([^)]*)\)/.exec(l);
+    if (!m) return;
+    const n = Number(m[1]); const what = m[2].trim();
+    const negative = /\b(?:leave\b.*\boff|don'?t|do not|never|avoid|without|no)\b/i.test(l.slice(0, m.index));
+    // "% do" / "% use one" counts how many do the thing; under a "don't" rule that measures the opposite of the rule
+    const countsTheThing = /\b(?:do|does|use(?: one| it| them)?|have one|has one)$/i.test(what);
+    const supported = negative && countsTheThing ? n <= 40 : n >= 60;
+    if (!supported) add({ rule: 'rule-against-its-statistic', severity: 'medium', file: 'SKILL.md', line: i + 1, message: `the rule's own number (${n}% ${what}) does not support it`, fix: 'Drop the rule, or let the formatter or linter config decide it; a rule the code does not follow teaches the agent the wrong habit.' });
   });
 
   // Contradictions inside the skill.
@@ -268,6 +299,17 @@ export function reviewFiles(files, dir = '.') {
 }
 
 const trim = (s) => (s.length > 70 ? `${s.slice(0, 67)}...` : s);
+
+/** (relPath) => true when it exists next to the skill on disk, or under the repo root (the nearest folder with .git). */
+function existsNear(dir) {
+  const skillDir = path.resolve(dir || '.');
+  let root = null;
+  for (let d = skillDir; ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, '.git'))) { root = d; break; } if (path.dirname(d) === d) break; }
+  return (p) => {
+    let t; try { t = decodeURIComponent(p); } catch { t = p; }
+    return [path.resolve(skillDir, t), ...(root && !t.startsWith('..') ? [path.resolve(root, t)] : [])].some((c) => fs.existsSync(c));
+  };
+}
 
 function gradeOf(findings, valid) {
   // Heuristic findings (vague wording, possible contradictions, repeats, missing examples) are capped together,

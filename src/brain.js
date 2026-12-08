@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { scanSession, repoOf, TYPE_LABELS, SOURCES } from './studio/capture.js';
+import { scanSession, repoOf, repoKey, TYPE_LABELS, SOURCES } from './studio/capture.js';
 import { hasConsent, grant, excluder } from './review-chats.js';
 import { readFolder, readGit, extract, buildIndex, search, snippet, KINDS } from './corpus.js';
 import { LEGACY, loadConfig, saveConfig, toConfig, interview, describe, QUESTIONS, brainHome } from './brain-config.js';
@@ -127,7 +127,7 @@ export function writeBlock(repo, adopted, destination = 'AGENTS.md') {
 }
 
 // ---- reading the logs -------------------------------------------------------------------------------------------
-const CACHE_V = 1;
+const CACHE_V = 2; // 2: sessions carry repoKey
 async function capture({ logs, excludes = [] }) {
   const excluded = excluder(excludes);
   const cachePath = path.join(home(), 'cache.json');
@@ -149,8 +149,8 @@ async function capture({ logs, excludes = [] }) {
       all.sessions++;
       all.corrections.push(...r.corrections);
       all.decisions.push(...r.decisions);
-      all.prompts.push(...r.prompts.map((t) => ({ t, project: r.project })));
-      all.asks.push(...r.asks.map((a) => ({ ...a, project: r.project, session: path.basename(f, '.jsonl').slice(0, 8) })));
+      all.prompts.push(...r.prompts.map((t) => ({ t, project: r.project, repoKey: r.repoKey })));
+      all.asks.push(...r.asks.map((a) => ({ ...a, project: r.project, repoKey: r.repoKey, session: path.basename(f, '.jsonl').slice(0, 8) })));
     }
   }
   try { fs.mkdirSync(home(), { recursive: true, mode: 0o700 }); fs.writeFileSync(cachePath, JSON.stringify({ v: CACHE_V, files: next }), { mode: 0o600 }); } catch { /* cache is optional */ }
@@ -189,6 +189,10 @@ const rel = (repo, f) => (repo && f.startsWith(`${repo}${path.sep}`) ? path.rela
 export async function build({ logs, project, all = false, excludes = [], now = Date.now(), withAsks = false, config = null, repo = null } = {}) {
   const cfg = config || LEGACY(repo);
   const cap = usesSessions(cfg) ? await capture({ logs, excludes: [...excludes, ...(cfg.exclude || [])] }) : { corrections: [], decisions: [], prompts: [], asks: [], sessions: 0 };
+  // Sessions from another clone or worktree of this repo (same remote, or same repo root name without one) count as
+  // this project, whatever folder they ran in; the display name and lesson ids stay this checkout's.
+  const key = repo && project ? repoKey(path.resolve(repo)) : null;
+  if (key) for (const list of [cap.corrections, cap.decisions, cap.prompts, cap.asks]) for (const x of list) if (x.repoKey === key) x.project = project;
   const docs = cfg.sources.some((s) => s !== 'sessions') ? gather(cfg, repo) : [];
   const sess = usesSessions(cfg) ? sessionChunks(cap) : [];
   const projects = all ? [...new Set([...cap.prompts.map((p) => p.project), project].filter(Boolean))] : [project];

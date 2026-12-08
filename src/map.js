@@ -6,31 +6,61 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { parseFrontmatter } from './skill.js';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.skillyard', '__pycache__', '.venv', 'venv', 'dist', 'build', 'coverage', '.next', '.cache', 'graphify-out']);
+const SKIP_DIRS = new Set(['.git', '.yarn', 'node_modules', '.skillyard', '__pycache__', '.venv', 'venv', 'dist', 'build', 'coverage', '.next', '.cache', 'graphify-out']);
 const EXTS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.py', '.md']);
 const MAX_BYTES = 400 * 1024;
-const MAX_FILES = 5000;
+export const MAX_FILES = 20000; // files kept in the map; when a repo has more, the lowest-priority files are dropped and reported
+const WALK_LIMIT = 200000; // safety stop for the walk itself
 const MAP_VERSION = 1;
 export const DEFAULT_OUT = path.join('.skillyard', 'map');
 
 const sha = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 const rel = (root, p) => path.relative(root, p).split(path.sep).join('/');
 
+const TEST_PATH = /(^|\/)(tests?|__tests__|spec|e2e)\/|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]*\.py$|_test\.py$/;
+const LOW_PATH = /(^|\/)(docs?|generated|__generated__|gen|vendor|third[_-]party|examples?|fixtures|attached_assets|public|static|assets)\//;
+/** 0 = source (and skills), 1 = tests, 2 = generated, vendored, docs and other prose. Lower is kept first. */
+export function priority(r) {
+  if (path.posix.basename(r) === 'SKILL.md') return 0;
+  if (r.endsWith('.md') || /\.d\.ts$|\.min\.js$/.test(r) || LOW_PATH.test(r)) return 2;
+  return TEST_PATH.test(r) ? 1 : 0;
+}
+
+/** Every eligible file under root, alphabetical within each folder. walkStopped = true when WALK_LIMIT was hit. */
 function walk(root) {
-  const out = [];
+  const out = [], configs = [];
+  let walkStopped = false;
   const go = (d) => {
     let ents;
     try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
     ents.sort((a, b) => a.name.localeCompare(b.name));
     for (const e of ents) {
-      if (out.length >= MAX_FILES) return;
+      if (out.length >= WALK_LIMIT) { walkStopped = true; return; }
       const p = path.join(d, e.name);
       if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) go(p); }
       else if (e.isFile() && EXTS.has(path.extname(e.name).toLowerCase())) out.push(p);
+      else if (e.isFile() && (e.name === 'tsconfig.json' || e.name === 'jsconfig.json')) configs.push(p);
     }
   };
   go(root);
-  return out;
+  return { files: out, walkStopped, configs };
+}
+
+/** { count, folders: { top-level folder: n }, reasons: { cap, size, walk } } for files left out of the map. */
+function skippedReport(root, list) {
+  const folders = {}, reasons = {};
+  for (const [abs, why] of list) {
+    const r = rel(root, abs); const top = r.includes('/') ? r.split('/')[0] : '.';
+    folders[top] = (folders[top] || 0) + 1; reasons[why] = (reasons[why] || 0) + 1;
+  }
+  return { count: list.length, folders, reasons };
+}
+
+export function skippedLine(sk) {
+  if (!sk || !sk.count) return '';
+  const tops = Object.entries(sk.folders).sort((a, b) => b[1] - a[1]).map(([d, n]) => `${d === '.' ? '(root)' : `${d}/`} (${n})`).join(', ');
+  const why = [sk.reasons.cap && `${sk.reasons.cap} over the ${MAX_FILES}-file cap (docs and generated files first)`, sk.reasons.size && `${sk.reasons.size} over ${MAX_BYTES / 1024} KB`, sk.reasons.walk && 'the walk stopped early'].filter(Boolean).join(', ');
+  return `skipped ${sk.count} file${sk.count === 1 ? '' : 's'} (${why}): ${tops}`;
 }
 
 // ---- per-file extraction ----------------------------------------------------------------
@@ -85,10 +115,37 @@ function jsSymbols(text) {
     else if ((m = /^class\s+([A-Za-z_$][\w$]*)/.exec(l))) syms.push({ name: m[1], kind: 'class', line: i + 1 });
     else if ((m = /^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*=>/.exec(l))) syms.push({ name: m[1], kind: 'function', line: i + 1 });
     else if ((m = /^export\s*\{([^}]*)\}/.exec(l))) for (const n of m[1].split(',')) { const nm = n.trim().split(/\s+as\s+/).pop(); if (nm) syms.push({ name: nm, kind: 'export', line: i + 1, exported: true }); }
-    const re = /(?:^\s*import\s[^'"]*?from\s*|^\s*import\s*|^\s*export\s[^'"]*?from\s*|\brequire\(\s*|\bimport\(\s*)['"]([^'"]+)['"]/g;
-    while ((m = re.exec(l))) imports.push(m[1]);
   });
-  return { syms, imports };
+  const typeOnly = jsTypeImports(text);
+  return { syms, imports: jsImports(text), ...(typeOnly.length ? { typeImports: typeOnly } : {}) };
+}
+
+// Over the whole text, so `import {\n a,\n b\n} from "x"` is one import. The clause between the keyword and `from` may
+// hold only names, braces, commas, `*`, `as`, `type` and comments, so a match cannot run into code or strings.
+const IMPORT_RES = [
+  /(?:^|[\n;])[ \t]*(?:import|export)\s+(?:type\s+)?[\w$\s{},*/]*?\bfrom\s*['"]([^'"\n]+)['"]/g,
+  /(?:^|[\n;])[ \t]*import\s*['"]([^'"\n]+)['"]/g,
+  /\b(?:require|import)\s*\(\s*['"]([^'"\n]+)['"]\s*\)/g,
+];
+/** Specifiers imported only as types (import type / export type / every name marked type): no runtime dependency. */
+export function jsTypeImports(text) {
+  const kind = new Map(); // spec -> 'type' | 'value'
+  const re = /(?:^|[\n;])[ \t]*(?:import|export)\s+((?:type\s+)?[\w$\s{},*/]*?)\bfrom\s*['"]([^'"\n]+)['"]/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const clause = m[1].trim();
+    const names = /^\{([\s\S]*)\}$/.exec(clause)?.[1].split(',').map((x) => x.trim()).filter(Boolean);
+    const typeOnly = /^type\b/.test(clause) || (names?.length > 0 && names.every((x) => /^type\s/.test(x)));
+    if (!typeOnly) kind.set(m[2], 'value'); else if (!kind.has(m[2])) kind.set(m[2], 'type');
+  }
+  for (const r of IMPORT_RES.slice(1)) { r.lastIndex = 0; while ((m = r.exec(text))) kind.set(m[1], 'value'); }
+  return [...kind].filter(([, k]) => k === 'type').map(([sp]) => sp);
+}
+
+export function jsImports(text) {
+  const out = [];
+  for (const re of IMPORT_RES) { re.lastIndex = 0; let m; while ((m = re.exec(text))) out.push(m[1]); }
+  return [...new Set(out)];
 }
 
 function pySymbols(text) {
@@ -114,13 +171,82 @@ function extract(abs, relPath, text) {
     return f;
   }
   const lang = ext === '.py' ? 'py' : 'js';
-  const { syms, imports } = lang === 'py' ? pySymbols(text) : jsSymbols(text);
+  const { syms, imports, typeImports } = lang === 'py' ? pySymbols(text) : jsSymbols(text);
   const seen = new Set();
   const symbols = syms.filter((s) => { const k = `${s.name}:${s.line}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  return { lang, summary: firstComment(text, lang), symbols, imports };
+  return { lang, summary: firstComment(text, lang), symbols, imports, ...(typeImports ? { typeImports } : {}) };
 }
 
-function resolveImport(files, from, spec, lang) {
+// ---- tsconfig paths ---------------------------------------------------------------------------------
+
+/** JSON with comments and trailing commas, as tsconfig allows. */
+export function parseJsonc(text) {
+  let o = '', i = 0, str = false;
+  while (i < text.length) {
+    const c = text[i];
+    if (str) { o += c; if (c === '\\') { o += text[i + 1] || ''; i += 2; continue; } if (c === '"') str = false; i++; continue; }
+    if (c === '"') { str = true; o += c; i++; continue; }
+    if (c === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; continue; }
+    if (c === '/' && text[i + 1] === '*') { const e = text.indexOf('*/', i + 2); i = e < 0 ? text.length : e + 2; continue; }
+    o += c; i++;
+  }
+  return JSON.parse(o.replace(/,(\s*[}\]])/g, '$1'));
+}
+
+/** { paths, base } for one tsconfig, following "extends" (relative files and packages in node_modules). */
+export function readTsconfig(file, seen = new Set()) {
+  if (seen.has(file) || seen.size > 10) return {};
+  seen.add(file);
+  let cfg;
+  try { cfg = parseJsonc(fs.readFileSync(file, 'utf8')); } catch { return {}; }
+  const dir = path.dirname(file);
+  let out = {};
+  for (const ext of [].concat(cfg.extends || [])) {
+    const cands = ext.startsWith('.') || path.isAbsolute(ext) ? [path.resolve(dir, ext)] : (() => { const c = []; for (let d = dir; ; d = path.dirname(d)) { c.push(path.join(d, 'node_modules', ext)); if (path.dirname(d) === d) break; } return c; })();
+    const hit = cands.flatMap((c) => [c, `${c}.json`, path.join(c, 'tsconfig.json')]).find((c) => { try { return fs.statSync(c).isFile(); } catch { return false; } });
+    if (hit) out = { ...out, ...readTsconfig(hit, seen) };
+  }
+  const co = cfg.compilerOptions || {};
+  if (co.baseUrl) out.baseUrl = path.resolve(dir, co.baseUrl);
+  if (co.paths) { out.paths = co.paths; out.pathsDir = dir; }
+  // paths resolve against baseUrl when set, else against the tsconfig that declared them
+  if (out.paths) out.base = out.baseUrl || out.pathsDir;
+  return out;
+}
+
+/** Aliases per folder: [{ dir (repo-relative), paths, base (repo-relative) }], deepest folder first. */
+function loadAliases(root, configs) {
+  return configs.map((f) => ({ f, c: readTsconfig(f) })).map(({ f, c }) => ({ dir: rel(root, path.dirname(f)), paths: c.paths || null, base: c.base ? rel(root, c.base) : null }))
+    .sort((a, b) => b.dir.split('/').length - a.dir.split('/').length || b.dir.length - a.dir.length);
+}
+
+const JS_EXT = ['', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '/index.ts', '/index.tsx', '/index.js', '/index.jsx', '/index.mjs'];
+function tryJs(files, base) {
+  for (const e of JS_EXT) if (files.has(base + e)) return base + e;
+  for (const [js, ts] of [['.js', '.ts'], ['.js', '.tsx'], ['.jsx', '.tsx'], ['.mjs', '.mts'], ['.cjs', '.cts']]) if (base.endsWith(js) && files.has(base.slice(0, -js.length) + ts)) return base.slice(0, -js.length) + ts;
+  return null;
+}
+
+/** The nearest tsconfig to a file decides its aliases (as TypeScript does); the longest matching pattern wins. */
+function resolveAlias(files, aliases, from, spec) {
+  const cfg = aliases.find((a) => a.dir === '' || a.dir === '.' || from === a.dir || from.startsWith(`${a.dir}/`));
+  if (!cfg?.paths) return null;
+  let best = null;
+  for (const [pat, targets] of Object.entries(cfg.paths)) {
+    const star = pat.indexOf('*');
+    let rest = null;
+    if (star < 0) { if (spec === pat) rest = ''; } else if (spec.startsWith(pat.slice(0, star)) && spec.endsWith(pat.slice(star + 1)) && spec.length >= pat.length - 1) rest = spec.slice(star, spec.length - (pat.length - star - 1));
+    if (rest !== null && (!best || pat.length > best.pat.length)) best = { pat, targets, rest };
+  }
+  if (!best) return null;
+  for (const t of [].concat(best.targets)) {
+    const hit = tryJs(files, path.posix.normalize(path.posix.join(cfg.base === '.' ? '' : cfg.base, t.replace('*', best.rest))).replace(/^\.\//, ''));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function resolveImport(files, from, spec, lang, aliases = []) {
   const dir = path.posix.dirname(from);
   let base;
   if (lang === 'py') {
@@ -129,44 +255,57 @@ function resolveImport(files, from, spec, lang) {
     for (const c of [`${base}.py`, `${base}/__init__.py`, path.posix.join(dir, `${base}.py`)]) if (files.has(c)) return c;
     return null;
   }
-  if (!spec.startsWith('.')) return null;
-  base = path.posix.join(dir, spec);
-  for (const c of [base, `${base}.js`, `${base}.mjs`, `${base}.ts`, `${base}.tsx`, `${base}.jsx`, `${base}/index.js`, `${base}/index.ts`, base.replace(/\.js$/, '.ts')]) if (files.has(c)) return c;
-  return null;
+  if (!spec.startsWith('.')) return resolveAlias(files, aliases, from, spec);
+  return tryJs(files, path.posix.join(dir, spec));
 }
 
 // ---- build ----------------------------------------------------------------------------------
 
 /** Build (or incrementally update) the map in memory. prev = previously saved map, used when update is true. */
-export function buildMap(root, { prev = null, update = false } = {}) {
+export function buildMap(root, { prev = null, update = false, maxFiles = MAX_FILES } = {}) {
   root = path.resolve(root);
   const old = update && prev?.v === MAP_VERSION ? prev.files : {};
   const files = {};
   const stats = { read: 0, reused: 0 };
-  for (const abs of walk(root)) {
+  const { files: all, walkStopped, configs } = walk(root);
+  const aliases = loadAliases(root, configs);
+  // keep source first, then tests, then docs and generated files; the walk order is kept within each group
+  const ranked = all.map((abs, i) => [abs, priority(rel(root, abs)), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([abs]) => abs);
+  const left = ranked.slice(maxFiles).map((abs) => [abs, 'cap']);
+  if (walkStopped) left.push([path.join(root, '…'), 'walk']);
+  for (const abs of ranked.slice(0, maxFiles)) {
     const r = rel(root, abs);
     let st;
     try { st = fs.statSync(abs); } catch { continue; }
-    if (st.size > MAX_BYTES) continue;
+    if (st.size > MAX_BYTES) { left.push([abs, 'size']); continue; }
     const hit = old[r];
     if (hit && hit.mtime === Math.floor(st.mtimeMs) && hit.size === st.size) { files[r] = hit; stats.reused++; continue; }
     let text;
     try { text = fs.readFileSync(abs, 'utf8'); } catch { continue; }
     const hash = sha(text);
     if (hit && hit.hash === hash) { files[r] = { ...hit, mtime: Math.floor(st.mtimeMs), size: st.size }; stats.reused++; continue; }
-    files[r] = { mtime: Math.floor(st.mtimeMs), size: st.size, hash, lines: text.split('\n').length, ...extract(abs, r, text) };
+    files[r] = { mtime: Math.floor(st.mtimeMs), size: st.size, hash, lines: text ? text.split('\n').length - (text.endsWith('\n') ? 1 : 0) : 0, ...extract(abs, r, text) };
     stats.read++;
   }
   const names = new Set(Object.keys(files));
   const importedBy = {};
   for (const [r, f] of Object.entries(files)) {
-    f.deps = [...new Set((f.imports || []).map((s) => resolveImport(names, r, s, f.lang)).filter(Boolean))];
+    f.deps = [...new Set((f.imports || []).map((s) => resolveImport(names, r, s, f.lang, aliases)).filter(Boolean))];
+    // deps reached only through type imports: real for reading the code, not for runtime import cycles
+    if (f.typeImports) {
+      const value = new Set((f.imports || []).filter((s) => !f.typeImports.includes(s)).map((s) => resolveImport(names, r, s, f.lang, aliases)).filter(Boolean));
+      const typeDeps = f.typeImports.map((s) => resolveImport(names, r, s, f.lang, aliases)).filter((d) => d && !value.has(d));
+      if (typeDeps.length) f.typeDeps = [...new Set(typeDeps)]; else delete f.typeDeps;
+    }
     for (const d of f.deps) (importedBy[d] ||= []).push(r);
   }
   for (const [r, f] of Object.entries(files)) f.usedBy = importedBy[r] || [];
   const skills = Object.entries(files).filter(([, f]) => f.skill).map(([r, f]) => ({ name: f.skill.name, description: f.skill.description.slice(0, 220), path: r, sections: f.symbols.filter((s) => s.kind === 'h2' || s.kind === 'h1').length }));
   const folders = folderSummaries(files);
-  return { map: { v: MAP_VERSION, root: path.basename(root), engine: 'builtin', built: new Date().toISOString(), files, skills, folders }, stats };
+  stats.skipped = skippedReport(root, left);
+  const map = { v: MAP_VERSION, root: path.basename(root), engine: 'builtin', built: new Date().toISOString(), files, skills, folders };
+  if (stats.skipped.count) map.skipped = stats.skipped;
+  return { map, stats };
 }
 
 function folderSummaries(files) {
@@ -184,6 +323,7 @@ function folderSummaries(files) {
 export function overview(map, budgetChars = 7500) {
   const files = Object.entries(map.files);
   const out = [`# Map of ${map.root}`, '', `${files.length} files, ${map.skills.length} skills. Query before opening files: \`skillhawk map query "<question>"\` (or the \`map_query\` MCP tool). Built ${map.built.slice(0, 10)}.`, ''];
+  if (map.skipped?.count) out.splice(3, 0, `Partial map: ${skippedLine(map.skipped).replace(/^skipped (\d+ files?)/, '$1 skipped')}. Those files are not in the map; read them directly.`);
   out.push('## Folders');
   const dirs = Object.entries(map.folders).filter(([, v]) => v.summary || v.files > 2).sort((a, b) => a[0].split('/').length - b[0].split('/').length || b[1].files - a[1].files);
   let used = out.join('\n').length;
@@ -330,4 +470,5 @@ export async function run(args, flags) {
   const { map, stats } = buildMap(root, { prev, update: !!flags.update });
   const dir = writeMap(root, out, map);
   console.log(`mapped ${Object.keys(map.files).length} files, ${map.skills.length} skills (${stats.read} read, ${stats.reused} reused) -> ${path.relative(process.cwd(), dir) || dir}/{map.json,MAP.md}`);
+  if (stats.skipped.count) console.log(skippedLine(stats.skipped));
 }

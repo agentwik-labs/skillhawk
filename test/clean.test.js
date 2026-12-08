@@ -22,7 +22,7 @@ function makeRepo() {
   fs.writeFileSync(path.join(d, 'src', 'sum-numbers.js'), fn('sumNumbers') + fn('addPair'));
   fs.writeFileSync(path.join(d, 'src', 'mul-numbers.js'), fn('mulNumbers') + fn('mulPair'));
   fs.writeFileSync(path.join(d, 'test', 'sum.test.js'), "import { test } from 'node:test';\ntest('x', () => {});\n");
-  fs.writeFileSync(path.join(d, '.prettierrc'), '{}\n');
+  fs.writeFileSync(path.join(d, '.prettierrc'), '{ "singleQuote": true }\n');
   fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'tiny', type: 'module', scripts: { test: 'node --test test/' } }));
   git('add', '-A');
   for (const m of ['feat: add sum', 'fix(math): handle zero', 'feat(api): add mul', 'chore: tidy']) git('commit', '--allow-empty', '-q', '-m', m);

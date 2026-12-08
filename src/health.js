@@ -8,14 +8,26 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildMap } from './map.js';
 import { detectConventions } from './clean.js';
+import { blockEnd } from './jsscan.js';
 
-const SKIP = /(^|\/)(node_modules|dist|build|out|vendor|\.git|\.next|\.venv|venv|__pycache__|coverage|target|\.skillyard|graphify-out)\//;
+const SKIP = /(^|\/)(node_modules|dist|build|out|vendor|\.git|\.yarn|\.next|\.venv|venv|__pycache__|coverage|target|\.skillyard|graphify-out)\//;
 const CONTENT = /(^|\/)(examples?|samples?|fixtures?|testdata|test-data|seed|docs?|demo)\//;
 const CODE = /\.(m?js|cjs|jsx|tsx?|py|go|rb|java|kt|rs|php|cs|swift)$/;
-const TEST = /(^|\/)(tests?|__tests__|spec)\/|[._-](test|spec)\.[a-z]+$|^test_.*\.py$|\/test_[^/]*\.py$|_test\.go$/;
+const TEST = /(^|\/)(tests?|__tests__|__mocks__|__fixtures__|spec|e2e)\/|[._-](test|spec)\.[a-z]+$|^test_.*\.py$|\/test_[^/]*\.py$|_test\.go$/;
+const PROTO = /(^|\/)[\w.-]*(sandbox|mockups?|prototypes?|playground|scratch)[\w.-]*\/|(^|\/)(\.?storybook|stories|examples?|demos?)\/|\.stories\.[cm]?[jt]sx?$/i;
+// dot-folders (.claude/ skills, .oxlint/ rules, .github/, .husky/) and root build scripts are tooling too
+const TOOLING = /(^|\/)(scripts?|seed[\w-]*|seeders?|tools?|tooling|migrations?|bin|codemods?|benchmarks?)\/|\.config\.[cm]?[jt]s$|(^|\/)\.[\w-]+\/|^(build|gulpfile|esbuild|rollup|webpack)(\.[\w-]+)?\.[cm]?[jt]s$/i;
+/** production (shipped code), test, tooling (seed data, scripts, migrations, config) or prototype (sandboxes, mockups, stories). */
+export function classify(f) { return TEST.test(f) ? 'test' : PROTO.test(f) ? 'prototype' : TOOLING.test(f) ? 'tooling' : 'production'; }
+const CLASS_LABEL = { production: 'production', test: 'test', tooling: 'seed/tooling', prototype: 'prototype/sandbox' };
+const tag = (f) => { const c = classify(f); return c === 'production' ? '' : ` (${CLASS_LABEL[c]})`; };
+const prodFirst = (fileOf) => (a, b) => (classify(fileOf(a)) !== 'production') - (classify(fileOf(b)) !== 'production');
+const classCounts = (list) => { const c = {}; for (const f of list) { const k = classify(f); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => (a[0] !== 'production') - (b[0] !== 'production') || b[1] - a[1]).map(([k, n]) => `${n} ${CLASS_LABEL[k]}`).join(', '); };
 const DEFAULT_LIMITS = { fileLines: 600, fnLines: 80, nesting: 5, flatDir: 40, lineLen: 160, todo: 25 };
 let LIMITS = DEFAULT_LIMITS; // set per run from the user's settings (skillhawk setup), else these defaults
 let MIN_RATIO = 0.2;
+// The skillhawk version that scored a run: scores from different versions are not comparable (Autopilot re-baselines).
+const VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; } catch { return null; } })();
 
 function listFiles(root) {
   try { return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }).split('\n').filter(Boolean); } catch { /* not git */ }
@@ -24,6 +36,8 @@ function listFiles(root) {
   walk(root);
   return out;
 }
+// lines as wc -l and editors count them: a final newline ends the last line, it does not start a new one
+export const lineCount = (t) => (t ? t.split('\n').length - (t.endsWith('\n') ? 1 : 0) : 0);
 const read = (root, f) => { try { return fs.readFileSync(path.join(root, f), 'utf8'); } catch { return ''; } };
 const json = (t) => { try { return JSON.parse(t); } catch { return null; } };
 const F = (section, severity, title, evidence, fix, extra = {}) => ({ section, severity, title, evidence, fix, ...extra });
@@ -38,14 +52,17 @@ function structure(root, files, code, map) {
   for (const f of envs) out.push(F('structure', 'high', 'Environment file committed', f, 'Remove it from git (git rm --cached), rotate any secrets it held, and commit a .env.example instead.'));
   const pkg = json(read(root, 'package.json'));
   if (pkg && Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !has(/^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$/)) out.push(F('structure', 'medium', 'No lockfile', 'package.json without a lockfile', 'Commit the lockfile so every install gets the same versions.'));
-  const big = code.map((f) => [f, read(root, f).split('\n').length]).filter(([, n]) => n > LIMITS.fileLines).sort((a, b) => b[1] - a[1]);
-  for (const [f, n] of big.slice(0, 8)) out.push(F('structure', n > LIMITS.fileLines * 2 ? 'medium' : 'low', 'Very large file', `${f}: ${n} lines`, 'Split by responsibility; files this size are hard to review and costly for agents to read whole.'));
-  if (big.length > 8) out.push(F('structure', 'low', `${big.length - 8} more files over ${LIMITS.fileLines} lines`, big.slice(8, 14).map(([f]) => f).join(', '), 'Same fix.'));
+  // production first; long test files, seed scripts and prototypes are low (split them only if they get hard to navigate)
+  const big = code.map((f) => [f, lineCount(read(root, f))]).filter(([, n]) => n > LIMITS.fileLines).sort((a, b) => prodFirst((x) => x[0])(a, b) || b[1] - a[1]);
+  for (const [f, n] of big.slice(0, 8)) out.push(F('structure', classify(f) === 'production' && n > LIMITS.fileLines * 2 ? 'medium' : 'low', 'Very large file', `${f}: ${n} lines${tag(f)}`, 'Split by responsibility; files this size are hard to review and costly for agents to read whole.', { file: f, class: classify(f) }));
+  if (big.length > 8) out.push(F('structure', 'low', `${big.length - 8} more files over ${LIMITS.fileLines} lines`, `${big.length} in all: ${classCounts(big.map(([f]) => f))}; next: ${big.slice(8, 12).map(([f]) => f).join(', ')}`, 'Same fix, production files first.'));
+  // flat folders of production code only: a __tests__ folder mirroring its source, or a folder of seed scripts, is a convention
   const perDir = {};
-  for (const f of code) { const d = path.posix.dirname(f); perDir[d] = (perDir[d] || 0) + 1; }
+  for (const f of code.filter((x) => classify(x) === 'production')) { const d = path.posix.dirname(f); perDir[d] = (perDir[d] || 0) + 1; }
   for (const [d, n] of Object.entries(perDir)) if (n > LIMITS.flatDir) out.push(F('structure', 'low', 'Flat folder with many source files', `${d}/: ${n} files`, 'Group by feature or layer so related code sits together.'));
   // import cycles from the repo map (JS/TS/Python)
-  const deps = new Map(Object.entries(map.files).map(([p, f]) => [p, f.deps || []]));
+  // type-only imports (import type ...) are erased at build time: they cannot form a runtime cycle
+  const deps = new Map(Object.entries(map.files).map(([p, f]) => [p, (f.deps || []).filter((d) => !(f.typeDeps || []).includes(d))]));
   const cycles = []; const state = new Map(); const stack = [];
   const visit = (n) => { state.set(n, 1); stack.push(n); for (const d of deps.get(n) || []) { if (state.get(d) === 1) { const c = stack.slice(stack.indexOf(d)); if (c.length > 1) cycles.push(c); } else if (!state.get(d)) visit(d); } stack.pop(); state.set(n, 2); };
   for (const n of deps.keys()) if (!state.get(n)) visit(n);
@@ -66,15 +83,21 @@ function tests(root, files, code) {
   const facts = { sourceFiles: src.length, testFiles: testFiles.length, ratio: Math.round(ratio * 100) / 100, ci: ci.length > 0 };
   if (src.length && !testFiles.length) out.push(F('tests', 'high', 'No tests', `${src.length} source files, 0 test files`, 'Start with the code that handles money, auth or data loss; one test per bug you fix from now on.'));
   else if (src.length >= 10 && MIN_RATIO > 0 && ratio < MIN_RATIO) out.push(F('tests', 'medium', 'Few tests for the amount of code', `${testFiles.length} test files for ${src.length} source files`, 'Add tests where changes break things most often (git log shows which files change most).'));
-  if (pkg && testFiles.length && !(pkg.scripts && pkg.scripts.test) ) out.push(F('tests', 'medium', 'No test script', 'package.json has no "test" script', 'Add "test" so people and agents can run `npm test` without guessing.'));
+  if (pkg && testFiles.length && !(pkg.scripts && pkg.scripts.test)) {
+    const named = Object.keys(pkg.scripts || {}).filter((k) => /^test[:_-]/.test(k));
+    const runners = files.filter((f) => /(^|\/)(vitest|jest|playwright|cypress|mocha|ava)\.config\.[cm]?[jt]s$|(^|\/)\.mocharc\.|(^|\/)(pytest\.ini|tox\.ini)$/.test(f) && f.split('/').length <= 2).concat(pkg.jest ? ['package.json "jest"'] : []);
+    if (named.length || runners.length) out.push(F('tests', 'low', 'No plain "test" script', `${[...named.slice(0, 4), ...runners.slice(0, 2)].join(', ')} exist, but \`npm test\` fails`, 'Add "test" as an alias for the everyday suite so people and agents find it without reading package.json.'));
+    else out.push(F('tests', 'medium', 'No test script', 'package.json has no "test" script', 'Add "test" so people and agents can run `npm test` without guessing.'));
+  }
   if (pkg?.scripts?.test && /no test specified/.test(pkg.scripts.test)) out.push(F('tests', 'medium', 'Placeholder test script', `"test": "${pkg.scripts.test}"`, 'Point it at the real test runner.'));
   if (testFiles.length && !ci.length) out.push(F('tests', 'medium', 'Tests never run automatically', 'no CI workflow found', 'Add a CI job that runs the tests on every push and pull request.'));
   else if (ci.length && testFiles.length && !/\b(test|pytest|vitest|jest|go test|cargo test|rspec|mocha)\b/.test(ciText)) out.push(F('tests', 'medium', 'CI does not run the tests', ci.join(', '), 'Add the test command to the CI workflow.'));
   // untested modules: source files whose base name appears in no test file name or content
   if (testFiles.length) {
     const testText = testFiles.map((f) => `${f}\n${read(root, f)}`).join('\n');
-    const untested = src.filter((f) => { const b = path.posix.basename(f).replace(/\.[^.]+$/, ''); return b.length > 2 && !/^(index|main|__init__|types?|config|constants)$/.test(b) && !testText.includes(b); });
-    if (untested.length) out.push(F('tests', 'low', `${untested.length} source files no test mentions`, untested.slice(0, 8).join(', ') + (untested.length > 8 ? ', …' : ''), 'Cover the ones with logic first; skip thin wrappers.'));
+    const prod = src.filter((f) => classify(f) === 'production');
+    const untested = prod.filter((f) => { const b = path.posix.basename(f).replace(/\.[^.]+$/, ''); return b.length > 2 && !/^(index|main|__init__|types?|config|constants)$/.test(b) && !testText.includes(b); });
+    if (untested.length) out.push(F('tests', 'low', `${untested.length} of ${prod.length} production files no test mentions`, untested.slice(0, 8).join(', ') + (untested.length > 8 ? ', …' : ''), 'Cover the ones with logic first; skip thin wrappers.'));
   }
   return { findings: out, facts };
 }
@@ -84,7 +107,8 @@ function cleanCode(root, code) {
   const out = []; const longFns = []; const deep = []; let todos = 0; const todoAt = []; const debug = []; const longLines = []; const dupes = new Map();
   for (const f of code.filter((x) => !TEST.test(x)).slice(0, 3000)) {
     const text = read(root, f); if (text.length > 400000) continue;
-    const lines = text.split('\n'); const py = f.endsWith('.py');
+    const lines = text.split('\n'); const py = f.endsWith('.py'); const cls = classify(f);
+    const isLogger = /(^|\/)(logger|logging|log)(\/index)?\.[^/]+$/i.test(f); // a logger writing to the console is its job
     // functions: count lines until indentation returns (py) or braces balance (others)
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i];
@@ -92,8 +116,8 @@ function cleanCode(root, code) {
       if (!m) continue;
       const name = m[2] || m[4]; const ind = (m[1] ?? m[3] ?? '').length; let end = i;
       if (py) { for (let j = i + 1; j < lines.length; j++) { if (lines[j].trim() && lines[j].match(/^\s*/)[0].length <= ind) break; end = j; } }
-      else { let depth = 0, started = false; for (let j = i; j < lines.length; j++) { for (const ch of lines[j]) { if (ch === '{') { depth++; started = true; } else if (ch === '}') depth--; } if (started && depth <= 0) { end = j; break; } end = j; } }
-      if (end - i + 1 > LIMITS.fnLines) longFns.push([`${f}:${i + 1}`, name, end - i + 1]);
+      else end = blockEnd(lines, i); // skips braces in strings, templates, regexes and comments
+      if (end - i + 1 > LIMITS.fnLines) longFns.push([`${f}:${i + 1}`, name, end - i + 1, f]);
     }
     let indentUnit = 0;
     for (const [i, l] of lines.entries()) {
@@ -104,18 +128,22 @@ function cleanCode(root, code) {
     }
     lines.forEach((l, i) => {
       if (/\b(TODO|FIXME|HACK|XXX)\b/.test(l)) { todos++; if (todoAt.length < 5) todoAt.push(`${f}:${i + 1}`); }
-      if (!py && /^\s*console\.(log|debug)\(/.test(l) && !/(^|\/)(bin|scripts?|cli)\b/.test(f) && debug.length < 50) debug.push(`${f}:${i + 1}`);
-      if (py && /^\s*print\(/.test(l) && !/(^|\/)(bin|scripts?|cli)\b|__main__/.test(f) && debug.length < 50) debug.push(`${f}:${i + 1}`);
+      if (!py && cls === 'production' && !isLogger && /^\s*console\.(log|debug)\(/.test(l) && !/(^|\/)(bin|scripts?|cli)\b/.test(f) && debug.length < 50) debug.push(`${f}:${i + 1}`);
+      if (py && cls === 'production' && /^\s*print\(/.test(l) && !/(^|\/)(bin|scripts?|cli)\b|__main__/.test(f) && debug.length < 50) debug.push(`${f}:${i + 1}`);
       if (l.length > LIMITS.lineLen && !/https?:\/\/|^\s*(\/\/|#|\*)/.test(l) && longLines.length < 200) longLines.push(`${f}:${i + 1}`);
     });
     // duplicated blocks: 8 consecutive non-trivial lines seen in two places
+    if (cls !== 'production') continue; // copies inside tests, seed scripts and prototypes are not worth a finding
     const norm = lines.map((l) => l.trim()).map((l) => (l.length > 3 && !/^[})\];,]*$|^(import|from|#|\/\/|\*)/.test(l) ? l : ''));
-    for (let i = 0; i + 8 <= norm.length; i++) { const w = norm.slice(i, i + 8); if (w.some((x) => !x)) continue; const k = w.join('\n'); if (!dupes.has(k)) dupes.set(k, []); const at = dupes.get(k); if (at.length < 3) at.push(`${f}:${i + 1}`); }
+    // a run of bare names (a hook returning { a, b, c } and the page destructuring the same list) is wiring, not logic
+    const NAME_ONLY = /^\.{0,3}[\w$]+(\s*:\s*[\w$]+)?(\s*=\s*[\w$.'"\[\]]+)?,?$/;
+    for (let i = 0; i + 8 <= norm.length; i++) { const w = norm.slice(i, i + 8); if (w.some((x) => !x)) continue; if (w.filter((x) => NAME_ONLY.test(x)).length >= 5) continue; const k = w.join('\n'); if (!dupes.has(k)) dupes.set(k, []); const at = dupes.get(k); if (at.length < 3) at.push(`${f}:${i + 1}`); }
   }
-  longFns.sort((a, b) => b[2] - a[2]);
-  for (const [at, name, n] of longFns.slice(0, 6)) out.push(F('clean-code', n > LIMITS.fnLines * 2 ? 'medium' : 'low', 'Long function', `${at} ${name}(): ${n} lines`, 'Extract the steps into named helpers; aim for one job per function.'));
-  if (longFns.length > 6) out.push(F('clean-code', 'low', `${longFns.length - 6} more functions over ${LIMITS.fnLines} lines`, longFns.slice(6, 12).map((x) => x[0]).join(', '), 'Same fix.'));
-  if (deep.length) out.push(F('clean-code', 'low', 'Deeply nested logic', deep.slice(0, 6).join(', ') + (deep.length > 6 ? ` (+${deep.length - 6})` : ''), 'Return early, and move inner blocks into functions.'));
+  longFns.sort((a, b) => prodFirst((x) => x[3])(a, b) || b[2] - a[2]);
+  for (const [at, name, n, f] of longFns.slice(0, 6)) out.push(F('clean-code', classify(f) === 'production' && n > LIMITS.fnLines * 2 ? 'medium' : 'low', 'Long function', `${at} ${name}(): ${n} lines${tag(f)}`, 'Extract the steps into named helpers; aim for one job per function.', { file: f, class: classify(f) }));
+  if (longFns.length > 6) out.push(F('clean-code', 'low', `${longFns.length - 6} more functions over ${LIMITS.fnLines} lines`, `${longFns.length} in all: ${classCounts(longFns.map((x) => x[3]))}; next: ${longFns.slice(6, 10).map((x) => x[0]).join(', ')}`, 'Same fix, production code first.'));
+  deep.sort(prodFirst((x) => x.replace(/:\d+$/, '')));
+  if (deep.length) out.push(F('clean-code', 'low', 'Deeply nested logic', deep.slice(0, 6).join(', ') + (deep.length > 6 ? ` (+${deep.length - 6}; ${classCounts(deep.map((x) => x.replace(/:\d+$/, '')))})` : ''), 'Return early, and move inner blocks into functions.'));
   const pairs = new Map();
   for (const at of dupes.values()) { if (at.length < 2) continue; const [a, b] = at.map((x) => x.replace(/:\d+$/, '')); if (a === b) continue; const k = [a, b].sort().join(' and '); pairs.set(k, (pairs.get(k) || 0) + 1); }
   const top = [...pairs.entries()].sort((x, y) => y[1] - x[1]);
@@ -147,17 +175,29 @@ function design(root, files) {
   for (const [k, re] of STACK) { const m = depText.match(new RegExp(re.source, 'gi')); if (m) stack[k] = [...new Set(m.map((x) => x.toLowerCase()))].slice(0, 5); }
   const entry = files.filter((f) => /(^|\/)(server|app|main|index|handler|handlers|api)\.(m?js|ts|py|go)$|^cmd\/[^/]+\/main\.go$|(^|\/)wsgi\.py$|(^|\/)manage\.py$/.test(f) && !SKIP.test(f) && !TEST.test(f)).slice(0, 8);
   const code = files.filter((f) => CODE.test(f) && !SKIP.test(f));
-  const all = code.slice(0, 1500).map((f) => [f, read(root, f)]);
+  // source before tests and content, so a large repo's server code is read before the cap
+  const all = [...code.filter((f) => !TEST.test(f) && !CONTENT.test(f)), ...code.filter((f) => TEST.test(f) || CONTENT.test(f))].slice(0, 6000).map((f) => [f, read(root, f)]);
   const grep = (re) => all.filter(([, t]) => re.test(t)).map(([f]) => f);
   const facts = { stack, entryPoints: entry, manifests, containers: files.filter((f) => /(^|\/)(Dockerfile|docker-compose\.ya?ml|compose\.ya?ml)$/.test(f)) };
   const server = !!stack['web framework'];
-  if (server && !grep(/['"`]\/(health|healthz|ready|readyz|livez|ping|status)['"`]/).length) out.push(F('design', 'medium', 'No health-check endpoint', 'no /health, /healthz, /ready or /ping route found', 'Add a cheap health route so hosting platforms and load balancers can restart a stuck instance.'));
+  // a structured logger the repo wrote itself (server/lib/logger.ts, src/logging/index.js) counts as logging
+  if (!stack.observability) {
+    const own = files.filter((f) => CODE.test(f) && !TEST.test(f) && !SKIP.test(f) && /(^|\/)(logger|logging)(\/index)?\.(m?[jt]sx?|cjs|py)$/.test(f) && /\b(export|module\.exports|def )\b/.test(read(root, f)));
+    if (own.length) stack.observability = own.slice(0, 3).map((f) => `in-repo logger: ${f}`);
+  }
+  // any prefix counts: app.get("/api/health"), router.get('/v1/healthz')
+  // also /_health, and decorator routes without a leading slash: @Get("health")
+  if (server && !grep(/['"`](?:\/[\w.-]+)*\/_?(health|healthz|ready|readyz|livez|ping|status)['"`]|@(?:Get|All|Head)\(\s*['"`]\/?_?(health|healthz|ready|readyz|livez|ping|status)['"`]/).length) out.push(F('design', 'medium', 'No health-check endpoint', 'no /health, /healthz, /ready or /ping route found', 'Add a cheap health route so hosting platforms and load balancers can restart a stuck instance.'));
   if (server && !stack['rate limiting']) out.push(F('design', 'medium', 'No rate limiting', 'no rate-limit library in the dependencies', 'Rate-limit public endpoints (login, signup, anything that sends email or calls a paid API).'));
   if (server && !stack.validation) out.push(F('design', 'low', 'No input validation library', 'no zod, joi, pydantic or similar', 'Validate request bodies at the edge so bad input fails fast with a clear error.'));
   if ((server || stack.database) && !stack.observability) out.push(F('design', 'low', 'No structured logging or error tracking', 'no logger or Sentry/OpenTelemetry dependency', 'Add a structured logger and error tracking so production failures are visible.'));
   if (stack.database && !stack.migrations && !files.some((f) => /(^|\/)(migrations?|alembic)\//.test(f))) out.push(F('design', 'medium', 'Database without migrations', `database: ${stack.database.join(', ')}; no migrations folder or tool`, 'Keep schema changes as versioned migrations so every environment matches.'));
-  const URL_RE = /['"`]https?:\/\/(?!localhost|127\.0\.0\.1|example\.|schemas?\.|www\.w3\.org|json-schema)[^'"`\s]+\.(com|io|net|ai|dev|app)\b[^'"`]*['"`]/g;
-  const urlHits = all.filter(([f]) => !TEST.test(f) && !CONTENT.test(f) && !/(^|\/)(web|public|site)\//.test(f)).map(([f, t]) => [f, (t.match(URL_RE) || []).length]).filter(([, n]) => n);
+  // placeholders and reserved names are not endpoints: example.com/.org/.net (RFC 2606), .test/.invalid/.localhost,
+  // your-domain style hints, and any URL on a line that names it a placeholder, example or hint
+  const fakeHost = (h) => /(^|\.)example\.(com|org|net)$|\.(test|invalid|localhost|example|local)$|your[-_]?(domain|company|app|site|server)|placeholder|xxx/i.test(h);
+  const realUrls = (t) => t.split('\n').filter((l) => !/placeholder|e\.g\.|example|hint\s*:/i.test(l)).flatMap((l) => [...l.matchAll(/['"`](https?:\/\/([^'"`\s/:]+)[^'"`\s]*)['"`]/g)])
+    .filter((m) => !/^(localhost|127\.0\.0\.1|schemas?\.|www\.w3\.org)/.test(m[2]) && !/json-schema/.test(m[1]) && /\.(com|io|net|ai|dev|app)$/.test(m[2]) && !fakeHost(m[2])).length;
+  const urlHits = all.filter(([f]) => !TEST.test(f) && !CONTENT.test(f) && !/(^|\/)(web|public|site)\//.test(f)).map(([f, t]) => [f, realUrls(t)]).filter(([, n]) => n);
   const nUrls = urlHits.reduce((a, [, n]) => a + n, 0);
   if (nUrls >= 3) out.push(F('design', 'low', 'Service URLs hard-coded in source', `${nUrls} URLs in ${urlHits.slice(0, 5).map(([f]) => f).join(', ')}`, 'Read endpoints from configuration so staging and production can differ without code changes.'));
   if (stack.payments && !grep(/constructEvent|webhooks?\.construct|verify.*signature|stripe-signature/i).length) out.push(F('design', 'high', 'Payment webhooks without signature checks', `payments: ${stack.payments.join(', ')}; no signature verification found`, 'Verify every payment webhook signature before acting on it.'));
@@ -231,14 +271,18 @@ export function health(root = '.', settings = undefined) {
   const conv = detectConventions(root);
   const t = tests(root, files, code); const d = design(root, files); const c = cloud(root, files);
   const on = new Set(cfg?.sections || SECTIONS.map(([id]) => id));
-  const findings = [...structure(root, files, code, map), ...t.findings, ...cleanCode(root, code), ...d.findings, ...c.findings].filter((x) => on.has(x.section)).sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
+  // within a severity, production findings first
+  const rank = (x) => (x.class && x.class !== 'production' ? 1 : 0);
+  const findings = [...structure(root, files, code, map), ...t.findings, ...cleanCode(root, code), ...d.findings, ...c.findings].filter((x) => on.has(x.section)).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || rank(a) - rank(b));
+  const classes = { production: 0, test: 0, tooling: 0, prototype: 0 };
+  for (const f of code) classes[classify(f)]++;
   const count = (s) => findings.filter((x) => x.severity === s).length;
   const W = { high: 10, medium: 3, low: 1, info: 0 };
   const penalty = SECTIONS.reduce((a, [id]) => a + Math.min(15, findings.filter((x) => x.section === id).reduce((b, x) => b + W[x.severity], 0)), 0) + Math.max(0, count('high') - 1) * 5;
   const score = Math.max(0, 100 - penalty);
   const grade = score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 40 ? 'D' : 'F';
   return {
-    root, files: files.length, codeFiles: code.length, score, grade, showGrade: cfg?.grade !== false, sections: [...on],
+    root, version: VERSION, files: files.length, codeFiles: code.length, classes, score, grade, showGrade: cfg?.grade !== false, sections: [...on],
     settings: cfg ? { file: '.skillhawk/health.json', limits: LIMITS, minTestRatio: MIN_RATIO, ignore: cfg.ignore || [] } : null,
     languages: conv.languages.slice(0, 4), tools: conv.configs,
     tests: t.facts, design: d.facts, cloud: c.facts,
@@ -251,6 +295,7 @@ export function render(r, { all = false } = {}) {
   const L = [];
   L.push(`skillhawk health: ${r.showGrade === false ? '' : `${r.grade} (${r.score}/100) · `}${r.codeFiles} source files · ${r.counts.high} high, ${r.counts.medium} medium, ${r.counts.low} low`);
   if (r.languages.length) L.push(`stack: ${r.languages.map((l) => `${l.name} ${l.pct}%`).join(', ')}${Object.keys(r.design.stack).length ? ` · ${Object.entries(r.design.stack).map(([k, v]) => `${k}: ${v.join('/')}`).join(' · ')}` : ''}`);
+  if (r.classes) L.push(`files: ${Object.entries(r.classes).filter(([, n]) => n).map(([k, n]) => `${n} ${CLASS_LABEL[k]}`).join(' · ')} (findings in production code come first)`);
   L.push(`tests: ${r.tests.testFiles} test files for ${r.tests.sourceFiles} source files${r.tests.ci ? ', CI present' : ', no CI'}${r.cloud.iacFiles.length ? ` · infrastructure: ${r.cloud.iacFiles.join(', ')}` : ''}${r.cloud.otherHosts.length ? ` · hosted on ${r.cloud.otherHosts.join(', ')}` : ''}`);
   for (const [id, name] of SECTIONS.filter(([id]) => !r.sections || r.sections.includes(id))) {
     const fs_ = r.findings.filter((x) => x.section === id);

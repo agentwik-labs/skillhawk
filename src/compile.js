@@ -32,7 +32,13 @@ const demote = (text) => {
   const lines = text.split('\n'); const fenced = fencedSet(lines);
   return lines.map((l, i) => (!fenced.has(i) && /^#{1,5}\s/.test(l) ? `#${l}` : l)).join('\n');
 };
-const relink = (body, base) => body.replace(/\]\((?!https?:|#|\/)([^)\s]+)\)/g, `](${base}/$1)`);
+// Point relative links at the skill's bundle folder. Code blocks and inline code are left byte-for-byte: a link there is
+// an example of the format, not a reference. Any URL scheme (https:, mailto:, ...), anchors and absolute paths stay.
+const relink = (body, base) => {
+  const lines = body.split('\n'); const fenced = fencedSet(lines);
+  const fix = (t) => t.replace(/\]\((?![a-z][\w+.-]*:|#|\/)([^)\s]+)\)/gi, `](${base}/$1)`);
+  return lines.map((l, i) => (fenced.has(i) ? l : l.split(/(`+[^`]*`+)/).map((part, k) => (k % 2 ? part : fix(part))).join(''))).join('\n');
+};
 const bundleNote = (n) => `Bundled files for this skill (scripts/, references/, templates/) are in \`${BUNDLE(n)}/\`; paths such as \`scripts/x\` in these instructions are relative to that folder.`;
 
 function sectionFor(name, data, body) {

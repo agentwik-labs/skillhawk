@@ -1,6 +1,7 @@
 // skillhawk clean: (1) static review of the scripts bundled in skills, (2) learn a coding-standards skill from a repo.
 // Deterministic heuristics only: no network, no model calls, no dependencies.
 import fs from 'node:fs';
+import { parseJsonc } from './map.js';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -250,6 +251,59 @@ function nameStyle(n) {
   return null;
 }
 
+// ---- style from config: the formatter and linter decide; counting lines is only a fallback ------------------------
+
+const CLEAR_MAJORITY = 70; // a style counted from the code becomes a rule only at this share or above
+
+/** { semicolons, quotes, indent, source per key } from Prettier (with its defaults), else ESLint rules, else EditorConfig. */
+export function readStyleConfig(root) {
+  const out = {};
+  const set = (k, v, src) => { if (v !== undefined && v !== null && out[k] === undefined) out[k] = { value: v, source: src }; };
+  const exists = (f) => { try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } };
+  // Prettier: a config file at the root or package.json "prettier"; missing keys take Prettier's defaults
+  let prettier = null, psrc = null;
+  for (const f of ['.prettierrc', '.prettierrc.json', '.prettierrc.json5', '.prettierrc.yaml', '.prettierrc.yml', '.prettierrc.toml', '.prettierrc.js', '.prettierrc.cjs', '.prettierrc.mjs', 'prettier.config.js', 'prettier.config.cjs', 'prettier.config.mjs']) {
+    if (!exists(f)) continue;
+    const t = read(root, f);
+    try { prettier = parseJsonc(t); } catch {
+      prettier = {};
+      for (const k of ['semi', 'singleQuote', 'useTabs']) { const m = new RegExp(`\\b${k}\\b["']?\\s*[:=]\\s*(true|false)`).exec(t); if (m) prettier[k] = m[1] === 'true'; }
+      const tw = /\btabWidth\b["']?\s*[:=]\s*(\d+)/.exec(t); if (tw) prettier.tabWidth = Number(tw[1]);
+    }
+    psrc = f; break;
+  }
+  const pkg = parseJson(read(root, 'package.json'));
+  if (!prettier && pkg?.prettier && typeof pkg.prettier === 'object') { prettier = pkg.prettier; psrc = 'package.json "prettier"'; }
+  if (prettier && typeof prettier === 'object') {
+    set('semicolons', prettier.semi !== false, psrc);
+    set('quotes', prettier.singleQuote ? 'single' : 'double', psrc);
+    set('indent', prettier.useTabs ? 'tabs' : Number(prettier.tabWidth) || 2, psrc);
+  }
+  // ESLint: the semi / quotes / indent rules, in flat or legacy config
+  for (const f of ['eslint.config.js', 'eslint.config.mjs', 'eslint.config.cjs', 'eslint.config.ts', '.eslintrc', '.eslintrc.json', '.eslintrc.js', '.eslintrc.cjs', '.eslintrc.yml', '.eslintrc.yaml']) {
+    if (!exists(f)) continue;
+    const t = read(root, f);
+    const lvl = `["']?(?:error|warn|2|1)["']?`;
+    const semi = new RegExp(`["']?(?:@stylistic\\/)?semi["']?\\s*:\\s*\\[\\s*${lvl}\\s*(?:,\\s*["'](always|never)["'])?`).exec(t);
+    if (semi) set('semicolons', semi[1] !== 'never', f);
+    const q = new RegExp(`["']?(?:@stylistic\\/)?quotes["']?\\s*:\\s*\\[\\s*${lvl}\\s*,\\s*["'](single|double|backtick)["']`).exec(t);
+    if (q) set('quotes', q[1], f);
+    const ind = new RegExp(`["']?(?:@stylistic\\/)?indent["']?\\s*:\\s*\\[\\s*${lvl}\\s*,\\s*(\\d+|["']tab["'])`).exec(t);
+    if (ind) set('indent', /tab/.test(ind[1]) ? 'tabs' : Number(ind[1]), f);
+    break;
+  }
+  if (exists('.editorconfig')) {
+    const t = read(root, '.editorconfig');
+    const st = /^\s*indent_style\s*=\s*(tab|space)/m.exec(t), sz = /^\s*indent_size\s*=\s*(\d+)/m.exec(t);
+    if (st) set('indent', st[1] === 'tab' ? 'tabs' : Number(sz?.[1]) || 2, '.editorconfig');
+  }
+  // tsconfig (following extends): the module setting, used when the files themselves do not show it
+  const ts = (f, seen = 0) => { if (seen > 5) return null; let c; try { c = parseJsonc(read(root, f)); } catch { return null; } const m = c?.compilerOptions?.module; if (m) return m; const ext = typeof c?.extends === 'string' && c.extends.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(f), c.extends.endsWith('.json') ? c.extends : `${c.extends}.json`)) : null; return ext ? ts(ext, seen + 1) : null; };
+  const mod = exists('tsconfig.json') ? ts('tsconfig.json') : null;
+  if (mod) set('modules', /commonjs|^umd$|^amd$/i.test(mod) ? 'CommonJS (require)' : 'ES modules (import/export)', 'tsconfig.json');
+  return out;
+}
+
 export function detectConventions(root) {
   const files = listFiles(root);
   const c = { root, fileCount: files.length, languages: [], configs: [], examples: {} };
@@ -270,7 +324,7 @@ export function detectConventions(root) {
   const src = codeFiles.filter((f) => !NOISE.test(f) && !/\.min\./.test(f)).slice(0, 4000);
   const sample = src.filter((f) => { try { return fs.statSync(path.join(root, f)).size < 200000; } catch { return false; } }).slice(0, 250);
   let tabs = 0, spaceLines = 0; const deltas = {}; let single = 0, dbl = 0, semi = 0, noSemi = 0, esm = 0, cjs = 0;
-  const fnStyles = {};
+  const fnStyles = {}; const compStyles = {};
   const jsLike = (f) => /\.(m?js|cjs|jsx|tsx?)$/.test(f);
   for (const f of sample) {
     const text = read(root, f);
@@ -288,7 +342,12 @@ export function detectConventions(root) {
         const t = code[i].trim();
         if (/^(const|let|var|return|import|export|throw|await)\b/.test(t) && !/[{(\[,]$|=>$|[&|+?:=]$/.test(t)) { if (/;$/.test(t)) semi++; else if (/[\w)\]"'`]$/.test(t)) noSemi++; }
         let m;
-        if ((m = l.match(/\bfunction\s+([A-Za-z_$][\w$]*)/)) || (m = l.match(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*=>/))) { const s = nameStyle(m[1]); if (s && s !== 'single-word') fnStyles[s] = (fnStyles[s] || 0) + 1; }
+        if ((m = l.match(/\bfunction\s+([A-Za-z_$][\w$]*)/)) || (m = l.match(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*=>/))) {
+          const s = nameStyle(m[1]);
+          // in .jsx/.tsx a PascalCase function is a React component: counted apart, so components do not set the function rule
+          if (/\.[jt]sx$/.test(f) && /^[A-Z]/.test(m[1])) compStyles.PascalCase = (compStyles.PascalCase || 0) + 1;
+          else if (s && s !== 'single-word') fnStyles[s] = (fnStyles[s] || 0) + 1;
+        }
       }
       if (/^\s*import\s.+from\s|^\s*export\s/m.test(text)) esm++; else if (/\brequire\(|module\.exports/.test(text)) cjs++;
     } else if (/\.py$/.test(f)) {
@@ -296,15 +355,27 @@ export function detectConventions(root) {
     }
   }
   const dm = mode(deltas);
-  c.indent = tabs > spaceLines ? { kind: 'tabs', share: pct(tabs, tabs + spaceLines) } : spaceLines ? { kind: 'spaces', width: dm ? Number(dm[0]) : null, share: pct(spaceLines, tabs + spaceLines) } : null;
-  c.quotes = single + dbl >= 10 ? { style: single >= dbl ? 'single' : 'double', share: pct(Math.max(single, dbl), single + dbl) } : null;
-  c.semicolons = semi + noSemi >= 10 ? { use: semi >= noSemi, share: pct(Math.max(semi, noSemi), semi + noSemi) } : null;
+  // counted styles: kept only with a clear majority; a near coin flip is "mixed", never a rule
+  const clear = (v) => (v && v.share >= CLEAR_MAJORITY ? v : null);
+  c.mixed = {};
+  const keep = (k, v) => { if (v && !clear(v)) c.mixed[k] = v.share; return clear(v); };
+  c.indent = keep('indent', tabs > spaceLines ? { kind: 'tabs', share: pct(tabs, tabs + spaceLines) } : spaceLines ? { kind: 'spaces', width: dm ? Number(dm[0]) : null, share: pct(spaceLines, tabs + spaceLines) } : null);
+  c.quotes = keep('quotes', single + dbl >= 10 ? { style: single >= dbl ? 'single' : 'double', share: pct(Math.max(single, dbl), single + dbl) } : null);
+  c.semicolons = keep('semicolons', semi + noSemi >= 10 ? { use: semi >= noSemi, share: pct(Math.max(semi, noSemi), semi + noSemi) } : null);
   c.modules = esm + cjs >= 3 ? { kind: esm >= cjs ? 'ES modules (import/export)' : 'CommonJS (require)', share: pct(Math.max(esm, cjs), esm + cjs) } : null;
-  const fnM = mode(fnStyles); c.functionNaming = fnM ? { style: fnM[0], share: pct(fnM[1], Object.values(fnStyles).reduce((a, b) => a + b, 0)) } : null;
+  const fnM = mode(fnStyles); c.functionNaming = keep('functionNaming', fnM ? { style: fnM[0], share: pct(fnM[1], Object.values(fnStyles).reduce((a, b) => a + b, 0)) } : null);
+  const cpM = mode(compStyles); c.componentNaming = cpM ? { style: cpM[0], count: cpM[1] } : null;
+  // config wins over counting
+  const cfg = readStyleConfig(root);
+  if (cfg.semicolons) c.semicolons = { use: cfg.semicolons.value, source: cfg.semicolons.source };
+  if (cfg.quotes) c.quotes = { style: cfg.quotes.value, source: cfg.quotes.source };
+  if (cfg.indent) c.indent = cfg.indent.value === 'tabs' ? { kind: 'tabs', source: cfg.indent.source } : { kind: 'spaces', width: cfg.indent.value, source: cfg.indent.source };
+  if (!c.modules && cfg.modules) c.modules = { kind: cfg.modules.value, source: cfg.modules.source };
+  for (const k of ['semicolons', 'quotes', 'indent']) if (cfg[k]) delete c.mixed[k];
 
   const fileStyles = {};
   for (const f of src) { const b = path.basename(f).replace(/\.[^.]+$/, '').replace(/\.(test|spec)$/, ''); const s = nameStyle(b); if (s && s !== 'single-word') fileStyles[s] = (fileStyles[s] || 0) + 1; }
-  const fsM = mode(fileStyles); c.fileNaming = fsM ? { style: fsM[0], share: pct(fsM[1], Object.values(fileStyles).reduce((a, b) => a + b, 0)) } : null;
+  const fsM = mode(fileStyles); c.fileNaming = keep('fileNaming', fsM ? { style: fsM[0], share: pct(fsM[1], Object.values(fileStyles).reduce((a, b) => a + b, 0)) } : null);
 
   // tests
   const isTest = (f) => /(^|\/)(tests?|__tests__|spec)\//.test(f) || /\.(test|spec)\.\w+$/.test(f) || /(^|\/)test_[^/]+\.py$|_test\.(go|py|rs)$/.test(f);
@@ -423,12 +494,14 @@ export function renderStandards(c, rules, name = 'coding-standards') {
   const rl = [];
   const langs = c.languages.slice(0, 4).map((l) => `${l.name} ${l.pct}%`).join(', ');
   if (langs) rl.push(`Write new code in the repo's main languages (${langs}); do not introduce another language or runtime without asking.`);
-  if (c.indent) rl.push(c.indent.kind === 'tabs' ? `Indent with tabs (${c.indent.share}% of indented lines).` : `Indent with ${c.indent.width || 2} spaces, never tabs (${c.indent.share}% of indented lines).`);
-  if (c.quotes) rl.push(`Use ${c.quotes.style} quotes for JavaScript/TypeScript strings (${c.quotes.share}% of strings).`);
-  if (c.semicolons) rl.push(c.semicolons.use ? `End JavaScript/TypeScript statements with semicolons (${c.semicolons.share}% do).` : `Leave semicolons off JavaScript/TypeScript statements (${c.semicolons.share}% do).`);
-  if (c.modules) rl.push(`Use ${c.modules.kind} in JavaScript (${c.modules.share}% of files).`);
+  // every rule says where it came from: the config file that sets it, or the share of the code that already does it
+  const why = (x, counted) => (x.source ? `set by ${x.source}` : counted);
+  if (c.indent) rl.push(c.indent.kind === 'tabs' ? `Indent with tabs (${why(c.indent, `${c.indent.share}% of indented lines use tabs`)}).` : `Indent with ${c.indent.width || 2} spaces, never tabs (${why(c.indent, `${c.indent.share}% of indented lines use spaces`)}).`);
+  if (c.quotes) rl.push(`Use ${c.quotes.style} quotes for JavaScript/TypeScript strings (${why(c.quotes, `${c.quotes.share}% of strings`)}).`);
+  if (c.semicolons) rl.push(c.semicolons.use ? `End JavaScript/TypeScript statements with semicolons (${why(c.semicolons, `${c.semicolons.share}% of statements have one`)}).` : `Leave semicolons off JavaScript/TypeScript statements (${why(c.semicolons, `${c.semicolons.share}% of statements have none`)}).`);
+  if (c.modules) rl.push(`Use ${c.modules.kind} in JavaScript (${why(c.modules, `${c.modules.share}% of files`)}).`);
   if (c.fileNaming) rl.push(`Name source files in ${c.fileNaming.style} (${c.fileNaming.share}% of files).`);
-  if (c.functionNaming) rl.push(`Name functions in ${c.functionNaming.style} (${c.functionNaming.share}% of functions).`);
+  if (c.functionNaming || c.componentNaming) rl.push([c.functionNaming && `Name functions in ${c.functionNaming.style} (${c.functionNaming.share}% of functions)`, c.componentNaming && `${c.functionNaming ? 'n' : 'N'}ame React components in ${c.componentNaming.style}`].filter(Boolean).join('; ') + '.');
   const fmt = c.configs.filter((x) => /Prettier|ESLint|Biome|Ruff|flake8|Black|rustfmt|golangci|EditorConfig|pre-commit|mypy/.test(x));
   if (fmt.length) rl.push(`Run the repo's own tooling before committing; it is configured here: ${fmt.join(', ')}.`);
   else rl.push('No formatter or linter config was found: match the surrounding file exactly and do not reformat lines you did not change.');

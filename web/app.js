@@ -281,7 +281,7 @@ MEDIUM .mcp.json:3  MCP server "files" runs @example/server-filesystem unpinned
 // every output line comes from a real run on registry/public, examples/, test/fixtures or the seeded demo data
 // (long output shortened, not edited).
 const FREE = 'Free and open source. Runs on your machine.';
-const PILOT = 'Teams license: the company vault, offboarding and exit interviews. Talk to us.';
+const PILOT = 'Teams ($10 a developer a month, waitlist): the company vault, offboarding and exit interviews need a Teams license.';
 // Watch is built (private repo skillhawk-watch) and not on sale yet. Each row states what the free command does today and what Watch adds.
 const WATCH = { id: 'watch', step: 'Autopilot', h: 'Autopilot: the checks, run for you.', tier: 'Autopilot: built, not on sale yet; founding price $9 a month for the first 100 when it is. Join the waitlist (free, no payment); the commands below work today.',
   promise: 'Unattended agents are where surprise bills come from: a scheduled run that picks up an API key, or a loop nobody stops. Today the free command shows which agents run without you and which account each bills. Autopilot (built, not on sale yet) runs in the background: it warns when a job starts billing an API key, tracks cost per headless job, can stop one that runs away, and every day checks your codebase health, which lessons stick and what work you keep repeating.',
@@ -353,21 +353,21 @@ const ROADMAP = ['Leak-watch crawler', 'Stronger collusion resistance (merged co
 
 // Free and Pro prices mirror src/plans.js PLANS; test/pricing.test.js keeps them equal. Teams are by inquiry for now.
 const PRICING = {
-  heading: 'Free now. Autopilot: $9 a month.',
-  note: 'Prices in USD. Autopilot is built and not on sale yet: join the waitlist, no payment collected. Founding price: $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Teams: tell us what you need.',
+  heading: 'Free now. Autopilot $9, Teams $10.',
+  note: 'Prices in USD. Autopilot and Teams are not on sale yet: both are waitlists and no payment is collected. Autopilot founding price: $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Teams: $10 per developer a month, or $8 billed yearly; 3 seats minimum; $99 a month covers up to 15 developers; larger teams, talk to us.',
   plans: [
     { id: 'free', name: 'Free', monthlyUsd: 0, seats: 1, extraSeatUsd: null, price: '$0', per: 'MIT licensed',
       blurb: 'Open source (MIT). Runs on your machine when you run it. No account, no key.',
-      items: ['brief, usage, stuck, agents', 'snapshot and restore, tidy, logs-secrets', 'health, setup, brain, factory', 'Skills: review, secure, compile to 5 agents', 'MCP server and Claude Code plugin'],
+      items: ['brief, usage, stuck, agents', 'snapshot and restore, tidy, logs-secrets', 'done (and its Stop hook), permissions', 'health, setup, brain, factory', 'Skills: review, secure, compile to 5 agents', 'MCP server and Claude Code plugin'],
       cta: { label: 'npx skillhawk brief', href: 'https://github.com/agentwik-labs/skillhawk', code: true } },
     { id: 'watch', name: 'Autopilot', preorder: true, monthlyUsd: 19, yearlyUsd: 190, foundingUsd: 9, seats: 1, extraSeatUsd: null, price: '$19', per: 'per month, or $190 a year. Founding price: $9 a month for the first 100', featured: true,
       blurb: 'Waitlist. Built, not on sale yet. The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; everything is logged and can be undone.',
       items: ['Morning brief: what it did, what needs you', 'Warning when a scheduled agent starts billing an API key; stop a runaway job (opt-in)', 'Usage paced against your limits; jobs wait for the reset', 'Unsaved agent work snapshotted every night', 'Stuck sessions pushed to your phone', 'Daily codebase health, with an alert when it drops', '30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back'],
       cta: { label: 'Join the waitlist', preorder: 'watch' } },
-    { id: 'team', name: 'Teams', inquiry: true, monthlyUsd: null, seats: null, extraSeatUsd: null, price: 'Talk to us', per: '',
-      blurb: 'A shared vault for several people is set up by request for now. Tell us your team size and what you want to protect.',
-      items: ['License key for the company vault, on your own servers', 'Private skills with roles, versions and an audit log', 'Offboarding: revoke a leaver and see what they held', 'Exit interviews: what a leaver knows, kept as skills', 'Copies marked per person, with leak trace', 'Governance and evidence export for your audit'],
-      cta: { label: 'Ask about teams', href: '#/teams' } },
+    { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 10, monthlyUsd: null, seats: 3, extraSeatUsd: null, price: '$10', per: 'per developer a month, $8 billed yearly. 3 seats minimum; $99 a month covers up to 15',
+      blurb: 'Waitlist. One policy for every agent on the team, and proof it held. Part built, part being built; we email you when it is ready.',
+      items: ['Building: one policy for Claude Code and Codex, checked for drift on every machine', 'Building: alerts when an installed MCP server or skill changes', 'Building: an audit trail of agent actions, exported as evidence (metadata only, never session content)', 'Building: done checks in CI for every agent pull request', 'Built: company skill vault with roles, versions and audit log', 'Built: offboarding, exit interviews and leak tracing'],
+      cta: { label: 'Join the Teams waitlist', href: 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20' } },
   ],
 };
 function lpNav() {
@@ -455,9 +455,10 @@ function preorderCta(id) {
 
 function teamsCta(id) {
   return `<section class="lp-cta" aria-labelledby="${id}-h" id="ask">
-      <h2 class="lp-h" id="${id}-h">Teams: tell us what you need.</h2>
-      <p class="v-lede">Right now we focus on individual developers. A shared vault for several people, with roles, marked copies and offboarding, is set up by request. Tell us your team size and what you want to protect.</p>
-      ${signupSentence({ lead: 'Reply to', button: 'Ask', tag: 'team', id, note: 'Adds your email and team note to our list.' })}
+      <h2 class="lp-h" id="${id}-h">Join the Teams waitlist.</h2>
+      <p class="v-lede">Tell us your team size, which agents you use and what you would want first. The first teams on the list shape what ships first.</p>
+      <p><a class="lp-action" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20">Email us to join</a></p>
+      <p class="cta-note">Opens an email to hello@skillhawk.ai. No payment is collected.</p>
     </section>`;
 }
 
@@ -693,6 +694,8 @@ const CHECKS = [
   { name: 'Save unsaved agent work', what: 'Uncommitted work in every agent repo, saved to hidden git refs. Your files, branches and index are not touched; nothing is pushed.', cmd: 'npx skillhawk snapshot', out: 'saved   3 file(s)  ~/dev/shop (main) -> 398af29996' },
   { name: 'Keys pasted into chats', what: 'Claude Code keeps every session as plain text. This finds keys and passwords in those logs and redacts them in place.', cmd: 'npx skillhawk logs-secrets', out: '1 secret in 1 session log(s): 1 anthropic' },
   { name: 'Agents billing an API key', what: 'Agents that run without you (cron, launchd, scheduled CI, unattended sessions) and which account each one bills.', cmd: 'npx skillhawk agents', out: '! cron claude */30 * * * *  bills: API key, pay per token' },
+  { name: 'Is "done" really done?', what: 'Deleted or skipped tests, fewer assertions, assertions that cannot fail, a test script or CI step that can no longer fail. Also a Claude Code Stop hook.', cmd: 'npx skillhawk done --run', out: 'HIGH test/cart.test.js: 1 test(s) newly skipped' },
+  { name: 'Permission rules', what: 'Rules that look narrow but are not: Bash(git:*) also allows force-push, Bash(aws:*) reaches production, .env readable with no prompt. Claude Code and Codex.', cmd: 'npx skillhawk permissions', out: 'HIGH "Bash(aws:*)" reaches cloud or database accounts' },
   { name: 'Codebase health', what: 'Structure, tests, clean code, system design and cloud cost, graded with a fix for each finding. Local checks.', cmd: 'npx skillhawk health .', out: 'skillhawk health: B (89/100) · 0 high, 3 medium, 2 low' },
 ];
 
@@ -730,7 +733,7 @@ async function viewShowcase() {
     </section>
 
     <section class="h2-sec" id="checks" aria-labelledby="checks-h">
-      <h2 id="checks-h" class="h2-h">Six free checks, one command each.</h2>
+      <h2 id="checks-h" class="h2-h">Eight free checks, one command each.</h2>
       <ul class="h2-cards">${CHECKS.map((c) => `<li><h3>${esc(c.name)}</h3><p>${esc(c.what)}</p>${cmd(c.cmd)}<pre aria-label="Example output">${esc(c.out)}</pre></li>`).join('')}</ul>
       <p class="h2-more"><a href="tools/">Every command, with example output →</a> · For skills: <a href="tools/">review, secure and compile</a></p>
       <p class="h2-more">Answers: <a href="learn/why-is-claude-code-billing-my-api-key-instead-of-my-subscription/">why Claude Code bills an API key</a> · <a href="learn/see-which-ai-coding-agents-are-still-running/">which agents are still running</a> · <a href="learn/how-much-is-claude-code-costing-me/">what Claude Code is costing you</a> · <a href="learn/stop-a-background-ai-agent-safely/">stopping one safely</a></p>
@@ -755,8 +758,8 @@ function viewTeams() {
   <div class="lp" data-landing>
     ${lpNav()}
     <section class="lp-hero v-hero">
-      <h1 class="lp-sentence v-h1">Skillhawk for teams, by request.</h1>
-      <p class="lp-lede">The developer tools are free and all of the code is open source. We focus on individual developers first; a shared vault for several people is set up by request. Tell us what you need.</p>
+      <h1 class="lp-sentence v-h1">One policy for every agent.</h1>
+      <p class="lp-lede">Skillhawk Teams keeps one set of rules, permissions and skills across Claude Code and Codex on every developer's machine, and shows it held. $10 per developer a month; waitlist while we build it. The company vault, offboarding and exit interviews work today with a Teams license.</p>
     </section>
     ${protectSection('vault')}
     ${pricingSection('pricing-teams')}

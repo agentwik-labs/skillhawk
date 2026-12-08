@@ -73,10 +73,16 @@ API keys your shell exports (1)
   },
   {
     slug: 'see-which-ai-coding-agents-are-still-running',
-    title: 'How to see which AI coding agents are still running',
-    desc: 'Find Claude Code, Codex, Gemini and other coding agents still running on your machine, the sessions working with no human, and the dev servers they left behind.',
-    answer: 'List your processes and look for the agent commands (`claude`, `codex`, `gemini`, `aider` and others), note which have no terminal attached and how long they have been up, then check which local ports are still listening. `npx skillhawk agents` does all of this in one read-only command and also finds Claude Code sessions still working with no human message for hours.',
+    title: 'How to check running Claude Code and other AI agents',
+    desc: 'Check running Claude Code agents with claude agents and /tasks, then find Codex, Gemini and other agent processes and leftover dev servers on your machine.',
+    answer: 'In Claude Code, run `claude agents` in your shell to see your background sessions across projects, and `/tasks` inside a session to see running shells and subagents. Interactive sessions open in other terminals do not appear in `claude agents` until you background them. To check the whole machine, list your processes and look for the agent commands (`claude`, `codex`, `gemini`, `aider` and others), or run `npx skillhawk agents`, one read-only command that also finds Claude Code sessions still working with no human message for hours.',
     sections: [
+      { h: 'Checking from Claude Code', list: [
+        '`claude agents` opens agent view, one screen for your background sessions; `--cwd <path>` narrows it to one directory.',
+        '`claude agents --json` prints active sessions as a JSON array for scripts; add `--all` to include completed background sessions.',
+        '`claude logs <id>` prints recent output from a background session, and `claude stop <id>` stops it.',
+        '`/tasks` inside a session shows running shells and subagents.',
+      ] },
       { h: 'Where agents keep running', list: [
         'Headless runs (`claude -p`, `codex exec`) started by a script, cron, launchd or a CI schedule. They have no terminal, so closing a window does not stop them.',
         'Interactive sessions left open. Claude Code can start new turns while a session sits idle, for example scheduled tasks, messages from your other sessions and goal check-ins; each one sends the full context again.',
@@ -94,6 +100,7 @@ API keys your shell exports (1)
       code: 'npx skillhawk agents\nnpx skillhawk agents --running 6 --idle 1     # stricter thresholds\nnpx skillhawk agents --notify desktop          # a desktop alert with counts only',
       note: 'It reads `ps`, `lsof`, your crontab, launchd or systemd user jobs, the current repo\'s GitHub workflows and Claude Code\'s local session logs.' },
     faq: [
+      { q: 'How do I check which Claude Code agents are running?', a: 'Run claude agents for your background sessions and /tasks inside a session for running shells and subagents. Interactive sessions in other terminals do not appear in claude agents until you background them; ps or npx skillhawk agents lists the processes on your machine.' },
       { q: 'Does closing the terminal stop a Claude Code agent?', a: 'Closing the terminal ends an interactive session attached to it, but headless runs started by a script or scheduler have no terminal and keep running, as do servers and watchers they started.' },
       { q: 'Is it safe to run skillhawk agents?', a: 'It only reads. It lists processes, ports, schedules and session activity, prints the command to stop each flagged process, and stops nothing itself.' },
     ],
@@ -104,10 +111,10 @@ API keys your shell exports (1)
       ['Or run one command', 'Run npx skillhawk agents to get all of it, flagged by age and inactivity.'],
     ] },
     sources: [
+      { label: 'Claude Code docs: agent view (claude agents)', url: 'https://code.claude.com/docs/en/agent-view' },
+      { label: 'Claude Code docs: CLI reference', url: 'https://code.claude.com/docs/en/cli-reference' },
+      { label: 'Claude Code docs: interactive mode (/tasks)', url: 'https://code.claude.com/docs/en/interactive-mode' },
       { label: 'Claude Code docs: Manage costs effectively (what uses tokens while a session is idle)', url: 'https://code.claude.com/docs/en/costs' },
-      { label: 'Claude Code docs: Run Claude Code programmatically (headless)', url: 'https://code.claude.com/docs/en/headless' },
-      { label: 'ps(1) manual page', url: 'https://man7.org/linux/man-pages/man1/ps.1.html' },
-      { label: 'lsof on macOS (SS64)', url: 'https://ss64.com/mac/lsof.html' },
     ],
     related: ['how-much-is-claude-code-costing-me', 'stop-a-background-ai-agent-safely'],
   },

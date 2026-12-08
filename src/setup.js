@@ -26,13 +26,15 @@ export function questions(c, h) {
   const add = (id, question, options, why = '') => q.push({ id, question, options: uniq(options), why });
   add('language', 'Main language for new code?', [lang && `${lang} (detected)`, 'TypeScript', 'JavaScript', 'Python', 'Go'], lang ? `${c.languages.map((l) => `${l.name} ${l.pct}%`).join(', ')}` : 'no source files yet');
   add('formatter', 'Formatter and linter?', [fmt ? `${fmt} (detected)` : 'None, match the existing code', js && 'Biome', js && 'Prettier + ESLint', py && 'Ruff', py && 'Black + Ruff', lang === 'Go' && 'gofmt + golangci-lint', 'None, match the existing code'], fmt ? `found ${c.configs.join(', ')}` : 'no formatter config found');
-  add('indent', 'Indentation?', [c.indent && `${c.indent.kind === 'tabs' ? 'Tabs' : `${c.indent.width} spaces`} (detected, ${c.indent.share}% of lines)`, '2 spaces', '4 spaces', 'Tabs']);
+  // where a detected answer came from: the config file that sets it, else the share of the code
+  const from = (x, counted) => (x.source ? `from ${x.source}` : `detected, ${counted}`);
+  add('indent', 'Indentation?', [c.indent && `${c.indent.kind === 'tabs' ? 'Tabs' : `${c.indent.width} spaces`} (${from(c.indent, `${c.indent.share}% of lines`)})`, '2 spaces', '4 spaces', 'Tabs']);
   if (js) {
-    add('quotes', 'Quotes?', [c.quotes ? `${c.quotes.style} quotes (detected, ${c.quotes.share}%)` : 'quotes as in the existing code', 'single quotes', 'double quotes']);
-    add('semicolons', 'Semicolons?', [c.semicolons ? `${c.semicolons.use ? 'always' : 'never'} (detected, ${c.semicolons.share}%)` : 'as in the existing code', 'always', 'never']);
+    add('quotes', 'Quotes?', [c.quotes ? `${c.quotes.style} quotes (${from(c.quotes, `${c.quotes.share}%`)})` : 'quotes as in the existing code', 'single quotes', 'double quotes'], c.mixed?.quotes ? `mixed in the code (${c.mixed.quotes}% one way) and no formatter setting` : '');
+    add('semicolons', 'Semicolons?', [c.semicolons ? `${c.semicolons.use ? 'always' : 'never'} (${from(c.semicolons, `${c.semicolons.share}%`)})` : 'as in the existing code', 'always', 'never'], c.mixed?.semicolons ? `mixed in the code (${c.mixed.semicolons}% one way) and no formatter setting` : '');
     add('modules', 'Modules?', [c.modules && `${c.modules.kind} (detected)`, 'ES modules (import/export)', 'CommonJS (require)']);
   }
-  add('naming', 'Naming?', [c.functionNaming && `functions ${c.functionNaming.style}, files ${c.fileNaming?.style || 'as they are'} (detected)`, py ? 'functions snake_case, files snake_case' : 'functions camelCase, files kebab-case', 'functions camelCase, files camelCase']);
+  add('naming', 'Naming?', [(c.functionNaming || c.componentNaming) && `${[c.functionNaming && `functions ${c.functionNaming.style}`, c.componentNaming && `components ${c.componentNaming.style}`, `files ${c.fileNaming?.style || 'as they are'}`].filter(Boolean).join(', ')} (detected)`, py ? 'functions snake_case, files snake_case' : 'functions camelCase, files kebab-case', 'functions camelCase, files camelCase']);
   const t = c.tests;
   add('tests', 'Tests?', [t?.files && `${t.command || t.pattern} (detected); add or update a test with every behaviour change`, 'Add or update a test with every behaviour change', 'Tests for new logic and every bug fix', 'No test rule'], t?.files ? `${t.files} test files` : 'no tests found');
   add('architecture', 'Architecture for new code?', ['Keep the current layout; put new code next to similar code', 'Feature folders (everything for one feature together)', 'Layers: routes/handlers -> services -> data access', 'Hexagonal: core logic with ports, adapters at the edges'], h ? `${h.codeFiles} source files; ${h.findings.filter((x) => x.section === 'structure').length} structure findings` : '');
