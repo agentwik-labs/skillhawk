@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-15",
   "method": "skillhawk review (A-F grade, line findings) and skillhawk secure (skill, script and config checks), run on each repository at the listed commit. Deterministic; no model calls. Only our findings and public metadata are recorded.",
   "sources": [
     {
@@ -10,21 +10,21 @@
     },
     {
       "repo": "vercel-labs/agent-skills",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "commitDate": "2026-11-20",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "commitDate": "2026-12-11",
       "skills": 9
     },
     {
       "repo": "obra/superpowers",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "commitDate": "2026-11-03",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "commitDate": "2026-12-11",
       "skills": 15
     },
     {
       "repo": "mattpocock/skills",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
-      "commitDate": "2026-12-07",
-      "skills": 40
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "commitDate": "2026-12-14",
+      "skills": 39
     },
     {
       "repo": "supabase/agent-skills",
@@ -34,44 +34,44 @@
     },
     {
       "repo": "neondatabase/agent-skills",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
-      "commitDate": "2026-12-07",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
+      "commitDate": "2026-12-14",
       "skills": 30
     },
     {
       "repo": "prisma/skills",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
-      "commitDate": "2026-12-03",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
+      "commitDate": "2026-12-11",
       "skills": 11
     },
     {
       "repo": "remotion-dev/skills",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "commitDate": "2026-12-07",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+      "commitDate": "2026-12-14",
       "skills": 14
     },
     {
       "repo": "emilkowalski/skills",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-      "commitDate": "2026-12-02",
-      "skills": 21
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commitDate": "2026-12-13",
+      "skills": 22
     },
     {
       "repo": "coreyhaines31/marketingskills",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "commitDate": "2026-12-06",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "commitDate": "2026-12-14",
       "skills": 53
     },
     {
       "repo": "microsoft/azure-skills",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
-      "commitDate": "2026-12-07",
-      "skills": 79
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
+      "commitDate": "2026-12-10",
+      "skills": 80
     },
     {
       "repo": "pbakaus/impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "commitDate": "2026-12-07",
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "commitDate": "2026-12-14",
       "skills": 23
     },
     {
@@ -82,19 +82,19 @@
     },
     {
       "repo": "juliusbrussee/caveman",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
-      "commitDate": "2026-12-04",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+      "commitDate": "2026-12-08",
       "skills": 28
     }
   ],
   "totals": {
-    "skills": 346,
+    "skills": 347,
     "grades": {
-      "A": 100,
-      "B": 44,
-      "C": 125,
-      "D": 60,
-      "F": 17
+      "A": 97,
+      "B": 52,
+      "C": 147,
+      "D": 29,
+      "F": 22
     },
     "withSecurityHigh": 0
   },
@@ -111,10 +111,9 @@
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 6,
+        "low": 0,
         "rules": [
-          "broken-link",
-          "duplicate-rule"
+          "broken-link"
         ]
       },
       "secure": {
@@ -136,7 +135,7 @@
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 6,
+        "low": 4,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -162,9 +161,8 @@
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 2,
+        "low": 1,
         "rules": [
-          "duplicate-rule",
           "no-examples"
         ]
       },
@@ -187,9 +185,8 @@
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 2,
+        "low": 0,
         "rules": [
-          "duplicate-rule",
           "validate"
         ]
       },
@@ -210,11 +207,12 @@
       "score": 0,
       "tokens": 28738,
       "review": {
-        "high": 2,
-        "medium": 6,
-        "low": 7,
+        "high": 4,
+        "medium": 7,
+        "low": 4,
         "rules": [
           "bloat",
+          "contradiction",
           "description-length",
           "duplicate-rule",
           "long-section",
@@ -365,7 +363,7 @@
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 8,
+        "low": 4,
         "rules": [
           "contradiction",
           "duplicate-rule",
@@ -411,15 +409,16 @@
       "path": "skills/pptx",
       "name": "pptx",
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-      "grade": "C",
-      "score": 71,
+      "grade": "F",
+      "score": 0,
       "tokens": 7043,
       "review": {
-        "high": 1,
+        "high": 7,
         "medium": 0,
         "low": 2,
         "rules": [
           "bloat",
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -444,10 +443,9 @@
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 7,
+        "low": 6,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -561,17 +559,14 @@
       "path": "skills/xlsx",
       "name": "xlsx",
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-      "grade": "D",
-      "score": 50,
+      "grade": "A",
+      "score": 100,
       "tokens": 2430,
       "review": {
-        "high": 2,
+        "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "contradiction",
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -612,17 +607,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/ab-testing",
       "name": "ab-testing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "D",
-      "score": 65,
-      "tokens": 3216,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "B",
+      "score": 90,
+      "tokens": 3328,
       "review": {
-        "high": 1,
+        "high": 0,
         "medium": 1,
         "low": 1,
         "rules": [
           "bloat",
-          "contradiction",
           "duplicate-rule"
         ]
       },
@@ -638,17 +632,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/ad-creative",
       "name": "ad-creative",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "D",
       "score": 69,
-      "tokens": 6751,
+      "tokens": 6885,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 3,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -664,14 +657,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/ads",
       "name": "ads",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 73,
-      "tokens": 7817,
+      "tokens": 7832,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 3,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -690,17 +683,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/ai-seo",
       "name": "ai-seo",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
-      "score": 71,
-      "tokens": 9666,
+      "score": 73,
+      "tokens": 8789,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -716,14 +708,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/analytics",
       "name": "analytics",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
-      "tokens": 4216,
+      "tokens": 4574,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -742,14 +734,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/aso",
       "name": "aso",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
-      "tokens": 4240,
+      "tokens": 4294,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 5,
+        "low": 4,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -768,10 +760,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/attribution",
       "name": "attribution",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 75,
-      "tokens": 5740,
+      "tokens": 6051,
       "review": {
         "high": 1,
         "medium": 0,
@@ -793,10 +785,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/churn-prevention",
       "name": "churn-prevention",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 86,
-      "tokens": 4738,
+      "tokens": 4954,
       "review": {
         "high": 0,
         "medium": 1,
@@ -818,14 +810,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/co-marketing",
       "name": "co-marketing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
       "tokens": 2978,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 3,
+        "low": 2,
         "rules": [
           "duplicate-rule",
           "vague-instruction"
@@ -843,13 +835,13 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/cold-email",
       "name": "cold-email",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "B",
-      "score": 88,
-      "tokens": 3420,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "C",
+      "score": 73,
+      "tokens": 5049,
       "review": {
-        "high": 0,
-        "medium": 1,
+        "high": 1,
+        "medium": 0,
         "low": 2,
         "rules": [
           "bloat",
@@ -869,14 +861,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/community-marketing",
       "name": "community-marketing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
       "tokens": 2351,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 4,
+        "low": 2,
         "rules": [
           "duplicate-rule",
           "vague-instruction"
@@ -894,17 +886,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/competitor-profiling",
       "name": "competitor-profiling",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 78,
       "tokens": 4317,
       "review": {
         "high": 0,
         "medium": 2,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "long-section",
           "vague-instruction"
         ]
@@ -921,15 +912,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/competitors",
       "name": "competitors",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "A",
-      "score": 100,
-      "tokens": 2875,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "B",
+      "score": 90,
+      "tokens": 3004,
       "review": {
         "high": 0,
-        "medium": 0,
-        "low": 3,
+        "medium": 1,
+        "low": 1,
         "rules": [
+          "bloat",
           "duplicate-rule"
         ]
       },
@@ -945,7 +937,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/content-strategy",
       "name": "content-strategy",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
       "tokens": 4716,
@@ -971,10 +963,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/conversion-tracking",
       "name": "conversion-tracking",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "D",
       "score": 61,
-      "tokens": 7622,
+      "tokens": 7732,
       "review": {
         "high": 1,
         "medium": 1,
@@ -997,14 +989,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/copy-editing",
       "name": "copy-editing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 84,
-      "tokens": 4485,
+      "tokens": 4648,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 9,
+        "low": 7,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -1023,10 +1015,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/copywriting",
       "name": "copywriting",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
-      "tokens": 3805,
+      "tokens": 4649,
       "review": {
         "high": 0,
         "medium": 1,
@@ -1049,15 +1041,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/cro",
       "name": "cro",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
-      "tokens": 1703,
+      "tokens": 1918,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
+        "low": 3,
         "rules": [
+          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -1073,7 +1066,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/customer-research",
       "name": "customer-research",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
       "tokens": 3613,
@@ -1099,14 +1092,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/directory-submissions",
       "name": "directory-submissions",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "D",
       "score": 69,
-      "tokens": 7985,
+      "tokens": 8096,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 8,
+        "low": 4,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -1125,17 +1118,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/emails",
       "name": "emails",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 86,
-      "tokens": 3224,
+      "tokens": 3756,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 2,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -1151,15 +1143,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/events",
       "name": "events",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "A",
-      "score": 98,
-      "tokens": 2994,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "B",
+      "score": 88,
+      "tokens": 3149,
       "review": {
         "high": 0,
-        "medium": 0,
+        "medium": 1,
         "low": 1,
         "rules": [
+          "bloat",
           "vague-instruction"
         ]
       },
@@ -1175,17 +1168,15 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/free-tools",
       "name": "free-tools",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 100,
       "tokens": 1757,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -1199,14 +1190,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/image",
       "name": "image",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 86,
-      "tokens": 4215,
+      "tokens": 4688,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 7,
+        "low": 6,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -1225,17 +1216,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/influencer-marketing",
       "name": "influencer-marketing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
       "tokens": 4900,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -1251,17 +1241,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/launch",
       "name": "launch",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 86,
       "tokens": 3873,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 2,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -1277,7 +1266,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/lead-magnets",
       "name": "lead-magnets",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
       "tokens": 2710,
@@ -1301,17 +1290,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/link-building",
       "name": "link-building",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "F",
-      "score": 28,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "B",
+      "score": 88,
       "tokens": 4009,
       "review": {
         "high": 0,
-        "medium": 7,
+        "medium": 1,
         "low": 1,
         "rules": [
           "bloat",
-          "broken-link",
           "vague-instruction"
         ]
       },
@@ -1327,7 +1315,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/marketing-council",
       "name": "marketing-council",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 100,
       "tokens": 2984,
@@ -1349,7 +1337,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/marketing-ideas",
       "name": "marketing-ideas",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 100,
       "tokens": 1417,
@@ -1371,7 +1359,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/marketing-loops",
       "name": "marketing-loops",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
       "tokens": 2382,
@@ -1395,14 +1383,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/marketing-plan",
       "name": "marketing-plan",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 73,
-      "tokens": 6199,
+      "tokens": 6794,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 6,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -1421,17 +1409,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/marketing-psychology",
       "name": "marketing-psychology",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 75,
       "tokens": 5388,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 1,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -1446,15 +1433,17 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/offers",
       "name": "offers",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "A",
-      "score": 100,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "B",
+      "score": 90,
       "tokens": 2345,
       "review": {
         "high": 0,
-        "medium": 0,
+        "medium": 1,
         "low": 0,
-        "rules": []
+        "rules": [
+          "rule-against-its-statistic"
+        ]
       },
       "secure": {
         "high": 0,
@@ -1468,10 +1457,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/onboarding",
       "name": "onboarding",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
-      "tokens": 3057,
+      "tokens": 3208,
       "review": {
         "high": 0,
         "medium": 1,
@@ -1493,7 +1482,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/paywalls",
       "name": "paywalls",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
       "tokens": 1460,
@@ -1517,17 +1506,17 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/popups",
       "name": "popups",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
-      "score": 71,
+      "score": 86,
       "tokens": 2879,
       "review": {
-        "high": 1,
-        "medium": 0,
+        "high": 0,
+        "medium": 1,
         "low": 3,
         "rules": [
-          "contradiction",
           "duplicate-rule",
+          "rule-against-its-statistic",
           "vague-instruction"
         ]
       },
@@ -1543,17 +1532,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/pricing",
       "name": "pricing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
-      "grade": "C",
-      "score": 80,
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "grade": "B",
+      "score": 90,
       "tokens": 3297,
       "review": {
         "high": 0,
-        "medium": 2,
+        "medium": 1,
         "low": 3,
         "rules": [
           "bloat",
-          "broken-link",
           "duplicate-rule"
         ]
       },
@@ -1569,10 +1557,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/product-marketing",
       "name": "product-marketing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 78,
-      "tokens": 3382,
+      "tokens": 3972,
       "review": {
         "high": 0,
         "medium": 2,
@@ -1595,17 +1583,15 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/programmatic-seo",
       "name": "programmatic-seo",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 100,
       "tokens": 1837,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -1619,17 +1605,16 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/prospecting",
       "name": "prospecting",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
-      "score": 86,
-      "tokens": 4989,
+      "score": 71,
+      "tokens": 5575,
       "review": {
-        "high": 0,
-        "medium": 1,
-        "low": 5,
+        "high": 1,
+        "medium": 0,
+        "low": 2,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -1645,10 +1630,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/public-relations",
       "name": "public-relations",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 96,
-      "tokens": 2438,
+      "tokens": 2452,
       "review": {
         "high": 0,
         "medium": 0,
@@ -1670,10 +1655,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/referrals",
       "name": "referrals",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 98,
-      "tokens": 2512,
+      "tokens": 2530,
       "review": {
         "high": 0,
         "medium": 0,
@@ -1695,7 +1680,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/reverse-engineer-marketing",
       "name": "reverse-engineer-marketing",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 75,
       "tokens": 7274,
@@ -1721,10 +1706,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/revops",
       "name": "revops",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 90,
-      "tokens": 4206,
+      "tokens": 4287,
       "review": {
         "high": 0,
         "medium": 1,
@@ -1745,10 +1730,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/sales-enablement",
       "name": "sales-enablement",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "D",
       "score": 67,
-      "tokens": 5202,
+      "tokens": 5295,
       "review": {
         "high": 1,
         "medium": 0,
@@ -1771,7 +1756,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/schema",
       "name": "schema",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "A",
       "score": 100,
       "tokens": 1728,
@@ -1793,17 +1778,18 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/seo-audit",
       "name": "seo-audit",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
-      "score": 71,
-      "tokens": 5390,
+      "score": 86,
+      "tokens": 3249,
       "review": {
-        "high": 1,
-        "medium": 0,
-        "low": 4,
+        "high": 0,
+        "medium": 1,
+        "low": 3,
         "rules": [
           "bloat",
           "duplicate-rule",
+          "no-examples",
           "vague-instruction"
         ]
       },
@@ -1819,10 +1805,10 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/signup",
       "name": "signup",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 71,
-      "tokens": 2608,
+      "tokens": 2749,
       "review": {
         "high": 1,
         "medium": 0,
@@ -1845,7 +1831,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/site-architecture",
       "name": "site-architecture",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
       "tokens": 3342,
@@ -1871,14 +1857,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/sms",
       "name": "sms",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "C",
       "score": 84,
-      "tokens": 4459,
+      "tokens": 4566,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 8,
+        "low": 7,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -1897,7 +1883,7 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/social",
       "name": "social",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "F",
       "score": 48,
       "tokens": 5263,
@@ -1924,14 +1910,14 @@
       "repo": "coreyhaines31/marketingskills",
       "path": "skills/video",
       "name": "video",
-      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "grade": "B",
       "score": 88,
-      "tokens": 4633,
+      "tokens": 4882,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -1950,10 +1936,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/animate",
       "name": "animate",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "B",
       "score": 90,
-      "tokens": 3010,
+      "tokens": 3024,
       "review": {
         "high": 0,
         "medium": 1,
@@ -1974,10 +1960,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/animate-expo",
       "name": "animate-expo",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "D",
       "score": 65,
-      "tokens": 4485,
+      "tokens": 4494,
       "review": {
         "high": 1,
         "medium": 1,
@@ -1999,17 +1985,16 @@
       "repo": "emilkowalski/skills",
       "path": "skills/animation-performance",
       "name": "animation-performance",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-      "grade": "D",
-      "score": 65,
-      "tokens": 3499,
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "grade": "B",
+      "score": 90,
+      "tokens": 3516,
       "review": {
-        "high": 1,
+        "high": 0,
         "medium": 1,
         "low": 0,
         "rules": [
-          "bloat",
-          "contradiction"
+          "bloat"
         ]
       },
       "secure": {
@@ -2024,10 +2009,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/animation-vocabulary",
       "name": "animation-vocabulary",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "B",
       "score": 88,
-      "tokens": 3280,
+      "tokens": 3297,
       "review": {
         "high": 0,
         "medium": 1,
@@ -2049,10 +2034,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/apple-design",
       "name": "apple-design",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
       "score": 75,
-      "tokens": 5675,
+      "tokens": 5690,
       "review": {
         "high": 1,
         "medium": 0,
@@ -2073,17 +2058,16 @@
       "repo": "emilkowalski/skills",
       "path": "skills/ask-emil",
       "name": "ask-emil",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
-      "score": 71,
-      "tokens": 1312,
+      "score": 73,
+      "tokens": 1385,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 2,
+        "low": 1,
         "rules": [
           "description-no-when",
-          "no-examples",
           "vague-instruction"
         ]
       },
@@ -2099,10 +2083,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/ask-sonner",
       "name": "ask-sonner",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "A",
       "score": 98,
-      "tokens": 1810,
+      "tokens": 1824,
       "review": {
         "high": 0,
         "medium": 0,
@@ -2123,10 +2107,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/break-ui",
       "name": "break-ui",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "B",
       "score": 90,
-      "tokens": 3650,
+      "tokens": 3664,
       "review": {
         "high": 0,
         "medium": 1,
@@ -2149,17 +2133,16 @@
       "repo": "emilkowalski/skills",
       "path": "skills/choreograph",
       "name": "choreograph",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-      "grade": "D",
-      "score": 65,
-      "tokens": 3893,
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "grade": "B",
+      "score": 90,
+      "tokens": 3908,
       "review": {
-        "high": 1,
+        "high": 0,
         "medium": 1,
         "low": 0,
         "rules": [
-          "bloat",
-          "contradiction"
+          "bloat"
         ]
       },
       "secure": {
@@ -2176,10 +2159,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/emil-design-eng",
       "name": "emil-design-eng",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "D",
       "score": 63,
-      "tokens": 7041,
+      "tokens": 6970,
       "review": {
         "high": 1,
         "medium": 1,
@@ -2201,10 +2184,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/find-animation-opportunities",
       "name": "find-animation-opportunities",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "A",
       "score": 100,
-      "tokens": 2448,
+      "tokens": 2464,
       "review": {
         "high": 0,
         "medium": 0,
@@ -2225,16 +2208,16 @@
       "repo": "emilkowalski/skills",
       "path": "skills/fix-layout-shift",
       "name": "fix-layout-shift",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-      "grade": "F",
-      "score": 0,
-      "tokens": 2981,
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "grade": "B",
+      "score": 90,
+      "tokens": 3641,
       "review": {
-        "high": 4,
-        "medium": 0,
+        "high": 0,
+        "medium": 1,
         "low": 0,
         "rules": [
-          "contradiction"
+          "bloat"
         ]
       },
       "secure": {
@@ -2251,10 +2234,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/gestures",
       "name": "gestures",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "A",
       "score": 98,
-      "tokens": 2350,
+      "tokens": 2372,
       "review": {
         "high": 0,
         "medium": 0,
@@ -2275,10 +2258,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/improve-animations",
       "name": "improve-animations",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "A",
       "score": 100,
-      "tokens": 2153,
+      "tokens": 2183,
       "review": {
         "high": 0,
         "medium": 0,
@@ -2296,14 +2279,36 @@
       }
     },
     {
+      "id": "emilkowalski/skills/skills/interrupt-ui",
+      "repo": "emilkowalski/skills",
+      "path": "skills/interrupt-ui",
+      "name": "interrupt-ui",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "grade": "A",
+      "score": 100,
+      "tokens": 1275,
+      "review": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "rules": []
+      },
+      "secure": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "rules": []
+      }
+    },
+    {
       "id": "emilkowalski/skills/skills/learn-taste",
       "repo": "emilkowalski/skills",
       "path": "skills/learn-taste",
       "name": "learn-taste",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
       "score": 73,
-      "tokens": 2281,
+      "tokens": 2304,
       "review": {
         "high": 1,
         "medium": 0,
@@ -2325,10 +2330,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/mobile-native",
       "name": "mobile-native",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "B",
       "score": 90,
-      "tokens": 4214,
+      "tokens": 4229,
       "review": {
         "high": 0,
         "medium": 1,
@@ -2349,10 +2354,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/pick-ui-library",
       "name": "pick-ui-library",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
       "score": 75,
-      "tokens": 1175,
+      "tokens": 1190,
       "review": {
         "high": 1,
         "medium": 0,
@@ -2373,17 +2378,16 @@
       "repo": "emilkowalski/skills",
       "path": "skills/prototype",
       "name": "prototype",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
-      "score": 73,
-      "tokens": 2010,
+      "score": 75,
+      "tokens": 2024,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 1,
+        "low": 0,
         "rules": [
-          "description-no-when",
-          "no-examples"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -2398,10 +2402,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/remove-animations",
       "name": "remove-animations",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "A",
       "score": 100,
-      "tokens": 2853,
+      "tokens": 2866,
       "review": {
         "high": 0,
         "medium": 0,
@@ -2422,10 +2426,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/review-animations",
       "name": "review-animations",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
       "score": 75,
-      "tokens": 2062,
+      "tokens": 2072,
       "review": {
         "high": 1,
         "medium": 0,
@@ -2446,10 +2450,10 @@
       "repo": "emilkowalski/skills",
       "path": "skills/write-swift",
       "name": "write-swift",
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "grade": "C",
       "score": 75,
-      "tokens": 10637,
+      "tokens": 10628,
       "review": {
         "high": 1,
         "medium": 0,
@@ -2470,7 +2474,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "plugins/caveman/skills/cavecrew",
       "name": "cavecrew",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "C",
       "score": 75,
       "tokens": 1104,
@@ -2494,7 +2498,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "plugins/caveman/skills/caveman",
       "name": "caveman",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 1170,
@@ -2516,17 +2520,15 @@
       "repo": "juliusbrussee/caveman",
       "path": "plugins/caveman/skills/caveman-compress",
       "name": "caveman-compress",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 1438,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -2543,7 +2545,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "plugins/caveman/skills/caveman-stats",
       "name": "caveman-stats",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 467,
@@ -2567,7 +2569,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "plugins/caveman/skills/megacave",
       "name": "megacave",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "C",
       "score": 73,
       "tokens": 612,
@@ -2592,7 +2594,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "plugins/caveman/skills/ultracave",
       "name": "ultracave",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "C",
       "score": 73,
       "tokens": 629,
@@ -2617,7 +2619,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/cavecrew",
       "name": "cavecrew",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "C",
       "score": 75,
       "tokens": 1104,
@@ -2641,7 +2643,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman",
       "name": "caveman",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 1170,
@@ -2663,7 +2665,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-commit",
       "name": "caveman-commit",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 588,
@@ -2685,17 +2687,15 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-compress",
       "name": "caveman-compress",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 1438,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -2712,7 +2712,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-discover",
       "name": "caveman-discover",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "D",
       "score": 65,
       "tokens": 1312,
@@ -2737,7 +2737,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-evidence-review",
       "name": "caveman-evidence-review",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 927,
@@ -2759,7 +2759,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-explore",
       "name": "caveman-explore",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 504,
@@ -2781,7 +2781,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-help",
       "name": "caveman-help",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 690,
@@ -2803,16 +2803,15 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-learn",
       "name": "caveman-learn",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 2866,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 2,
+        "low": 1,
         "rules": [
-          "duplicate-rule",
           "no-examples"
         ]
       },
@@ -2828,7 +2827,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-manage",
       "name": "caveman-manage",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 975,
@@ -2850,7 +2849,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-optimize",
       "name": "caveman-optimize",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 1181,
@@ -2872,7 +2871,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-review",
       "name": "caveman-review",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "B",
       "score": 96,
       "tokens": 631,
@@ -2896,15 +2895,17 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-setup",
       "name": "caveman-setup",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 100,
       "tokens": 2609,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 0,
-        "rules": []
+        "low": 1,
+        "rules": [
+          "duplicate-rule"
+        ]
       },
       "secure": {
         "high": 0,
@@ -2918,7 +2919,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/caveman-stats",
       "name": "caveman-stats",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 522,
@@ -2942,7 +2943,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/investigate-first",
       "name": "investigate-first",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 172,
@@ -2966,7 +2967,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/lean-build",
       "name": "lean-build",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 273,
@@ -2990,7 +2991,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/megacave",
       "name": "megacave",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "C",
       "score": 73,
       "tokens": 612,
@@ -3015,7 +3016,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/migration",
       "name": "migration",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 196,
@@ -3039,7 +3040,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/safe-refactor",
       "name": "safe-refactor",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 177,
@@ -3063,7 +3064,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/surgical-patch",
       "name": "surgical-patch",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 166,
@@ -3087,7 +3088,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/ultracave",
       "name": "ultracave",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "C",
       "score": 73,
       "tokens": 629,
@@ -3112,7 +3113,7 @@
       "repo": "juliusbrussee/caveman",
       "path": "skills/verify-and-stop",
       "name": "verify-and-stop",
-      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "grade": "A",
       "score": 98,
       "tokens": 176,
@@ -3141,14 +3142,13 @@
       "score": 0,
       "tokens": 7742,
       "review": {
-        "high": 7,
+        "high": 8,
         "medium": 3,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
           "broken-link",
           "contradiction",
-          "duplicate-rule",
           "long-section",
           "validate"
         ]
@@ -3168,10 +3168,10 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/ask-matt",
       "name": "ask-matt",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "D",
       "score": 63,
-      "tokens": 3152,
+      "tokens": 3153,
       "review": {
         "high": 1,
         "medium": 1,
@@ -3194,14 +3194,14 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/code-review",
       "name": "code-review",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "B",
       "score": 96,
-      "tokens": 1669,
+      "tokens": 1661,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 4,
+        "low": 3,
         "rules": [
           "duplicate-rule",
           "no-examples",
@@ -3220,7 +3220,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/codebase-design",
       "name": "codebase-design",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 98,
       "tokens": 1517,
@@ -3245,17 +3245,15 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/diagnosing-bugs",
       "name": "diagnosing-bugs",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 2166,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -3269,7 +3267,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/domain-modeling",
       "name": "domain-modeling",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 826,
@@ -3291,7 +3289,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/grill-with-docs",
       "name": "grill-with-docs",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 62,
@@ -3315,7 +3313,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/implement",
       "name": "implement",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 71,
       "tokens": 169,
@@ -3341,7 +3339,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/implement-spec",
       "name": "implement-spec",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 71,
       "tokens": 747,
@@ -3367,10 +3365,10 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/improve-codebase-architecture",
       "name": "improve-codebase-architecture",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
-      "tokens": 1492,
+      "tokens": 1493,
       "review": {
         "high": 1,
         "medium": 0,
@@ -3391,7 +3389,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/pr",
       "name": "pr",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 73,
       "tokens": 1027,
@@ -3416,7 +3414,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/prototype",
       "name": "prototype",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "B",
       "score": 96,
       "tokens": 649,
@@ -3441,7 +3439,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/research",
       "name": "research",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 98,
       "tokens": 208,
@@ -3465,7 +3463,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/retro",
       "name": "retro",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 73,
       "tokens": 1095,
@@ -3490,10 +3488,10 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
       "name": "setup-matt-pocock-skills",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 98,
-      "tokens": 1862,
+      "tokens": 1900,
       "review": {
         "high": 0,
         "medium": 0,
@@ -3514,10 +3512,10 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/tdd",
       "name": "tdd",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
-      "tokens": 906,
+      "tokens": 980,
       "review": {
         "high": 0,
         "medium": 0,
@@ -3536,7 +3534,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/to-spec",
       "name": "to-spec",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 761,
@@ -3560,14 +3558,14 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/to-tickets",
       "name": "to-tickets",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 73,
       "tokens": 1442,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 2,
         "rules": [
           "description-no-when",
           "duplicate-rule",
@@ -3586,7 +3584,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/triage",
       "name": "triage",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "F",
       "score": 25,
       "tokens": 1640,
@@ -3611,18 +3609,17 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/wayfinder",
       "name": "wayfinder",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "D",
       "score": 63,
-      "tokens": 3064,
+      "tokens": 3068,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -3638,7 +3635,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/wizard",
       "name": "wizard",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 1029,
@@ -3660,7 +3657,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/chief-of-staff",
       "name": "chief-of-staff",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "F",
       "score": 48,
       "tokens": 1118,
@@ -3686,7 +3683,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/claude-handoff",
       "name": "claude-handoff",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 356,
@@ -3710,7 +3707,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/loop-me",
       "name": "loop-me",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 73,
       "tokens": 631,
@@ -3735,7 +3732,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/perfect-docs",
       "name": "perfect-docs",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 1223,
@@ -3757,18 +3754,16 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/setup-ts-deep-modules",
       "name": "setup-ts-deep-modules",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
-      "grade": "D",
-      "score": 65,
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "grade": "C",
+      "score": 75,
       "tokens": 1922,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 4,
+        "medium": 0,
+        "low": 0,
         "rules": [
-          "broken-link",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -3783,7 +3778,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/software-factory",
       "name": "software-factory",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 1528,
@@ -3807,17 +3802,16 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/writing-beats",
       "name": "writing-beats",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 1213,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 2,
+        "low": 0,
         "rules": [
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -3832,7 +3826,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/writing-fragments",
       "name": "writing-fragments",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 890,
@@ -3856,7 +3850,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/in-progress/writing-shape",
       "name": "writing-shape",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 1479,
@@ -3881,17 +3875,15 @@
       "repo": "mattpocock/skills",
       "path": "skills/misc/git-guardrails-claude-code",
       "name": "git-guardrails-claude-code",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 579,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 2,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -3905,7 +3897,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/misc/migrate-to-shoehorn",
       "name": "migrate-to-shoehorn",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 698,
@@ -3927,7 +3919,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/misc/scaffold-exercises",
       "name": "scaffold-exercises",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 100,
       "tokens": 898,
@@ -3945,35 +3937,11 @@
       }
     },
     {
-      "id": "mattpocock/skills/skills/misc/setup-pre-commit",
-      "repo": "mattpocock/skills",
-      "path": "skills/misc/setup-pre-commit",
-      "name": "setup-pre-commit",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
-      "grade": "A",
-      "score": 98,
-      "tokens": 565,
-      "review": {
-        "high": 0,
-        "medium": 0,
-        "low": 1,
-        "rules": [
-          "vague-instruction"
-        ]
-      },
-      "secure": {
-        "high": 0,
-        "medium": 0,
-        "low": 0,
-        "rules": []
-      }
-    },
-    {
       "id": "mattpocock/skills/skills/productivity/grill-me",
       "repo": "mattpocock/skills",
       "path": "skills/productivity/grill-me",
       "name": "grill-me",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "D",
       "score": 65,
       "tokens": 40,
@@ -3998,10 +3966,10 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/grilling",
       "name": "grilling",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 98,
-      "tokens": 472,
+      "tokens": 478,
       "review": {
         "high": 0,
         "medium": 0,
@@ -4022,7 +3990,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/handoff",
       "name": "handoff",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 73,
       "tokens": 284,
@@ -4047,17 +4015,16 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/teach",
       "name": "teach",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "D",
       "score": 67,
-      "tokens": 2434,
+      "tokens": 2445,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 4,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -4073,7 +4040,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/to-questionnaire",
       "name": "to-questionnaire",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 726,
@@ -4097,7 +4064,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/wait-what",
       "name": "wait-what",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "C",
       "score": 75,
       "tokens": 99,
@@ -4121,7 +4088,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/writing-for-agents",
       "name": "writing-for-agents",
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "grade": "A",
       "score": 98,
       "tokens": 2721,
@@ -4145,7 +4112,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/aks-skills/skills/aks-cost-optimization",
       "name": "aks-cost-optimization",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 470,
@@ -4170,7 +4137,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/aks-skills/skills/aks-gpu-inference",
       "name": "aks-gpu-inference",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 761,
@@ -4195,7 +4162,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/aks-skills/skills/aks-known-issues",
       "name": "aks-known-issues",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 482,
@@ -4220,7 +4187,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/aks-skills/skills/aks-network-capture",
       "name": "aks-network-capture",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 98,
       "tokens": 735,
@@ -4246,17 +4213,16 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/aks-skills/skills/aks-troubleshooting",
       "name": "aks-troubleshooting",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "B",
       "score": 88,
       "tokens": 3185,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "no-examples"
         ]
       },
@@ -4272,7 +4238,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/aks-skills/skills/azure-search-nav",
       "name": "azure-search-nav",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 600,
@@ -4297,7 +4263,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-advisor/skills/azure-advisor",
       "name": "azure-advisor",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 954,
@@ -4322,7 +4288,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-advisor/skills/azure-advisor-actionability",
       "name": "azure-advisor-actionability",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 538,
@@ -4347,7 +4313,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-advisor/skills/azure-advisor-cost-optimization",
       "name": "azure-advisor-cost-optimization",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 742,
@@ -4371,7 +4337,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-cost/skills/cost-analysis",
       "name": "cost-analysis",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 486,
@@ -4396,7 +4362,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-cost/skills/cost-estimation",
       "name": "cost-estimation",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 483,
@@ -4421,7 +4387,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-cost/skills/cost-governance",
       "name": "cost-governance",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 473,
@@ -4446,7 +4412,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-cost/skills/cost-optimization",
       "name": "cost-optimization",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 484,
@@ -4471,7 +4437,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-graph",
       "name": "azure-kusto-graph",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 63,
       "tokens": 4807,
@@ -4497,7 +4463,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql",
       "name": "azure-kusto-irql",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2622,
@@ -4522,14 +4488,14 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql-graph",
       "name": "azure-kusto-irql-graph",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "B",
       "score": 90,
       "tokens": 4778,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
           "duplicate-rule"
@@ -4547,7 +4513,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-local-skills/skills/azure-local",
       "name": "azure-local",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 851,
@@ -4572,7 +4538,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-local-skills/skills/azure-local-multi-rack",
       "name": "azure-local-multi-rack",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 98,
       "tokens": 950,
@@ -4596,19 +4562,18 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-observability/skills/assess-observability-health",
       "name": "assess-observability-health",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "F",
-      "score": 11,
+      "score": 36,
       "tokens": 3974,
       "review": {
-        "high": 3,
+        "high": 2,
         "medium": 1,
-        "low": 3,
+        "low": 2,
         "rules": [
           "bloat",
           "contradiction",
           "description-no-when",
-          "duplicate-rule",
           "no-examples",
           "vague-instruction"
         ]
@@ -4625,18 +4590,17 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-observability/skills/connect-observability",
       "name": "connect-observability",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 4379,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -4653,7 +4617,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-observability/skills/troubleshoot-observability",
       "name": "troubleshoot-observability",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 98,
       "tokens": 1498,
@@ -4679,7 +4643,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-observability/skills/verify-observability-fix",
       "name": "verify-observability-fix",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3269,
@@ -4706,10 +4670,10 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/airunway-aks-setup",
       "name": "airunway-aks-setup",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 98,
-      "tokens": 1120,
+      "tokens": 1121,
       "review": {
         "high": 0,
         "medium": 0,
@@ -4730,17 +4694,16 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/appinsights-instrumentation",
       "name": "appinsights-instrumentation",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 948,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 2,
+        "low": 1,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -4756,7 +4719,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-ai",
       "name": "azure-ai",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 2015,
@@ -4780,7 +4743,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-aigateway",
       "name": "azure-aigateway",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 1258,
@@ -4804,7 +4767,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-app-onboard",
       "name": "azure-app-onboard",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 100,
       "tokens": 1687,
@@ -4826,7 +4789,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-app-onboard-prereq",
       "name": "azure-app-onboard-prereq",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2523,
@@ -4849,11 +4812,35 @@
       }
     },
     {
+      "id": "microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-appservice-deploy",
+      "repo": "microsoft/azure-skills",
+      "path": ".github/plugins/azure-skills/skills/azure-appservice-deploy",
+      "name": "azure-appservice-deploy",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
+      "grade": "C",
+      "score": 75,
+      "tokens": 874,
+      "review": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "rules": [
+          "description-no-when"
+        ]
+      },
+      "secure": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "rules": []
+      }
+    },
+    {
       "id": "microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-cloud-migrate",
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-cloud-migrate",
       "name": "azure-cloud-migrate",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 100,
       "tokens": 1082,
@@ -4875,7 +4862,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-compliance",
       "name": "azure-compliance",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 994,
@@ -4900,7 +4887,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-compute",
       "name": "azure-compute",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 654,
@@ -4925,15 +4912,16 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-deploy",
       "name": "azure-deploy",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
-      "grade": "A",
-      "score": 98,
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
+      "grade": "F",
+      "score": 48,
       "tokens": 1642,
       "review": {
-        "high": 0,
+        "high": 2,
         "medium": 0,
         "low": 1,
         "rules": [
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -4949,17 +4937,16 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-diagnostics",
       "name": "azure-diagnostics",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 2265,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 1,
+        "low": 0,
         "rules": [
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -4976,7 +4963,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-enterprise-infra-planner",
       "name": "azure-enterprise-infra-planner",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 1580,
@@ -5000,18 +4987,17 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-kubernetes",
       "name": "azure-kubernetes",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3263,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -5026,7 +5012,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-kusto",
       "name": "azure-kusto",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2138,
@@ -5051,7 +5037,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-messaging",
       "name": "azure-messaging",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 818,
@@ -5076,10 +5062,10 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-prepare",
       "name": "azure-prepare",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 86,
-      "tokens": 3184,
+      "tokens": 3187,
       "review": {
         "high": 0,
         "medium": 1,
@@ -5101,18 +5087,17 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-quotas",
       "name": "azure-quotas",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3003,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -5127,14 +5112,14 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-reliability",
       "name": "azure-reliability",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "F",
       "score": 46,
-      "tokens": 5886,
+      "tokens": 5887,
       "review": {
         "high": 2,
         "medium": 0,
-        "low": 8,
+        "low": 7,
         "rules": [
           "bloat",
           "description-no-when",
@@ -5154,17 +5139,16 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-resource-lookup",
       "name": "azure-resource-lookup",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 1375,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 1,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -5180,7 +5164,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-resource-visualizer",
       "name": "azure-resource-visualizer",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2119,
@@ -5206,7 +5190,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-storage",
       "name": "azure-storage",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 1256,
@@ -5231,7 +5215,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-upgrade",
       "name": "azure-upgrade",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2205,
@@ -5258,7 +5242,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/azure-validate",
       "name": "azure-validate",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 100,
       "tokens": 888,
@@ -5280,14 +5264,14 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/discover-azure-skills",
       "name": "discover-azure-skills",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 579,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 2,
         "rules": [
           "description-no-when",
           "duplicate-rule",
@@ -5306,18 +5290,17 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/entra-agent-id",
       "name": "entra-agent-id",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3991,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -5332,7 +5315,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/entra-app-registration",
       "name": "entra-app-registration",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 71,
       "tokens": 2055,
@@ -5358,14 +5341,14 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/azure-skills/skills/microsoft-foundry",
       "name": "microsoft-foundry",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "F",
       "score": 40,
       "tokens": 7668,
       "review": {
         "high": 2,
         "medium": 1,
-        "low": 5,
+        "low": 3,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -5384,21 +5367,20 @@
       }
     },
     {
-      "id": "microsoft/azure-skills/.github/plugins/azure-skills/skills/python-appservice-deploy",
+      "id": "microsoft/azure-skills/.github/plugins/azure-support/skills/azure-support",
       "repo": "microsoft/azure-skills",
-      "path": ".github/plugins/azure-skills/skills/python-appservice-deploy",
-      "name": "python-appservice-deploy",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "path": ".github/plugins/azure-support/skills/azure-support",
+      "name": "azure-support",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
-      "score": 73,
-      "tokens": 809,
+      "score": 75,
+      "tokens": 2278,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 1,
+        "low": 0,
         "rules": [
-          "description-no-when",
-          "no-examples"
+          "contradiction"
         ]
       },
       "secure": {
@@ -5413,7 +5395,7 @@
       "repo": "microsoft/azure-skills",
       "path": ".github/plugins/foundry-iq-skills/skills/foundry-iq",
       "name": "foundry-iq",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 98,
       "tokens": 532,
@@ -5437,10 +5419,10 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/airunway-aks-setup",
       "name": "airunway-aks-setup",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 98,
-      "tokens": 1120,
+      "tokens": 1121,
       "review": {
         "high": 0,
         "medium": 0,
@@ -5461,17 +5443,16 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/appinsights-instrumentation",
       "name": "appinsights-instrumentation",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 948,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 2,
+        "low": 1,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -5487,7 +5468,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-ai",
       "name": "azure-ai",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 2015,
@@ -5511,7 +5492,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-aigateway",
       "name": "azure-aigateway",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 1258,
@@ -5535,7 +5516,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-app-onboard",
       "name": "azure-app-onboard",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 100,
       "tokens": 1687,
@@ -5557,7 +5538,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-app-onboard-prereq",
       "name": "azure-app-onboard-prereq",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2523,
@@ -5580,11 +5561,35 @@
       }
     },
     {
+      "id": "microsoft/azure-skills/skills/azure-appservice-deploy",
+      "repo": "microsoft/azure-skills",
+      "path": "skills/azure-appservice-deploy",
+      "name": "azure-appservice-deploy",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
+      "grade": "C",
+      "score": 75,
+      "tokens": 874,
+      "review": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "rules": [
+          "description-no-when"
+        ]
+      },
+      "secure": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "rules": []
+      }
+    },
+    {
       "id": "microsoft/azure-skills/skills/azure-cloud-migrate",
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-cloud-migrate",
       "name": "azure-cloud-migrate",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 100,
       "tokens": 1082,
@@ -5606,7 +5611,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-compliance",
       "name": "azure-compliance",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 994,
@@ -5631,7 +5636,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-compute",
       "name": "azure-compute",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 654,
@@ -5656,15 +5661,16 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-deploy",
       "name": "azure-deploy",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
-      "grade": "A",
-      "score": 98,
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
+      "grade": "F",
+      "score": 48,
       "tokens": 1642,
       "review": {
-        "high": 0,
+        "high": 2,
         "medium": 0,
         "low": 1,
         "rules": [
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -5680,17 +5686,16 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-diagnostics",
       "name": "azure-diagnostics",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 2265,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 1,
+        "low": 0,
         "rules": [
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -5707,7 +5712,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-enterprise-infra-planner",
       "name": "azure-enterprise-infra-planner",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 1580,
@@ -5731,18 +5736,17 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-kubernetes",
       "name": "azure-kubernetes",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3263,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -5757,7 +5761,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-kusto",
       "name": "azure-kusto",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2138,
@@ -5782,7 +5786,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-messaging",
       "name": "azure-messaging",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 818,
@@ -5807,10 +5811,10 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-prepare",
       "name": "azure-prepare",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 86,
-      "tokens": 3184,
+      "tokens": 3187,
       "review": {
         "high": 0,
         "medium": 1,
@@ -5832,18 +5836,17 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-quotas",
       "name": "azure-quotas",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3003,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -5858,14 +5861,14 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-reliability",
       "name": "azure-reliability",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "F",
       "score": 46,
-      "tokens": 5886,
+      "tokens": 5887,
       "review": {
         "high": 2,
         "medium": 0,
-        "low": 8,
+        "low": 7,
         "rules": [
           "bloat",
           "description-no-when",
@@ -5885,17 +5888,16 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-resource-lookup",
       "name": "azure-resource-lookup",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 1375,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 1,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -5911,7 +5913,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-resource-visualizer",
       "name": "azure-resource-visualizer",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2119,
@@ -5937,7 +5939,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-storage",
       "name": "azure-storage",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 75,
       "tokens": 1256,
@@ -5962,7 +5964,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-upgrade",
       "name": "azure-upgrade",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 2205,
@@ -5989,7 +5991,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/azure-validate",
       "name": "azure-validate",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "A",
       "score": 100,
       "tokens": 888,
@@ -6011,14 +6013,14 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/discover-azure-skills",
       "name": "discover-azure-skills",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 73,
       "tokens": 579,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 2,
         "rules": [
           "description-no-when",
           "duplicate-rule",
@@ -6037,18 +6039,17 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/entra-agent-id",
       "name": "entra-agent-id",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "D",
       "score": 65,
       "tokens": 3991,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 1,
+        "low": 0,
         "rules": [
           "bloat",
-          "description-no-when",
-          "duplicate-rule"
+          "description-no-when"
         ]
       },
       "secure": {
@@ -6063,7 +6064,7 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/entra-app-registration",
       "name": "entra-app-registration",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "C",
       "score": 71,
       "tokens": 2055,
@@ -6089,14 +6090,14 @@
       "repo": "microsoft/azure-skills",
       "path": "skills/microsoft-foundry",
       "name": "microsoft-foundry",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
+      "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
       "grade": "F",
       "score": 40,
       "tokens": 7668,
       "review": {
         "high": 2,
         "medium": 1,
-        "low": 5,
+        "low": 3,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -6115,36 +6116,11 @@
       }
     },
     {
-      "id": "microsoft/azure-skills/skills/python-appservice-deploy",
-      "repo": "microsoft/azure-skills",
-      "path": "skills/python-appservice-deploy",
-      "name": "python-appservice-deploy",
-      "commit": "ba4b2ca95ff77236215e8f214c83aeef301886e7",
-      "grade": "C",
-      "score": 73,
-      "tokens": 809,
-      "review": {
-        "high": 1,
-        "medium": 0,
-        "low": 1,
-        "rules": [
-          "description-no-when",
-          "no-examples"
-        ]
-      },
-      "secure": {
-        "high": 0,
-        "medium": 0,
-        "low": 0,
-        "rules": []
-      }
-    },
-    {
       "id": "neondatabase/agent-skills/evals/neon-postgres-egress-optimizer/.claude/skills/score-eval",
       "repo": "neondatabase/agent-skills",
       "path": "evals/neon-postgres-egress-optimizer/.claude/skills/score-eval",
       "name": "score-eval",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "C",
       "score": 73,
       "tokens": 129,
@@ -6169,17 +6145,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon",
       "name": "neon",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "C",
       "score": 75,
-      "tokens": 6097,
+      "tokens": 6084,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -6194,14 +6169,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon-ai-gateway",
       "name": "neon-ai-gateway",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "D",
       "score": 63,
       "tokens": 6229,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 7,
+        "low": 3,
         "rules": [
           "bloat",
           "broken-link",
@@ -6221,14 +6196,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon-auth",
       "name": "neon-auth",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3922,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 5,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -6247,10 +6222,10 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon-functions",
       "name": "neon-functions",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "F",
       "score": 48,
-      "tokens": 5699,
+      "tokens": 5706,
       "review": {
         "high": 2,
         "medium": 0,
@@ -6274,17 +6249,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon-object-storage",
       "name": "neon-object-storage",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3769,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6300,17 +6274,17 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon-postgres",
       "name": "neon-postgres",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
-      "grade": "C",
-      "score": 73,
-      "tokens": 5379,
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
+      "grade": "F",
+      "score": 48,
+      "tokens": 5597,
       "review": {
-        "high": 1,
+        "high": 2,
         "medium": 0,
-        "low": 6,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -6326,17 +6300,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/antigravity/skills/neon-realtime",
       "name": "neon-realtime",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
-      "tokens": 4053,
+      "tokens": 4043,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6352,17 +6325,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon",
       "name": "neon",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "C",
       "score": 75,
-      "tokens": 6097,
+      "tokens": 6084,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -6377,14 +6349,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon-ai-gateway",
       "name": "neon-ai-gateway",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "D",
       "score": 63,
       "tokens": 6229,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 7,
+        "low": 3,
         "rules": [
           "bloat",
           "broken-link",
@@ -6404,14 +6376,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon-auth",
       "name": "neon-auth",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3922,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 5,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -6430,10 +6402,10 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon-functions",
       "name": "neon-functions",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "F",
       "score": 48,
-      "tokens": 5699,
+      "tokens": 5706,
       "review": {
         "high": 2,
         "medium": 0,
@@ -6457,17 +6429,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon-object-storage",
       "name": "neon-object-storage",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3769,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6483,17 +6454,17 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon-postgres",
       "name": "neon-postgres",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
-      "grade": "C",
-      "score": 73,
-      "tokens": 5379,
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
+      "grade": "F",
+      "score": 48,
+      "tokens": 5597,
       "review": {
-        "high": 1,
+        "high": 2,
         "medium": 0,
-        "low": 6,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -6509,17 +6480,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/minimax/skills/neon-realtime",
       "name": "neon-realtime",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
-      "tokens": 4053,
+      "tokens": 4043,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6535,17 +6505,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon",
       "name": "neon",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "C",
       "score": 75,
-      "tokens": 6097,
+      "tokens": 6084,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -6560,14 +6529,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon-ai-gateway",
       "name": "neon-ai-gateway",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "D",
       "score": 63,
       "tokens": 6229,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 7,
+        "low": 3,
         "rules": [
           "bloat",
           "broken-link",
@@ -6587,14 +6556,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon-auth",
       "name": "neon-auth",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3922,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 5,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -6613,10 +6582,10 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon-functions",
       "name": "neon-functions",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "F",
       "score": 48,
-      "tokens": 5699,
+      "tokens": 5706,
       "review": {
         "high": 2,
         "medium": 0,
@@ -6640,17 +6609,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon-object-storage",
       "name": "neon-object-storage",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3769,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6666,17 +6634,17 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon-postgres",
       "name": "neon-postgres",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
-      "grade": "C",
-      "score": 73,
-      "tokens": 5379,
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
+      "grade": "F",
+      "score": 48,
+      "tokens": 5597,
       "review": {
-        "high": 1,
+        "high": 2,
         "medium": 0,
-        "low": 6,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -6692,17 +6660,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "plugins/neon-postgres/skills/neon-realtime",
       "name": "neon-realtime",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
-      "tokens": 4053,
+      "tokens": 4043,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6718,17 +6685,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon",
       "name": "neon",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "C",
       "score": 75,
-      "tokens": 6097,
+      "tokens": 6084,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -6743,14 +6709,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon-ai-gateway",
       "name": "neon-ai-gateway",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "D",
       "score": 63,
       "tokens": 6229,
       "review": {
         "high": 1,
         "medium": 1,
-        "low": 7,
+        "low": 3,
         "rules": [
           "bloat",
           "broken-link",
@@ -6770,14 +6736,14 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon-auth",
       "name": "neon-auth",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3922,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 5,
+        "low": 2,
         "rules": [
           "bloat",
           "duplicate-rule",
@@ -6796,10 +6762,10 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon-functions",
       "name": "neon-functions",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "F",
       "score": 48,
-      "tokens": 5699,
+      "tokens": 5706,
       "review": {
         "high": 2,
         "medium": 0,
@@ -6823,17 +6789,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon-object-storage",
       "name": "neon-object-storage",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
       "tokens": 3769,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6849,17 +6814,17 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon-postgres",
       "name": "neon-postgres",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
-      "grade": "C",
-      "score": 73,
-      "tokens": 5379,
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
+      "grade": "F",
+      "score": 48,
+      "tokens": 5597,
       "review": {
-        "high": 1,
+        "high": 2,
         "medium": 0,
-        "low": 6,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
+          "contradiction",
           "vague-instruction"
         ]
       },
@@ -6875,17 +6840,16 @@
       "repo": "neondatabase/agent-skills",
       "path": "skills/neon-realtime",
       "name": "neon-realtime",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "B",
       "score": 88,
-      "tokens": 4053,
+      "tokens": 4043,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -6901,7 +6865,7 @@
       "repo": "neondatabase/agent-skills",
       "path": "vendor/github.com/neondatabase/postgres-skills/skills/postgres-best-practices",
       "name": "postgres-best-practices",
-      "commit": "13b4b84e425757c261eff578f414f3479c8505df",
+      "commit": "3faff9e76a5ef018aaed8812585f89daebd266ca",
       "grade": "A",
       "score": 100,
       "tokens": 986,
@@ -6923,17 +6887,16 @@
       "repo": "obra/superpowers",
       "path": "skills/brainstorming",
       "name": "brainstorming",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "B",
       "score": 90,
-      "tokens": 3798,
+      "tokens": 4427,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -6948,10 +6911,10 @@
       "repo": "obra/superpowers",
       "path": "skills/diagnosing-superpowers",
       "name": "diagnosing-superpowers",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 98,
-      "tokens": 1730,
+      "tokens": 1735,
       "review": {
         "high": 0,
         "medium": 0,
@@ -6972,7 +6935,7 @@
       "repo": "obra/superpowers",
       "path": "skills/dispatching-parallel-agents",
       "name": "dispatching-parallel-agents",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 100,
       "tokens": 1513,
@@ -6994,17 +6957,16 @@
       "repo": "obra/superpowers",
       "path": "skills/executing-plans",
       "name": "executing-plans",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "grade": "C",
-      "score": 80,
-      "tokens": 4565,
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "grade": "B",
+      "score": 90,
+      "tokens": 4955,
       "review": {
         "high": 0,
-        "medium": 2,
-        "low": 6,
+        "medium": 1,
+        "low": 1,
         "rules": [
           "bloat",
-          "broken-link",
           "duplicate-rule"
         ]
       },
@@ -7020,10 +6982,10 @@
       "repo": "obra/superpowers",
       "path": "skills/finishing-a-development-branch",
       "name": "finishing-a-development-branch",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 98,
-      "tokens": 1933,
+      "tokens": 2831,
       "review": {
         "high": 0,
         "medium": 0,
@@ -7044,7 +7006,7 @@
       "repo": "obra/superpowers",
       "path": "skills/receiving-code-review",
       "name": "receiving-code-review",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 100,
       "tokens": 1542,
@@ -7068,17 +7030,15 @@
       "repo": "obra/superpowers",
       "path": "skills/requesting-code-review",
       "name": "requesting-code-review",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 100,
-      "tokens": 743,
+      "tokens": 630,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -7092,17 +7052,16 @@
       "repo": "obra/superpowers",
       "path": "skills/subagent-driven-development",
       "name": "subagent-driven-development",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "B",
       "score": 88,
-      "tokens": 4907,
+      "tokens": 4967,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 1,
         "rules": [
           "bloat",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -7118,16 +7077,15 @@
       "repo": "obra/superpowers",
       "path": "skills/systematic-debugging",
       "name": "systematic-debugging",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "B",
       "score": 96,
-      "tokens": 2377,
+      "tokens": 2378,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 3,
+        "low": 2,
         "rules": [
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -7143,7 +7101,7 @@
       "repo": "obra/superpowers",
       "path": "skills/test-driven-development",
       "name": "test-driven-development",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 100,
       "tokens": 2389,
@@ -7167,17 +7125,15 @@
       "repo": "obra/superpowers",
       "path": "skills/using-git-worktrees",
       "name": "using-git-worktrees",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 100,
-      "tokens": 1701,
+      "tokens": 2165,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -7191,7 +7147,7 @@
       "repo": "obra/superpowers",
       "path": "skills/using-superpowers",
       "name": "using-superpowers",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "C",
       "score": 71,
       "tokens": 795,
@@ -7217,7 +7173,7 @@
       "repo": "obra/superpowers",
       "path": "skills/verification-before-completion",
       "name": "verification-before-completion",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "B",
       "score": 96,
       "tokens": 900,
@@ -7241,10 +7197,10 @@
       "repo": "obra/superpowers",
       "path": "skills/writing-plans",
       "name": "writing-plans",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "grade": "A",
       "score": 100,
-      "tokens": 2580,
+      "tokens": 2573,
       "review": {
         "high": 0,
         "medium": 0,
@@ -7265,14 +7221,14 @@
       "repo": "obra/superpowers",
       "path": "skills/writing-skills",
       "name": "writing-skills",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "grade": "D",
-      "score": 50,
-      "tokens": 4175,
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "grade": "C",
+      "score": 70,
+      "tokens": 4180,
       "review": {
         "high": 0,
-        "medium": 5,
-        "low": 3,
+        "medium": 3,
+        "low": 1,
         "rules": [
           "bloat",
           "broken-link",
@@ -7291,18 +7247,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".agent/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3231,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1874,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7321,18 +7275,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".agents/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3206,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1849,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7351,18 +7303,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".claude/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3166,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1809,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7381,18 +7331,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".cursor/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3208,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1851,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7411,18 +7359,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".devin/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3259,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1903,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7441,18 +7387,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".dsh/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3208,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1852,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7471,18 +7415,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".gemini/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3203,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1846,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7501,18 +7443,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".github/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3266,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1909,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7531,18 +7471,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".grok/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3287,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1931,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7561,18 +7499,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".hermes/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3208,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1851,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7591,18 +7527,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".kiro/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3205,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1848,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7621,18 +7555,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".omp/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3227,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1871,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7651,18 +7583,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".opencode/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3294,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1937,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7681,18 +7611,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".pi/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3225,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1869,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7711,18 +7639,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".qoder/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3289,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1932,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7741,18 +7667,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".rovodev/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3293,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1935,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7771,18 +7695,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".trae-cn/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3268,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1910,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7801,18 +7723,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".trae/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3263,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1907,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7831,18 +7751,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".veto/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3205,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1848,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7861,18 +7779,16 @@
       "repo": "pbakaus/impeccable",
       "path": ".vibe/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3234,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1878,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7891,18 +7807,16 @@
       "repo": "pbakaus/impeccable",
       "path": "cursor-plugin/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3174,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1819,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7921,18 +7835,16 @@
       "repo": "pbakaus/impeccable",
       "path": "plugin/skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3172,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1816,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7951,18 +7863,16 @@
       "repo": "pbakaus/impeccable",
       "path": "workspace/custom-skills/impeccable",
       "name": "impeccable",
-      "commit": "15d4e38d7737fb77b49e3f50395fe5fc02aa1974",
-      "grade": "D",
-      "score": 61,
-      "tokens": 3219,
+      "commit": "98f0b42c348da5d7beb45b7f438b8cb98d397e90",
+      "grade": "C",
+      "score": 73,
+      "tokens": 1860,
       "review": {
         "high": 1,
-        "medium": 1,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "bloat",
           "no-examples",
-          "vague-instruction",
           "validate"
         ]
       },
@@ -7981,16 +7891,15 @@
       "repo": "prisma/skills",
       "path": "prisma-cli",
       "name": "prisma-cli",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
-      "grade": "D",
-      "score": 55,
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
+      "grade": "C",
+      "score": 75,
       "tokens": 1961,
       "review": {
         "high": 1,
-        "medium": 2,
+        "medium": 0,
         "low": 0,
         "rules": [
-          "broken-link",
           "description-no-when"
         ]
       },
@@ -8006,15 +7915,16 @@
       "repo": "prisma/skills",
       "path": "prisma-client-api",
       "name": "prisma-client-api",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "A",
       "score": 98,
-      "tokens": 1587,
+      "tokens": 1589,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 1,
+        "low": 2,
         "rules": [
+          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -8030,17 +7940,16 @@
       "repo": "prisma/skills",
       "path": "prisma-compute",
       "name": "prisma-compute",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "B",
       "score": 90,
       "tokens": 4353,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 4,
+        "low": 0,
         "rules": [
-          "bloat",
-          "duplicate-rule"
+          "bloat"
         ]
       },
       "secure": {
@@ -8055,7 +7964,7 @@
       "repo": "prisma/skills",
       "path": "prisma-database-setup",
       "name": "prisma-database-setup",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "A",
       "score": 98,
       "tokens": 176,
@@ -8079,7 +7988,7 @@
       "repo": "prisma/skills",
       "path": "prisma-driver-adapter-implementation",
       "name": "prisma-driver-adapter-implementation",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "A",
       "score": 100,
       "tokens": 2850,
@@ -8101,16 +8010,15 @@
       "repo": "prisma/skills",
       "path": "prisma-mongodb-upgrade",
       "name": "prisma-mongodb-upgrade",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
-      "grade": "B",
-      "score": 88,
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
+      "grade": "A",
+      "score": 98,
       "tokens": 1455,
       "review": {
         "high": 0,
-        "medium": 1,
-        "low": 4,
+        "medium": 0,
+        "low": 3,
         "rules": [
-          "broken-link",
           "duplicate-rule",
           "no-examples"
         ]
@@ -8127,18 +8035,16 @@
       "repo": "prisma/skills",
       "path": "prisma-orm-setup",
       "name": "prisma-orm-setup",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
-      "grade": "F",
-      "score": 43,
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
+      "grade": "C",
+      "score": 73,
       "tokens": 2317,
       "review": {
         "high": 1,
-        "medium": 3,
-        "low": 2,
+        "medium": 0,
+        "low": 1,
         "rules": [
-          "broken-link",
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -8154,7 +8060,7 @@
       "repo": "prisma/skills",
       "path": "prisma-postgres",
       "name": "prisma-postgres",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "A",
       "score": 100,
       "tokens": 162,
@@ -8176,7 +8082,7 @@
       "repo": "prisma/skills",
       "path": "prisma-postgres-setup",
       "name": "prisma-postgres-setup",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "A",
       "score": 100,
       "tokens": 1267,
@@ -8198,7 +8104,7 @@
       "repo": "prisma/skills",
       "path": "prisma-postgres-upgrade",
       "name": "prisma-postgres-upgrade",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "B",
       "score": 88,
       "tokens": 1645,
@@ -8223,10 +8129,10 @@
       "repo": "prisma/skills",
       "path": "prisma-upgrade-v7",
       "name": "prisma-upgrade-v7",
-      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "commit": "4d24bca610f6abe794a3f973c906d1fa0526a366",
       "grade": "A",
       "score": 100,
-      "tokens": 2018,
+      "tokens": 2021,
       "review": {
         "high": 0,
         "medium": 0,
@@ -8245,17 +8151,16 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-best-practices",
       "name": "remotion-best-practices",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 73,
-      "tokens": 1197,
+      "tokens": 1198,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 4,
+        "low": 1,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -8271,7 +8176,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-captions",
       "name": "remotion-captions",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 75,
       "tokens": 293,
@@ -8295,7 +8200,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-create",
       "name": "remotion-create",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 75,
       "tokens": 769,
@@ -8319,7 +8224,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-docs",
       "name": "remotion-docs",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 75,
       "tokens": 344,
@@ -8343,7 +8248,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-elements",
       "name": "remotion-elements",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "A",
       "score": 100,
       "tokens": 1360,
@@ -8367,12 +8272,12 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-interactivity",
       "name": "remotion-interactivity",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "grade": "D",
-      "score": 61,
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+      "grade": "F",
+      "score": 11,
       "tokens": 3627,
       "review": {
-        "high": 1,
+        "high": 3,
         "medium": 1,
         "low": 2,
         "rules": [
@@ -8393,18 +8298,17 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-license",
       "name": "remotion-license",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
-      "score": 73,
-      "tokens": 679,
+      "score": 75,
+      "tokens": 1436,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 5,
+        "low": 2,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
-          "no-examples"
+          "duplicate-rule"
         ]
       },
       "secure": {
@@ -8419,7 +8323,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-maps",
       "name": "remotion-maps",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 73,
       "tokens": 258,
@@ -8444,7 +8348,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-markup",
       "name": "remotion-markup",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "D",
       "score": 65,
       "tokens": 3440,
@@ -8469,7 +8373,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-multimedia",
       "name": "remotion-multimedia",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 73,
       "tokens": 177,
@@ -8494,17 +8398,16 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-render",
       "name": "remotion-render",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 71,
       "tokens": 752,
       "review": {
         "high": 1,
         "medium": 0,
-        "low": 3,
+        "low": 2,
         "rules": [
           "description-no-when",
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -8520,7 +8423,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-saas",
       "name": "remotion-saas",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 73,
       "tokens": 264,
@@ -8545,10 +8448,10 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-studio",
       "name": "remotion-studio",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 75,
-      "tokens": 385,
+      "tokens": 386,
       "review": {
         "high": 1,
         "medium": 0,
@@ -8569,7 +8472,7 @@
       "repo": "remotion-dev/skills",
       "path": "skills/remotion-upgrade",
       "name": "remotion-upgrade",
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
       "grade": "C",
       "score": 75,
       "tokens": 492,
@@ -8627,10 +8530,8 @@
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 2,
-        "rules": [
-          "duplicate-rule"
-        ]
+        "low": 0,
+        "rules": []
       },
       "secure": {
         "high": 0,
@@ -8644,10 +8545,10 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/composition-patterns",
       "name": "vercel-composition-patterns",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 100,
-      "tokens": 721,
+      "tokens": 722,
       "review": {
         "high": 0,
         "medium": 0,
@@ -8666,16 +8567,15 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/deploy-to-vercel",
       "name": "deploy-to-vercel",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 98,
       "tokens": 2422,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 7,
+        "low": 1,
         "rules": [
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -8691,10 +8591,10 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/react-best-practices",
       "name": "vercel-react-best-practices",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 100,
-      "tokens": 1813,
+      "tokens": 1814,
       "review": {
         "high": 0,
         "medium": 0,
@@ -8713,10 +8613,10 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/react-native-skills",
       "name": "vercel-react-native-skills",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 100,
-      "tokens": 1110,
+      "tokens": 1111,
       "review": {
         "high": 0,
         "medium": 0,
@@ -8735,10 +8635,10 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/react-view-transitions",
       "name": "vercel-react-view-transitions",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "B",
       "score": 90,
-      "tokens": 3609,
+      "tokens": 3610,
       "review": {
         "high": 0,
         "medium": 1,
@@ -8759,16 +8659,15 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/vercel-cli-with-tokens",
       "name": "vercel-cli-with-tokens",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 98,
       "tokens": 2609,
       "review": {
         "high": 0,
         "medium": 0,
-        "low": 3,
+        "low": 1,
         "rules": [
-          "duplicate-rule",
           "vague-instruction"
         ]
       },
@@ -8784,14 +8683,14 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/vercel-optimize",
       "name": "vercel-optimize",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "B",
       "score": 90,
       "tokens": 4328,
       "review": {
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 1,
         "rules": [
           "bloat",
           "duplicate-rule"
@@ -8811,7 +8710,7 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/web-design-guidelines",
       "name": "web-design-guidelines",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 98,
       "tokens": 520,
@@ -8835,7 +8734,7 @@
       "repo": "vercel-labs/agent-skills",
       "path": "skills/writing-guidelines",
       "name": "writing-guidelines",
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "grade": "A",
       "score": 100,
       "tokens": 309,
@@ -8854,41 +8753,63 @@
     }
   ],
   "changes": {
-    "since": "2026-11-30",
+    "since": "2026-12-07",
     "added": [
-      "emilkowalski/skills/skills/fix-layout-shift",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon-ai-gateway",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon-auth",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon-functions",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon-object-storage",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon-postgres",
-      "neondatabase/agent-skills/plugins/antigravity/skills/neon-realtime",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon-ai-gateway",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon-auth",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon-functions",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon-object-storage",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon-postgres",
-      "neondatabase/agent-skills/plugins/minimax/skills/neon-realtime",
-      "neondatabase/agent-skills/vendor/github.com/neondatabase/postgres-skills/skills/postgres-best-practices"
+      "emilkowalski/skills/skills/interrupt-ui",
+      "microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-appservice-deploy",
+      "microsoft/azure-skills/.github/plugins/azure-support/skills/azure-support",
+      "microsoft/azure-skills/skills/azure-appservice-deploy"
     ],
-    "removed": [],
+    "removed": [
+      "mattpocock/skills/skills/misc/setup-pre-commit",
+      "microsoft/azure-skills/.github/plugins/azure-skills/skills/python-appservice-deploy",
+      "microsoft/azure-skills/skills/python-appservice-deploy"
+    ],
     "changed": [
       {
-        "id": "anthropics/skills/skills/claude-api",
+        "id": "anthropics/skills/skills/pptx",
         "what": [
-          "security medium 1 -> 2"
+          "grade C -> F"
         ]
       },
       {
-        "id": "coreyhaines31/marketingskills/skills/emails",
+        "id": "anthropics/skills/skills/xlsx",
+        "what": [
+          "grade D -> A"
+        ]
+      },
+      {
+        "id": "coreyhaines31/marketingskills/skills/ab-testing",
+        "what": [
+          "grade D -> B"
+        ]
+      },
+      {
+        "id": "coreyhaines31/marketingskills/skills/cold-email",
         "what": [
           "grade B -> C"
         ]
       },
       {
-        "id": "coreyhaines31/marketingskills/skills/onboarding",
+        "id": "coreyhaines31/marketingskills/skills/competitors",
+        "what": [
+          "grade A -> B"
+        ]
+      },
+      {
+        "id": "coreyhaines31/marketingskills/skills/events",
+        "what": [
+          "grade A -> B"
+        ]
+      },
+      {
+        "id": "coreyhaines31/marketingskills/skills/link-building",
+        "what": [
+          "grade F -> B"
+        ]
+      },
+      {
+        "id": "coreyhaines31/marketingskills/skills/offers",
         "what": [
           "grade A -> B"
         ]
@@ -8896,29 +8817,239 @@
       {
         "id": "coreyhaines31/marketingskills/skills/pricing",
         "what": [
-          "grade B -> C"
+          "grade C -> B"
         ]
       },
       {
-        "id": "coreyhaines31/marketingskills/skills/social",
+        "id": "emilkowalski/skills/skills/animation-performance",
         "what": [
-          "grade D -> F"
+          "grade D -> B"
         ]
       },
       {
-        "id": "neondatabase/agent-skills/plugins/neon-postgres/skills/neon",
+        "id": "emilkowalski/skills/skills/choreograph",
+        "what": [
+          "grade D -> B"
+        ]
+      },
+      {
+        "id": "emilkowalski/skills/skills/fix-layout-shift",
+        "what": [
+          "grade F -> B"
+        ]
+      },
+      {
+        "id": "mattpocock/skills/skills/in-progress/setup-ts-deep-modules",
         "what": [
           "grade D -> C"
         ]
       },
       {
-        "id": "neondatabase/agent-skills/skills/neon",
+        "id": "microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-deploy",
+        "what": [
+          "grade A -> F"
+        ]
+      },
+      {
+        "id": "microsoft/azure-skills/skills/azure-deploy",
+        "what": [
+          "grade A -> F"
+        ]
+      },
+      {
+        "id": "neondatabase/agent-skills/plugins/antigravity/skills/neon-postgres",
+        "what": [
+          "grade C -> F"
+        ]
+      },
+      {
+        "id": "neondatabase/agent-skills/plugins/minimax/skills/neon-postgres",
+        "what": [
+          "grade C -> F"
+        ]
+      },
+      {
+        "id": "neondatabase/agent-skills/plugins/neon-postgres/skills/neon-postgres",
+        "what": [
+          "grade C -> F"
+        ]
+      },
+      {
+        "id": "neondatabase/agent-skills/skills/neon-postgres",
+        "what": [
+          "grade C -> F"
+        ]
+      },
+      {
+        "id": "obra/superpowers/skills/executing-plans",
+        "what": [
+          "grade C -> B"
+        ]
+      },
+      {
+        "id": "obra/superpowers/skills/writing-skills",
         "what": [
           "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.agent/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.agents/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.claude/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.cursor/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.devin/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.dsh/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.gemini/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.github/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.grok/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.hermes/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.kiro/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.omp/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.opencode/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.pi/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.qoder/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.rovodev/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.trae-cn/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.trae/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.veto/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/.vibe/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/cursor-plugin/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/plugin/skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "pbakaus/impeccable/workspace/custom-skills/impeccable",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "prisma/skills/prisma-cli",
+        "what": [
+          "grade D -> C"
+        ]
+      },
+      {
+        "id": "prisma/skills/prisma-mongodb-upgrade",
+        "what": [
+          "grade B -> A"
         ]
       },
       {
         "id": "prisma/skills/prisma-orm-setup",
+        "what": [
+          "grade F -> C"
+        ]
+      },
+      {
+        "id": "remotion-dev/skills/skills/remotion-interactivity",
         "what": [
           "grade D -> F"
         ]
