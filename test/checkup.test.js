@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { combine, renderHtml, RULES, scrub, weakenedTests } from '../src/checkup.js';
+import { combine, renderHtml, RULES, scrub, tidy, weakenedTests } from '../src/checkup.js';
 import { secretsIn } from '../src/logsecrets.js';
 
 const CLI = path.resolve('bin/skillyard.js');
@@ -38,6 +38,7 @@ function machine() {
   const turn = (cwd, id, extra = {}) => J({ type: 'assistant', cwd, timestamp: now, requestId: `r${id}`, message: { id: `m${id}`, model: 'claude-opus-5-5', content: [{ type: 'text', text: CANARY.reply }], usage: { input_tokens: 1e6, output_tokens: 1e5 } }, ...extra });
   W(logs, `${shop.replace(/[^A-Za-z0-9]/g, '-')}/s1.jsonl`, J({ type: 'user', cwd: shop, timestamp: now, message: { role: 'user', content: `${CANARY.prompt} use ${KEY}` } }) + turn(shop, 1) + turn(shop, 2, { entrypoint: 'sdk-cli' }));
   W(logs, `${side.replace(/[^A-Za-z0-9]/g, '-')}/s2.jsonl`, J({ type: 'user', cwd: side, timestamp: now, message: { role: 'user', content: `DB_PASSWORD=${'9f8e7d6c5b4a3928'}${'1706f5e4d3c2b1a0'}` } }) + turn(side, 3));
+  W(logs, `${(shop + '-two').replace(/[^A-Za-z0-9]/g, '-')}/s3.jsonl`, J({ type: 'user', cwd: `${shop}-two`, timestamp: now, message: { role: 'user', content: `DB_PASSWORD=${'1a2b3c4d5e6f7a8b'}${'9c0d1e2f3a4b5c6d'}` } }));
   W(home, '.zshrc', `export ANTHROPIC_API_KEY=${KEY}\n`);
   return { home, shop, side };
 }
@@ -56,8 +57,9 @@ test('checkup: finds the planted problems and copies no key, prompt, code, comma
   assert.deepEqual(j.repos, ['shop']);
   assert.equal(j.cost.usd, 12, 'two Opus 5.5 requests of 1M in, 100k out; the side project is left out');
   assert.equal(j.cost.unattendedUsd, 6);
-  assert.equal(j.secrets.found, 2);
+  assert.equal(j.secrets.found, 3);
   assert.ok(j.secrets.places.some((p) => p.file === '(outside the named repos)'), 'counted, without saying where');
+  assert.ok(!text.includes('shop-two'), 'a repo whose name starts the same is not treated as named');
   assert.ok(j.billing.jobs.some((x) => x.kind === 'github-actions' && x.bills === 'api-key'));
   assert.deepEqual(j.billing.shell, [{ file: '~/.zshrc', keys: ['ANTHROPIC_API_KEY'] }]);
   assert.equal(j.rulesInSampleFolders, 1); assert.ok(!j.rules.some((x) => x.file.includes('fixtures')));
@@ -116,4 +118,24 @@ test('weakened tests: every rule the report can show has plain words, and histor
   assert.equal(w.commits, 1);
   assert.deepEqual(w.findings.map((f) => f.rule), ['test-skipped']);
   for (const f of ['src/done.js', 'src/permissions.js']) for (const m of fs.readFileSync(f, 'utf8').matchAll(/mk\('(?:high|medium)', '([\w-]+)'/g)) assert.ok(RULES[m[1]], `${m[1]} has no plain words`);
+});
+
+test('report: a hostile checkup file cannot put markup in the report or stall it', () => {
+  const evil = '"><script>alert(1)</script><img src=x onerror=alert(2)>';
+  const bad = sample('m', { machine: evil, version: evil, from: evil, repos: [evil], days: evil,
+    cost: { usd: evil, sessions: evil, unattendedUsd: evil, byModel: [{ model: evil, usd: evil, requests: evil }], byRepo: [{ repo: evil, usd: 1, requests: 1 }], noPriceFor: [evil] },
+    secrets: { found: evil, different: evil, byKind: { [evil]: 5e12, openai: evil }, places: [{ kind: evil, file: evil, line: evil }] },
+    billing: { jobs: [{ kind: evil, agent: evil, bills: 'api-key', keys: [evil] }], shell: [{ file: evil, keys: [evil] }] },
+    rules: [{ kind: evil, severity: evil, rule: evil, repo: evil, file: evil, line: evil }], rulesInSampleFolders: evil,
+    tests: [{ repo: evil, commits: evil, truncated: evil, findings: [{ severity: evil, rule: evil, file: evil, commit: evil }] }],
+    unsaved: [{ repo: evil, files: evil }], failed: [{ check: evil, code: evil }] });
+  const t = Date.now();
+  const html = renderHtml(combine([bad]), { company: evil });
+  assert.ok(Date.now() - t < 3000, 'a huge count does not stall the report');
+  assert.ok(!/<script|<img/i.test(html), 'no markup from the file');
+  assert.ok(!/class="[^"]*"[^>]*on\w+=/.test(html));
+  assert.match(html, /Content-Security-Policy/);
+  assert.deepEqual(tidy(sample('a')), { ...sample('a'), rulesInSampleFolders: 0 }, 'a real file passes through unchanged');
+  for (const junk of [null, 3, 'x', [], {}]) assert.throws(() => combine([junk]), /not a checkup file/);
+  assert.doesNotThrow(() => renderHtml(combine([{ skillhawkCheckup: 1 }])));
 });

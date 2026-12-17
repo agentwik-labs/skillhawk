@@ -80,7 +80,12 @@ export function scanLogs({ roots, since = 0 } = {}) {
   for (const f of roots ? roots.flatMap((r) => listJsonl(r, { subagents: true })) : agentFiles()) {
     let st; try { st = fs.statSync(f); } catch { continue; }
     if (st.mtimeMs < since) continue;
-    const lines = fs.readFileSync(f, 'utf8').split('\n');
+    const text = fs.readFileSync(f, 'utf8');
+    if (!f.endsWith('.jsonl')) { // plain text: a private key runs over many lines, so read the file as one piece
+      for (const s of secretsIn(text)) found.push({ file: f, line: text.slice(0, text.indexOf(s.value)).split('\n').length, kind: s.kind, preview: mask(s.value), mtime: st.mtimeMs, _value: s.value });
+      continue;
+    }
+    const lines = text.split('\n');
     lines.forEach((ln, i) => { if (ln.length < 20) return; for (const s of secretsIn(ln)) found.push({ file: f, line: i + 1, kind: s.kind, preview: mask(s.value), mtime: st.mtimeMs, _value: s.value }); });
   }
   return found;

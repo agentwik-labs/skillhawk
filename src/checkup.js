@@ -73,7 +73,7 @@ export async function collect({ repos = null, days = 30, name = null, hideNames 
   const excluded = chats.excluder([]);
   const t = await safe('cost', () => tokens.collect({ days, now, only: named ? (cwd, repo) => !!cwd && (inside(cwd) || bases.has(repo)) : null }), null);
   const found = (await safe('secrets', () => secrets.scanLogs({ since: now - days * DAY }), [])).filter((x) => !excluded(x.file));
-  const place = (x) => (named && !logDirs.some((d) => x.file.startsWith(d)) ? { kind: x.kind, file: '(outside the named repos)' } : { kind: x.kind, file: fileName(x.file), line: x.line });
+  const place = (x) => (named && !logDirs.some((d) => x.file.startsWith(d + path.sep)) ? { kind: x.kind, file: '(outside the named repos)' } : { kind: x.kind, file: fileName(x.file), line: x.line });
   const a = await safe('billing', () => agents.collect({}, now), null);
   const workflows = await safe('billing', () => agents.findScheduled({ workflowDirs: dirs.map((d) => path.join(d, '.github', 'workflows')) }), []);
   const findings = new Map();
@@ -117,9 +117,35 @@ const RANK = { high: 3, medium: 2 };
 const SECRET_NAMES = { anthropic: 'Anthropic key', openai: 'OpenAI key', 'aws-access-key': 'AWS access key', github: 'GitHub token', slack: 'Slack token', stripe: 'Stripe key', google: 'Google key', 'private-key': 'Private key', 'url-password': 'Password in a connection address', assignment: 'Password or token' };
 const CHECKS = { cost: 'cost', secrets: 'exposed keys', billing: 'who pays', permissions: 'agent permissions', setup: 'tool servers and hooks', tests: 'weakened tests', repos: 'which repos agents used' };
 
+/** A checkup file comes from someone else's machine, so nothing in it is trusted: every field is rebuilt as a number
+ *  within bounds, a short string, or one of a fixed set of words. Anything else is dropped. */
+export function tidy(f) {
+  if (f?.skillhawkCheckup !== 1) throw new Error('not a checkup file: make one with `skillhawk checkup`');
+  const num = (x, max = 1e9) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(Math.max(x, 0), max) : 0);
+  const str = (x, max = 300) => (typeof x === 'string' ? x.slice(0, max) : typeof x === 'number' ? String(x) : '');
+  const arr = (x, max = 5000) => (Array.isArray(x) ? x.slice(0, max) : []);
+  const one = (x, of) => (of.includes(x) ? x : of.at(-1));
+  const day = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(x) ? x : '');
+  const money = (rows, key) => arr(rows, 500).map((r) => ({ [key]: str(r?.[key]), usd: num(r?.usd), requests: num(r?.requests) }));
+  const sev = ['high', 'medium'];
+  return {
+    skillhawkCheckup: 1, ...(f.sample === true ? { sample: true } : {}), version: str(f.version, 20), machine: str(f.machine, 80) || 'machine', days: num(f.days, 3660), from: day(f.from), to: day(f.to),
+    repos: arr(f.repos, 500).map((r) => str(r)).filter(Boolean),
+    cost: f.cost && typeof f.cost === 'object' ? { usd: num(f.cost.usd), sessions: num(f.cost.sessions), unattendedUsd: num(f.cost.unattendedUsd), byModel: money(f.cost.byModel, 'model'), byRepo: money(f.cost.byRepo, 'repo'), noPriceFor: arr(f.cost.noPriceFor, 50).map((m) => str(m, 80)) } : null,
+    secrets: { found: num(f.secrets?.found, 1e5), different: num(f.secrets?.different, 1e5), byKind: Object.fromEntries(Object.entries(f.secrets?.byKind && typeof f.secrets.byKind === 'object' ? f.secrets.byKind : {}).slice(0, 30).map(([k, v]) => [str(k, 40), Math.floor(num(v, 1e5))])),
+      places: arr(f.secrets?.places, 200).map((p) => ({ kind: str(p?.kind, 40), file: str(p?.file), ...(p?.line ? { line: num(p.line) } : {}) })) },
+    billing: { jobs: arr(f.billing?.jobs, 500).map((j) => ({ kind: str(j?.kind, 30), agent: str(j?.agent, 30), bills: str(j?.bills, 20), keys: arr(j?.keys, 20).map((k) => str(k, 60)) })), shell: arr(f.billing?.shell, 50).map((s) => ({ file: str(s?.file), keys: arr(s?.keys, 20).map((k) => str(k, 60)) })) },
+    rules: arr(f.rules).map((r) => ({ kind: one(r?.kind, ['permission', 'setup']), severity: one(r?.severity, sev), rule: str(r?.rule, 60), repo: r?.repo == null ? null : str(r.repo), file: str(r?.file), ...(r?.line ? { line: num(r.line) } : {}) })),
+    rulesInSampleFolders: num(f.rulesInSampleFolders, 1e6),
+    tests: arr(f.tests, 500).map((t) => ({ repo: str(t?.repo), commits: num(t?.commits, 1e6), truncated: t?.truncated === true, findings: arr(t?.findings).map((x) => ({ severity: one(x?.severity, sev), rule: str(x?.rule, 60), file: str(x?.file), commit: /^[0-9a-f]{7,40}$/.test(x?.commit) ? x.commit : '' })) })),
+    unsaved: arr(f.unsaved, 500).map((u) => ({ repo: str(u?.repo), files: num(u?.files, 1e7) })),
+    failed: arr(f.failed, 50).map((x) => ({ check: str(x?.check, 30), code: str(x?.code, 40) })),
+  };
+}
+
 /** Many checkup files -> the numbers the report shows. */
-export function combine(files) {
-  for (const f of files) if (f?.skillhawkCheckup !== 1) throw new Error('not a checkup file: make one with `skillhawk checkup`');
+export function combine(input) {
+  const files = input.map(tidy);
   const names = files.map((f) => f.machine), twice = names.find((n, i) => names.indexOf(n) !== i);
   if (twice) throw new Error(`two files are both from "${twice}": keep the newest, or give machines different names with --name`);
   const sumBy = (rows, key) => { const o = new Map(); for (const r of rows) { const x = o.get(r[key]) || { [key]: r[key], usd: 0, requests: 0 }; x.usd += r.usd; x.requests += r.requests; o.set(r[key], x); } return [...o.values()].map((x) => ({ ...x, usd: r2(x.usd) })).sort((a, b) => b.usd - a.usd); };
@@ -175,7 +201,7 @@ export function renderHtml(r, { company = null, date = new Date().toLocaleDateSt
     <h3>By machine</h3>${table(['Machine', 'Cost', 'Requests'], r.cost.byMachine.map((x) => [x.machine, usd(x.usd), x.requests.toLocaleString('en-US')]), [1, 2])}` : '';
   const groups = [...new Set(r.issues.map((x) => x.group))];
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>AI agent checkup${company ? `: ${esc(company)}` : ''}</title>
 <style>
 :root{color-scheme:light;--ink:#171717;--m:#595959;--l:#dedede;--r:#b3150f}
