@@ -15,11 +15,23 @@ export const PATTERNS = [
   ['slack', /\bxox[abposr]-[A-Za-z0-9-]{10,}\b/g],
   ['stripe', /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b/g],
   ['google', /\bAIza[0-9A-Za-z_-]{35}\b/g],
-  ['private-key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g],
-  ['assignment', /\b(?:[A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PASSWORD|PASSWD))\s*[=:]\s*(?:\\?["'])?([A-Za-z0-9_\-/+.=]{16,})/g],
+  // The whole block, header to footer. It never crosses an unescaped quote, so a redacted line is still valid JSON.
+  ['private-key', /-----BEGIN ((?:[A-Z0-9]+ ){0,3}PRIVATE KEY(?: BLOCK)?)-----(?:(?!-----)(?:\\.|[^"\\])){1,20000}-----END \1-----/gs],
+  // A block cut off before its footer (head -5 key.pem): the header and the key lines after it.
+  ['private-key', /-----BEGIN (?:[A-Z0-9]+ ){0,3}PRIVATE KEY(?: BLOCK)?-----(?:(?:\\+[nr]|\s)+[A-Za-z0-9+/=]{16,})+/g],
+  ['url-password', /\b[a-z][a-z0-9+.-]{1,20}:\/\/([^\s:@/"'\\<>]{0,100}):([^\s@/"'\\<>]{6,200})@(?=([^\s/:"'\\?]+))/gi],
+  ['assignment', /\b(?:[A-Z0-9_]*(?:API_KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD))\s*[=:]\s*(?:\\?["'])?([A-Za-z0-9_\-/+.=]{16,})/g],
+  // Lowercase names (~/.aws/credentials, ini files). Code is full of these, so a call or property access is not a match.
+  ['assignment', /\b(?:[a-z0-9]+_)+(?:api_key|access_key|secret_key|private_key|secret|token|password|passwd)\s*[=:]\s*(?:\\?["'])?([A-Za-z0-9_\-/+=]{16,})(?![A-Za-z0-9_\-/+.=([])/g],
 ];
 // a real key body is random: digits and both cases, and few long words (slugs like sk-my-long-branch-name are not keys)
 export const random = (v) => /\d/.test(v) && /[a-z]/.test(v) && /[A-Z]/.test(v) && !/[a-z]{3,}-[a-z]{3,}-[a-z]{3,}/.test(v);
+// hex and base36 secrets have one case only (openssl rand -hex 16)
+const oneCase = (v) => /^(?:[a-z0-9]{16,}|[A-Z0-9]{16,})$/.test(v) && /[a-z]/i.test(v) && (v.match(/\d/g) || []).length >= 4;
+const keyBody = (v) => random((v.replace(/\\+[nr]/g, ' ').match(/[A-Za-z0-9+/=]{16,}/g) || []).join(''));
+const LOCAL = /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i;
+const WEAK = /^(?:password|passwd|secret|postgres|username|changeme)$/i;
+const realPassword = ([, user, pass, host]) => !LOCAL.test(host) && pass !== user && !WEAK.test(pass) && !/[${}%]{2}|^[$%{[]/.test(pass) && !PLACEHOLDER.test(pass) && !/(?:^|\.)example\.(?:com|org|net)$/i.test(host);
 const PLACEHOLDER = /(x{6,}|your[_-]|example|placeholder|redacted|\*{4,}|<[^>]+>|\.\.\.|changeme|dummy|test[_-]?key)/i;
 
 /** Secrets in one string: [{kind, index, value}] (value is used only to redact; never printed). */
@@ -29,8 +41,14 @@ export function secretsIn(text) {
     re.lastIndex = 0;
     for (const m of text.matchAll(re)) {
       const value = kind === 'assignment' ? m[1] : m[0];
+      if (kind === 'private-key') {
+        if (keyBody(value) && !out.some((o) => o.value.startsWith(value))) out.push({ kind, value });
+        continue;
+      }
+      // the value is everything up to the @, so redacting it cannot replace a short password elsewhere in the log
+      if (kind === 'url-password') { if (realPassword(m) && !out.some((o) => o.value === value)) out.push({ kind, value }); continue; }
       if (PLACEHOLDER.test(value)) continue;
-      if (!['private-key', 'aws-access-key'].includes(kind) && !random(kind === 'assignment' ? value : value.replace(/^[a-z]+[-_](?:ant-|proj-|live_)?(?:api\d+-)?/, ''))) continue;
+      if (kind !== 'aws-access-key' && !(kind === 'assignment' && oneCase(value)) && !random(kind === 'assignment' ? value : value.replace(/^[a-z]+[-_](?:ant-|proj-|live_)?(?:api\d+-)?/, ''))) continue;
       if (out.some((o) => o.value === value)) continue;
       out.push({ kind, value });
     }
@@ -59,7 +77,8 @@ export function redactLogs(found, { now = Date.now(), activeMinutes = 10 } = {})
     let st; try { st = fs.statSync(file); } catch { continue; }
     if (now - st.mtimeMs < activeMinutes * 60e3) { skipped.push(file); continue; }
     let text = fs.readFileSync(file, 'utf8');
-    for (const x of xs) {
+    // longest first: a value inside a longer one must not break the longer match
+    for (const x of [...xs].sort((a, b) => b._value.length - a._value.length)) {
       // the value as it appears in JSON (escaped) and raw
       for (const v of new Set([x._value, JSON.stringify(x._value).slice(1, -1)])) text = text.split(v).join(`[redacted:${x.kind}]`);
     }

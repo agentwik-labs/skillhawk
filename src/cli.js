@@ -46,7 +46,8 @@ Start here
   setup · health · brain · factory               Rules for agents · codebase health · your Second Brain · skills from repeated work
 
 Stop worrying about it (Autopilot runs these for you, on rules you set)
-  brief                                          One page: usage pace, sessions waiting for you, unsaved work, clutter
+  brief                                          One page: usage pace, sessions waiting for you, unsaved work, clutter,
+                                                 keys in logs, agents billing an API key
   usage [--weekly-cap $] [--session-cap $]       Will your subscription last the week? Caps learned from your own limit hits
   stuck                                          Agent sessions waiting on a permission prompt or a limit reset
   snapshot [dirs] [--check] · restore [--list | --id c [--into dir]]
