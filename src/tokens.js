@@ -145,8 +145,8 @@ async function readSession(file) {
   return { cwd, turns };
 }
 
-/** Aggregate logs under `logs`. Returns { days, repos, skills, sessions, totals }. */
-export async function collect({ logs, days = 7, exclude = [], now = Date.now() } = {}) {
+/** Aggregate logs under `logs`; `only(cwd, repo)` keeps just the sessions it accepts. Returns { days, repos, skills, sessions, totals }. */
+export async function collect({ logs, days = 7, exclude = [], only = null, now = Date.now() } = {}) {
   const excluded = excluder(exclude);
   const root = logs || path.join(os.homedir(), '.claude', 'projects');
   const since = days > 0 ? now - days * 86400e3 : 0;
@@ -158,6 +158,7 @@ export async function collect({ logs, days = 7, exclude = [], now = Date.now() }
     if (excluded(file) || (cwd && excluded(cwd))) { if (!parent) agg.skippedExcluded++; continue; }
     const repo = (cwd && repoOf(cwd)) || projectName(path.basename(path.dirname(home)));
     const sid = path.basename(home, '.jsonl').slice(0, 8);
+    if (only && !only(cwd, repo)) continue;
     let used = false;
     for (const t of turns) {
       const ms = t.time ? Date.parse(t.time) : NaN;

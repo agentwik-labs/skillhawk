@@ -2,16 +2,38 @@
 
 > Not affiliated with [Berserk-hub150/skillhawk](https://github.com/Berserk-hub150/skillhawk), a separate SKILL.md security scanner with a similar name.
 
-**Your agents run without you. Know which account they bill.** One free command finds every coding agent that runs
-without a human (cron, launchd and systemd jobs, scheduled GitHub workflows, Claude Code sessions still working hours
-after anyone typed, dev servers left running) and shows which account each scheduled agent bills: your subscription,
-or an API key that charges per token. Claude Code uses `ANTHROPIC_API_KEY` instead of your subscription whenever it is
-set, and `claude -p` always does ([docs](https://code.claude.com/docs/en/env-vars)), which is how scheduled jobs end up
-on pay-per-token billing ([example: $1,800+ in two days](https://github.com/anthropics/claude-code/issues/37686)).
+> **Redacted a private key with `logs-secrets --redact` in 0.8.0 or earlier?** The key itself is still in the log.
+> [What to do](SECURITY.md#known-issue-in-080-and-earlier-private-keys-survived---redact).
+
+**See what your coding agents left behind.** One free command checks this machine: usage pace, sessions waiting for you,
+unsaved agent work, keys in agent logs, and agents that bill an API key instead of your plan. Nothing is sent.
 
 ```
-npx skillhawk agents        # read-only; prints variable names, never values
+npx skillhawk brief
 ```
+
+| Question | Command |
+|---|---|
+| Which agents run without me, and who pays for them? | `npx skillhawk agents` |
+| Which keys are sitting in my agent logs? | `npx skillhawk logs-secrets` |
+| Did the agent weaken the tests to get to "done"? | `npx skillhawk done --run` |
+| What are my agents allowed to do? | `npx skillhawk permissions` |
+| What do my agents cost at list prices? | `npx skillhawk tokens` |
+
+**For a team:** each developer runs `npx skillhawk checkup`, reads the file it writes and shares it. Then
+`npx skillhawk checkup report *.json --for "Your team"` makes one report: cost, exposed keys, risky permissions and
+weakened tests. [What is in the file](docs/checkup-data.md) · [How a team checkup works](https://skillhawk.ai/audit/).
+
+<details><summary><b>Why scheduled agents can bill an API key</b></summary>
+
+Claude Code uses `ANTHROPIC_API_KEY` instead of your subscription whenever it is set, and `claude -p` always does
+([docs](https://code.claude.com/docs/en/env-vars)), which is how scheduled jobs end up on pay-per-token billing
+([example: $1,800+ in two days](https://github.com/anthropics/claude-code/issues/37686)). `skillhawk agents` looks at cron,
+launchd and systemd jobs, scheduled GitHub workflows and sessions still working hours after anyone typed. It prints
+variable names, never values.
+</details>
+
+## More checks
 
 The same CLI also checks agent skills: grades every `SKILL.md` A-F, scans skills and MCP configs for security problems,
 and compiles a skill for Codex, Cursor, Copilot and Gemini. Everything is also available to your agent as a local MCP
@@ -86,7 +108,7 @@ installs for every agent, a project manifest teammates can sync, and an audit lo
 npx skillhawk install code-review @acme/deploy-runbook --agent claude,codex --save
 ```
 
-**Live demo:** https://skillhawk.ai/ (read-only; click *Sign in* and type `acme` or `northwind`
+**Live demo:** https://skillhawk.ai/#/browse (read-only; click *Sign in* and type `acme` or `northwind`
 to see two fictional companies' private skills).
 
 **Reports:** [We scanned the 34 most-installed skill repos](reports/2026-10-top-skills-scan.md) ·
@@ -156,9 +178,13 @@ your team's defect rate for AI work, with the pipeline from corrections to prove
 | **Claude plugin marketplace** | This repo is a Claude Code marketplace of the open-source skills, and `skillhawk export claude-marketplace --scope acme` turns an org's private skills into a marketplace for a private git repo. |
 | **Seed content** | 37 open-source skills in [`registry/public`](registry/public), including 12 for running a business (sales calls, outreach, proposals, pricing, investor updates, collections, hiring, SOPs), plus 227 imported community skills and two fictional companies with 13 private skills in [`seed/orgs`](seed/orgs). |
 
-## Quick start
+## Quick start: the registry server (needs a Teams license)
+
+The checks above need none of this. The server does not start without a license key; to look around first, use the
+[live demo](https://skillhawk.ai/#/browse).
 
 ```sh
+skillhawk license activate <key>
 npm run dev                # loads the bundled skills, then serves http://127.0.0.1:7420
 ```
 

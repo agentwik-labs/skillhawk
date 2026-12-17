@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (unreleased)
+
+### Added
+
+- `skillhawk checkup`: every check on this machine in one file, with no keys, prompts or code in it. `checkup report`
+  turns files from many machines into one HTML report. [What is in the file](docs/checkup-data.md).
+
+### What changes for you
+
+- **Dollar figures move, mostly down.** `usage`, `tokens`, `agents` and `savings` priced every Opus model at $15/$75 per
+  million tokens. Each Claude model now has its own price (Opus 5.5: $4/$20), including 1-hour cache writes, fast mode and
+  US-only inference. A `--weekly-cap` or `--session-cap` you set by hand was in the old dollars: set it again. A model
+  with no price on file is named.
+- **More is counted.** Subagent logs were skipped by `usage`, `tokens` and `logs-secrets`. `logs-secrets` also reads saved
+  tool output and prompt history.
+- **Less is counted twice.** A request copied into a resumed session, or written once per content block, counts once.
 
 ### Fixed
 
@@ -14,7 +29,7 @@
 - `done`: `toBeTruthy()`, `toBeDefined()` and `not.toThrow()` on real code no longer count as assertions that cannot
   fail, so the Stop hook does not block them. Replacing a specific assertion with one of them is a medium finding.
 
-## 0.8.0 (unreleased)
+## 0.8.0 (2026-12-08)
 
 Accuracy release. A full run on an 11,000-file TypeScript monorepo was audited claim by claim and most findings were
 low value or wrong; this release fixes the causes. Every fix was then rechecked on two public monorepos (Outline and

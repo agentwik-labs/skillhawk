@@ -1,0 +1,80 @@
+{
+ "sample": true,
+ "skillhawkCheckup": 1,
+ "version": "0.9.0",
+ "machine": "build-server",
+ "days": 30,
+ "from": "2026-11-16",
+ "to": "2026-12-16",
+ "repos": [
+  "orders-api"
+ ],
+ "cost": {
+  "usd": 391.3,
+  "sessions": 155,
+  "unattendedUsd": 391.3,
+  "byModel": [
+   {
+    "model": "claude-opus-5-5",
+    "usd": 391.3,
+    "requests": 9340
+   }
+  ],
+  "byRepo": [
+   {
+    "repo": "orders-api",
+    "usd": 391.3,
+    "requests": 9340
+   }
+  ],
+  "noPriceFor": []
+ },
+ "secrets": {
+  "found": 1,
+  "different": 1,
+  "byKind": {
+   "github": 1
+  },
+  "places": [
+   {
+    "kind": "github",
+    "file": "~/.claude/projects/orders-api/c41d0b9e.jsonl",
+    "line": 1077
+   }
+  ]
+ },
+ "billing": {
+  "jobs": [
+   {
+    "kind": "cron",
+    "agent": "claude",
+    "bills": "api-key",
+    "keys": [
+     "ANTHROPIC_API_KEY"
+    ]
+   },
+   {
+    "kind": "github-actions",
+    "agent": "claude",
+    "bills": "api-key",
+    "keys": [
+     "ANTHROPIC_API_KEY"
+    ]
+   }
+  ],
+  "shell": []
+ },
+ "rules": [
+  {
+   "kind": "setup",
+   "severity": "medium",
+   "rule": "mcp-unpinned",
+   "repo": "orders-api",
+   "file": ".mcp.json",
+   "line": 4
+  }
+ ],
+ "tests": [],
+ "unsaved": [],
+ "failed": []
+}

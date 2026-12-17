@@ -34,7 +34,7 @@ export function resetTime(text, at) {
 
 /** Turns (time, cost, tokens, model) and limit hits from the logs since `since`. */
 export async function scan({ logs = path.join(os.homedir(), '.claude', 'projects'), since = Date.now() - 35 * DAY } = {}) {
-  const turns = [], hits = [], seen = new Set();
+  const turns = [], hits = [], seen = new Set(), byId = new Map();
   for (const f of listJsonl(logs, { subagents: true })) {
     let st; try { st = fs.statSync(f); } catch { continue; }
     if (st.mtimeMs < since) continue;
@@ -52,9 +52,11 @@ export async function scan({ logs = path.join(os.homedir(), '.claude', 'projects
       }
       const u = r.message?.usage; if (!u || r.message?.model === '<synthetic>') continue;
       const id = requestKey(r);
-      if (seen.has(id)) continue; seen.add(id);
-      const usage = usageOf(r);
-      turns.push({ time: t, cost: costOf(usage, r.message.model), model: r.message.model, headless: /^sdk/.test(r.entrypoint || '') });
+      const usage = usageOf(r), cost = costOf(usage, r.message.model), was = byId.get(id);
+      if (was) { was.cost = Math.max(was.cost, cost); continue; } // a later copy of a streamed message has the final count
+      const turn = { time: t, cost, model: r.message.model, headless: /^sdk/.test(r.entrypoint || '') };
+      if (id) byId.set(id, turn);
+      turns.push(turn);
     }
   }
   turns.sort((a, b) => a.time - b.time); hits.sort((a, b) => a.time - b.time);

@@ -1,5 +1,8 @@
 # Plans, seats and billing
 
+> **Internal.** These are the limits built into the hosted-vault server. Pro and Team below are not sold. The prices people
+> see are on [skillhawk.ai/pricing](https://skillhawk.ai/pricing/) and come from `PREORDERS` in `src/plans.js`.
+
 Status: built 2026-11-13. 2026-11-17: Teams moved to inquiry; self-serve checkout is Pro only. A goldfish review (design, readiness, scope, codebase) found 12 problems; the fixes are folded in below.
 Code: `src/plans.js` (price list, gates), `src/store.js` (seats, plan state, write guard), `src/billing.js` (Stripe), `src/server.js` (routes). Tests: `test/billing.test.js`.
 

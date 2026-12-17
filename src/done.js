@@ -31,16 +31,18 @@ export function baseRef(dir, want) {
   return 'HEAD'; // on the base branch itself: judge uncommitted work only
 }
 
-/** Per-file added and removed lines between base and the working tree (untracked files count as added). */
-export function changes(dir, base) {
+/** Per-file added and removed lines between base and the working tree (untracked files count as added), or between
+ *  two commits when `to` is given. */
+export function changes(dir, base, to = null) {
+  const range = to ? [base, to] : [base];
   const files = new Map();
   const get = (f) => { if (!files.has(f)) files.set(f, { file: f, status: 'M', added: [], removed: [] }); return files.get(f); };
-  for (const l of (tryGit(dir, ['diff', '--name-status', '-M', base]) || '').split('\n').filter(Boolean)) {
+  for (const l of (tryGit(dir, ['diff', '--name-status', '-M', ...range]) || '').split('\n').filter(Boolean)) {
     const [st, a, b] = l.split('\t');
     if (st.startsWith('R')) { get(a).status = 'D'; get(b).status = 'A'; } else get(a).status = st[0];
   }
   let cur = null, head = false; // head: between "diff --git" and the first "@@", where ---/+++ are file names
-  for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '-M', base]) || '').split('\n')) {
+  for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '-M', ...range]) || '').split('\n')) {
     if (l.startsWith('diff --git ')) { head = true; cur = null; continue; }
     if (head && l.startsWith('+++ ')) { cur = l.slice(4) === '/dev/null' ? null : l.slice(6); continue; }
     if (head && l.startsWith('--- ')) { const f = l.slice(4) === '/dev/null' ? null : l.slice(6); if (f) cur = f; continue; }
@@ -48,6 +50,7 @@ export function changes(dir, base) {
     if (head || !cur) continue;
     if (l.startsWith('+')) get(cur).added.push(l.slice(1)); else if (l.startsWith('-')) get(cur).removed.push(l.slice(1));
   }
+  if (to) return [...files.values()];
   for (const f of (tryGit(dir, ['ls-files', '--others', '--exclude-standard']) || '').split('\n').filter(Boolean)) {
     const e = get(f); e.status = 'A';
     try { e.added = fs.readFileSync(path.join(dir, f), 'utf8').split('\n'); } catch { /* binary or gone */ }
