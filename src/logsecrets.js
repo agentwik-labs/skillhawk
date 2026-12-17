@@ -57,9 +57,27 @@ export function secretsIn(text) {
 }
 const mask = (v) => `${v.slice(0, 4)}…(${v.length} chars)`;
 
-export function scanLogs({ roots = [path.join(os.homedir(), '.claude', 'projects'), path.join(os.homedir(), '.codex', 'sessions')], since = 0 } = {}) {
+/** Every file an agent keeps on disk that can hold a pasted or printed key: session and subagent logs, large tool
+ *  outputs saved beside them, and the prompt history. */
+export function agentFiles(home = os.homedir()) {
+  const out = [];
+  const projects = path.join(home, '.claude', 'projects');
+  out.push(...listJsonl(projects, { subagents: true }), ...listJsonl(path.join(home, '.codex', 'sessions'), { subagents: true }));
+  const go = (d, depth, inside) => {
+    let ents; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      if (e.isDirectory() && depth < 5) go(path.join(d, e.name), depth + 1, inside || e.name === 'tool-results');
+      else if (inside && e.isFile() && !e.name.endsWith('.jsonl')) out.push(path.join(d, e.name));
+    }
+  };
+  go(projects, 0, false);
+  for (const f of [path.join(home, '.claude', 'history.jsonl'), path.join(home, '.codex', 'history.jsonl')]) if (fs.existsSync(f)) out.push(f);
+  return out;
+}
+
+export function scanLogs({ roots, since = 0 } = {}) {
   const found = [];
-  for (const root of roots) for (const f of listJsonl(root)) {
+  for (const f of roots ? roots.flatMap((r) => listJsonl(r, { subagents: true })) : agentFiles()) {
     let st; try { st = fs.statSync(f); } catch { continue; }
     if (st.mtimeMs < since) continue;
     const lines = fs.readFileSync(f, 'utf8').split('\n');
