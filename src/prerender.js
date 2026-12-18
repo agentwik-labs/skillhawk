@@ -40,7 +40,7 @@ export function loadJourney(webDir) {
   const a = src.indexOf('const FREE');
   const b = src.indexOf('\nfunction lpNav');
   if (a < 0 || b < 0) throw new Error('prerender: cannot find the landing data in web/app.js');
-  return new Function(`${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH };`)();
+  return new Function(`${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH, HOME_HERO: typeof HOME_HERO === 'undefined' ? '' : HOME_HERO };`)();
 }
 
 function allTools({ JOURNEY, PROTECT }) {
@@ -430,8 +430,8 @@ ${body(b)}
   // ---- landing (index.html) -----------------------------------------------------------------------------------
   const indexFile = path.join(out, 'index.html');
   const stepHtml = (s) => `<section id="${s.id}-static"><h2>${esc(s.step)}: ${esc(s.h)}</h2><p>${esc(s.promise)} <span class="sp-meta">${esc(s.tier)}</span></p><ul>${tools.filter((t) => t.stepId === s.id).map((t) => `<li><a href="tools/${t.slug}/"><b>${esc(t.name)}</b></a>: ${esc(t.what)} <code>${esc(t.cmd)}</code></li>`).join('')}</ul></section>`;
-  const landing = `<div class="sp-landing">
-    <h1>See what your agents left behind.</h1>
+  // The home hero (h1, the command and the receipt) is the same markup app.js renders; its ticks work without JS.
+  const landing = `${journey.HOME_HERO ? `<div class="hr-home">${journey.HOME_HERO}</div>` : ''}<div class="sp-landing">
     <p class="sp-answer">One free command checks your Claude Code setup: usage pace, sessions stuck on a prompt, unsaved agent work, keys pasted into chats, and agents that run without you and which account each one bills (your subscription, or an API key that charges per token). Nothing leaves your machine. The same CLI grades your AI skills, scans them for security problems and compiles them for five agents. Autopilot ($9 a month for the first 100) runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, can stop a runaway one, and tracks your codebase health and which lessons stick. Founding price: $9 a month for the first 100.</p>
     <p><code>npx skillhawk brief</code> <a class="sp-cta" href="#/?s=pilot">Get Autopilot</a></p>
     ${journey.WATCH ? `<section><h2>${esc(journey.WATCH.step)}: ${esc(journey.WATCH.h)}</h2><p>${esc(journey.WATCH.promise)} <span class="sp-meta">${esc(journey.WATCH.tier)}</span></p><ul>${journey.WATCH.tools.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.what)}</li>`).join('')}</ul></section>` : ''}

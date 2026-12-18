@@ -26,7 +26,10 @@ after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 test('landing text is in index.html without JavaScript, and the SPA scripts are still there', () => {
   const html = read('index.html');
-  assert.match(textOf(html), /See what your agents left behind/);
+  assert.match(textOf(html), /Catch the bill before it lands/);
+  // the home receipt is in the static page too: plain checkboxes and a CSS counter, no script needed
+  assert.match(html, /<input type="checkbox" id="i-cron" checked>/);
+  assert.match(textOf(html), /Tick what you do\. The bill updates\./);
   assert.match(textOf(html), /skillhawk review skills\//);
   assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/base\/">/);
   assert.match(html, /src="app\.js/);

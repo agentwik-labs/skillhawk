@@ -221,19 +221,10 @@ const MEASURED = [
 const CFG = window.SKILLYARD_CONFIG || { signup: {}, contact: { label: 'Follow @agentwik on X', url: 'https://x.com/agentwik' } };
 const signupOn = () => !!(CFG.signup && CFG.signup.action);
 
-function signupSentence({ lead, field = 'your email', button, tag, note, id }) {
-  if (!signupOn()) {
-    return `<div class="cta-sentence"><span class="lp-h-inline">${lead}</span> <a class="cta-btn" href="${esc(CFG.contact.url)}" target="_blank" rel="noopener noreferrer">${esc(CFG.contact.label)}</a></div>
-      <p class="cta-note">${note}</p>`;
-  }
-  return `<form class="cta-sentence signup" data-tag="${esc(tag)}" id="${id}"><label class="lp-h-inline" for="${id}-email">${lead}</label> <input id="${id}-email" name="email" type="email" required placeholder="${esc(field)}" autocomplete="email"> <button type="submit">${esc(button)}</button></form>
-    <p class="cta-note" data-note>${note}</p>`;
-}
-
 function bindSignups(root) {
   root.querySelectorAll('form.signup').forEach((f) => f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const note = f.nextElementSibling;
+    const note = f.querySelector('[data-note]') || f.nextElementSibling;
     const btn = f.querySelector('button');
     const email = f.querySelector('input[type=email]').value.trim();
     const body = new URLSearchParams({ email, tag: f.dataset.tag, embed: '1' });
@@ -370,6 +361,88 @@ const PRICING = {
       cta: { label: 'Join the Teams waitlist', href: 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20' } },
   ],
 };
+// Home hero: the receipt. Kept in this block so src/prerender.js puts the same markup in index.html for visitors
+// without JavaScript; the ticks are checkboxes and the count is a CSS counter, so the receipt works there too.
+// Sample output is real skillhawk output on an example machine (dana-mbp, made-up user and repos).
+const HOME_HERO = `<section class="hm-hero" aria-labelledby="hero-h">
+  <div class="hero-field" aria-hidden="true"></div>
+  <div class="hm-grid wrap">
+    <div class="hero-copy">
+      <h1 id="hero-h" class="lines"><span class="line"><span data-line style="--i:0">Catch the bill</span></span><span class="line"><span data-line style="--i:1">before it lands.</span></span></h1>
+      <p class="lead" data-load style="--d:380ms">Your AI coding agents run while you are away. One free command itemises what they left running, leaking or unsaved, in one list on your screen.</p>
+      <div class="hm-cmd" data-load style="--d:460ms">
+        <code id="hero-cmd">npx skillhawk brief</code>
+        <button type="button" data-copy="npx skillhawk brief" aria-describedby="hero-cmd">Copy</button>
+      </div>
+      <p class="cmd-note" data-load style="--d:540ms">Free and open source (MIT). Runs on your machine; no account, no key, nothing leaves it. Works with Claude Code and Codex. <a class="link" href="https://github.com/agentwik-labs/skillhawk#readme">Read the docs</a></p>
+    </div>
+    <div class="hero-receipt">
+      <div class="print">
+      <div class="receipt" data-ui role="group" aria-labelledby="rc-title">
+        <div class="rc-head">
+          <p class="rc-title" id="rc-title"><code>skillhawk brief</code></p>
+          <p class="rc-sub">dana-mbp · example machine · real sample output</p>
+        </div>
+        <p class="rc-ask">Tick what you do. The bill updates.</p>
+        <ul class="rc-lines">
+          <li class="rc-line">
+            <input type="checkbox" id="i-cron" checked>
+            <label for="i-cron"><span class="rc-box"></span><span>Agents on cron or launchd</span><span class="rc-amt"><span class="on">API key</span><span class="off">none</span></span></label>
+            <div class="rc-detail">
+              <p class="rc-risk">A scheduled run can bill an API key per token instead of your subscription.</p>
+              <p class="rc-out"><code><span class="hi">!</span> cron claude */30 * * * *  bills: API key, pay per token</code></p>
+              <p class="rc-by">caught by <code>npx skillhawk agents</code></p>
+            </div>
+          </li>
+          <li class="rc-line">
+            <input type="checkbox" id="i-wt">
+            <label for="i-wt"><span class="rc-box"></span><span>Agents in worktrees</span><span class="rc-amt"><span class="on">4 files</span><span class="off">none</span></span></label>
+            <div class="rc-detail">
+              <p class="rc-risk">Work an agent finished but nobody committed.</p>
+              <p class="rc-out"><code>Uncommitted agent work: 4 files in 2 worktrees
+saved   3 file(s)  ~/dev/shop (main) -&gt; 398af29996</code></p>
+              <p class="rc-by">caught by <code>npx skillhawk snapshot</code></p>
+            </div>
+          </li>
+          <li class="rc-line">
+            <input type="checkbox" id="i-keys" checked>
+            <label for="i-keys"><span class="rc-box"></span><span>Pasting keys into chat</span><span class="rc-amt"><span class="on">1 secret</span><span class="off">none</span></span></label>
+            <div class="rc-detail">
+              <p class="rc-risk">The key stays in plain text in the session log.</p>
+              <p class="rc-out"><code>1 secret in 1 session log(s): 1 anthropic
+  anthropic  sk-a…(64 chars)</code></p>
+              <p class="rc-by">caught by <code>npx skillhawk logs-secrets</code> (redacts in place)</p>
+            </div>
+          </li>
+          <li class="rc-line">
+            <input type="checkbox" id="i-perm">
+            <label for="i-perm"><span class="rc-box"></span><span>Auto-approving permissions</span><span class="rc-amt"><span class="on">HIGH</span><span class="off">none</span></span></label>
+            <div class="rc-detail">
+              <p class="rc-risk">One allow rule can reach your cloud or database accounts.</p>
+              <p class="rc-out"><code><span class="hi">HIGH</span> "Bash(aws:*)" reaches cloud or database accounts</code></p>
+              <p class="rc-by">caught by <code>npx skillhawk permissions</code></p>
+            </div>
+          </li>
+          <li class="rc-line">
+            <input type="checkbox" id="i-done">
+            <label for="i-done"><span class="rc-box"></span><span>Letting agents say “done”</span><span class="rc-amt"><span class="on">HIGH</span><span class="off">none</span></span></label>
+            <div class="rc-detail">
+              <p class="rc-risk">“Done” can mean a test was quietly skipped.</p>
+              <p class="rc-out"><code><span class="hi">HIGH</span> test/cart.test.js: 1 test(s) newly skipped</code></p>
+              <p class="rc-by">caught by <code>npx skillhawk done --run</code></p>
+            </div>
+          </li>
+        </ul>
+        <div class="rc-total">
+          <p class="rc-row"><span>Lines on your bill</span><span class="rc-count"></span></p>
+          <p class="rc-row big"><span>skillhawk costs</span><span>$0.00</span></p>
+        </div>
+        <p class="rc-foot">MIT · runs locally · <code>npx skillhawk brief</code></p>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>`;
 function lpNav() {
   return `<header class="lp-nav">
     <a class="lp-word" href="#/">skillhawk</a>
@@ -439,17 +512,6 @@ function pricingSection(id = 'pricing') {
         <a class="${p.cta.code ? 'pr-code' : 'lp-action'}" href="${esc(p.cta.preorder ? preorderHref(p.cta.preorder) : p.cta.href)}">${p.cta.code ? `<code>${esc(p.cta.label)}</code>` : esc(p.cta.label)}</a>
       </li>`).join('')}</ul>
       <p class="pr-note">${esc(P.note)}</p>
-    </section>`;
-}
-
-function preorderCta(id) {
-  const paid = CFG.preorder?.watch;
-  return `<section class="lp-cta" aria-labelledby="${id}-h" id="pilot">
-      <h2 class="lp-h" id="${id}-h">Let Autopilot run these for you.</h2>
-      <p class="v-lede">Every morning: a brief of what it did and what needs you, a warning when a scheduled agent starts billing an API key, unsaved agent work snapshotted. $9 a month for the first 100, kept while you stay subscribed. Your license key appears as soon as you pay; cancel any time.</p>
-      <div class="po-row" id="reserve-watch">${paid
-        ? `<a class="lp-action" href="${esc(paid)}">Get Autopilot, $9 a month (first 100)</a>`
-        : signupSentence({ lead: 'Join the waitlist:', button: 'Join', tag: 'preorder-watch', id: `${id}-watch`, note: 'Free to join; no payment is collected. First 10 on the list: a free written review of your agent setup and skills, by email.' })}</div>
     </section>`;
 }
 
@@ -671,34 +733,6 @@ Agent processes
  !  100  claude  up 3d 4h  no terminal
 
 Nothing was stopped.`;
-// Real output of skillhawk 0.9.0 on an example machine (made-up user, repos and logs), trimmed.
-const BRIEF_OUT = `$ npx skillhawk brief
-skillhawk brief · dana-mbp
-
-1 thing needs you.
-
-Usage: this week is 212% of your typical week
-Waiting for you: shop (Bash)
-Uncommitted agent work: 4 files in 2 worktrees
-  (skillhawk snapshot saves it)
-
-$ npx skillhawk logs-secrets
-1 secret in 1 session log(s): 1 anthropic
-  anthropic  sk-a…(64 chars)
-  ~/.claude/projects/…/3c8e1f00….jsonl:1
-
-Redact: skillhawk logs-secrets --redact`;
-const CHECKS = [
-  { name: 'Will your plan last the week?', what: 'Usage paced against the limits you have hit before, from your own logs. An estimate in API list prices, not a bill.', cmd: 'npx skillhawk usage', out: 'last 5 hours: $9.65 of about $21.44 (45%)\nthis week is 212% of your typical week' },
-  { name: 'Sessions waiting on you', what: 'Agent sessions stuck on a permission prompt or a limit reset, with the command to resume each one.', cmd: 'npx skillhawk stuck', out: 'shop (7f3a9c21): waiting on Bash: npm run migrate · 24 min' },
-  { name: 'Save unsaved agent work', what: 'Uncommitted work in every agent repo, saved to hidden git refs. Your files, branches and index are not touched; nothing is pushed.', cmd: 'npx skillhawk snapshot', out: 'saved   3 file(s)  ~/dev/shop (main) -> 398af29996' },
-  { name: 'Keys pasted into chats', what: 'Claude Code keeps every session as plain text. This finds keys and passwords in those logs and redacts them in place.', cmd: 'npx skillhawk logs-secrets', out: '1 secret in 1 session log(s): 1 anthropic' },
-  { name: 'Agents billing an API key', what: 'Agents that run without you (cron, launchd, scheduled CI, unattended sessions) and which account each one bills.', cmd: 'npx skillhawk agents', out: '! cron claude */30 * * * *  bills: API key, pay per token' },
-  { name: 'Is "done" really done?', what: 'Deleted or skipped tests, fewer assertions, assertions that cannot fail, a test script or CI step that can no longer fail. Also a Claude Code Stop hook.', cmd: 'npx skillhawk done --run', out: 'HIGH test/cart.test.js: 1 test(s) newly skipped' },
-  { name: 'Permission rules', what: 'Rules that look narrow but are not: Bash(git:*) also allows force-push, Bash(aws:*) reaches production, .env readable with no prompt. Claude Code and Codex.', cmd: 'npx skillhawk permissions', out: 'HIGH "Bash(aws:*)" reaches cloud or database accounts' },
-  { name: 'Codebase health', what: 'Structure, tests, clean code, system design and cloud cost, graded with a fix for each finding. Local checks.', cmd: 'npx skillhawk health .', out: 'skillhawk health: B (89/100) · 0 high, 3 medium, 2 low' },
-];
-
 function heroReserve(id) {
   const paid = CFG.preorder?.watch;
   if (paid) return `<p class="hr-alt"><a class="lp-action" href="${esc(paid)}">Get Autopilot, $9 a month (first 100)</a></p><p class="hr-note">Autopilot runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job and can stop a runaway one. Founding price kept while you stay subscribed; then $19 a month. Cancel any time.</p>`;
@@ -712,54 +746,200 @@ function heroReserve(id) {
     <p class="hr-note" data-note>${note}</p>`;
 }
 
-// Real runs on the founder's own machine, counts only (no paths, keys or commands).
-const OWN = [
-  { n: '13', k: 'secrets in 5 of my Claude Code session logs', s: '1 private key, 7 OpenAI keys, 5 passwords or tokens. skillhawk logs-secrets, Nov 23, 2026.' },
-  { n: '15', k: 'of my repos had unsaved agent work', s: 'Uncommitted files in agent worktrees. skillhawk snapshot --check, Nov 23, 2026.' },
-  { n: '$1,800+', k: 'billed in two days by scheduled jobs', s: 'Not ours: a Max subscriber whose jobs picked up an API key.', href: 'https://github.com/anthropics/claude-code/issues/37686', l: 'GitHub #37686 →' },
+// Home: the receipt. Hook = the free command (works today); conversion = Autopilot. While web/config.js has a
+// Stripe link (CFG.preorder.watch) Autopilot is on sale and the buttons buy it; without one, the band is the
+// waitlist form. Every number on this page is in BRIEF facts: real sample output, the founder's own counts, #37686.
+const STUB = (c, out) => `<div class="stub" data-ui data-stub><code class="p">$ ${c}</code><pre>${out}</pre><span class="n">example machine · dana-mbp</span></div>`;
+const HOME_CHECKS = [
+  ['Will your plan last the week?', 'Usage pace against your typical week. An estimate in API list prices, not a bill.', 'npx skillhawk usage', 'last 5 hours: $9.65 of about $21.44 (45%)\nthis week is <span class="hi">212%</span> of your typical week'],
+  ['Sessions waiting on you', 'Agents stopped on a question while you were in another window.', 'npx skillhawk stuck', 'shop (7f3a9c21): waiting on Bash: npm run migrate · <span class="hi">24 min</span>'],
+  ['Save unsaved agent work', 'Saves it to hidden git refs. Your files and branches are untouched, and nothing is pushed.', 'npx skillhawk snapshot', '<span class="ok">saved</span>   3 file(s)  ~/dev/shop (main) -&gt; 398af29996'],
+  ['Keys pasted into chats', 'Finds secrets in your session logs and redacts them in place.', 'npx skillhawk logs-secrets', '<span class="hi">1 secret</span> in 1 session log(s): 1 anthropic'],
+  ['Agents billing an API key', 'Scheduled agents that pay per token instead of using your subscription.', 'npx skillhawk agents', '<span class="hi">!</span> cron claude */30 * * * *  bills: API key, pay per token'],
+  ['Is “done” really done?', 'Runs the tests and flags what changed since the agent started.', 'npx skillhawk done --run', '<span class="hi">HIGH</span> test/cart.test.js: 1 test(s) newly skipped'],
+  ['Permission rules', 'Allow rules that reach further than you meant them to.', 'npx skillhawk permissions', '<span class="hi">HIGH</span> "Bash(aws:*)" reaches cloud or database accounts'],
+  ['Codebase health', 'A grade for the repo, with findings counted by severity.', 'npx skillhawk health .', 'skillhawk health: B (89/100) · 0 high, 3 medium, 2 low'],
 ];
+const ARROW = '<svg class="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 36L36 12M16 12h20v20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square"/></svg>';
+const BLOCKS = [['s', 84], ['k', 36], ['i', 108], ['l', 12], ['l', 60], ['h', 0], ['a', 96], ['w', 48], ['k', 24]]
+  .map(([ch, y], i) => `<g style="--i:${i}"><rect x="${i * 100}" y="${y}" width="96" height="${300 - y}" fill="${ch === 'h' ? '#c41f17' : '#ffffff'}"/><text x="${i * 100 + 8}" y="280" fill="${ch === 'h' ? '#ffffff' : '#111111'}">${ch}</text></g>`).join('');
+
+function homePricing(paid) {
+  const buy = paid ? `<a class="hm-btn" href="${esc(paid)}">Get Autopilot, $9 a month (first 100)</a>` : '<a class="hm-btn" href="#/?s=pilot">Join the waitlist</a>';
+  return `<section class="sec wrap" id="pricing" aria-labelledby="price-h">
+  <div class="price">
+    <div class="price-text" data-reveal>
+      <h2 id="price-h" class="h-sub">Autopilot runs them for you</h2>
+      <p>The checks are free to run yourself (MIT). Autopilot runs them in the background, so the bill gets read even on the days you forget. ${paid
+        ? 'The first 100 buyers get the founding price. Your license key appears as soon as you pay; cancel any time.'
+        : 'It is built and not on sale yet. Join the waitlist to hear when it opens; the first 100 buyers get the founding price.'}</p>
+      <p><a class="link" href="proof/">See the proof page: 511 public skills scanned</a></p>
+    </div>
+    <div class="price-fig">
+      <p class="was" data-reveal>Regular price <s>$19</s> a month</p>
+      <div class="fig-row">
+        <p class="figure hm-rise" aria-label="Founding price: 9 dollars a month"><span class="cur">$</span>9<span class="per">a month,<br>founding price</span></p>
+        <div class="ticket" data-ui aria-hidden="true"><b>Founding price</b>For the first 100 buyers. Kept while you stay subscribed.</div>
+      </div>
+      <ul class="incl">
+        <li data-reveal style="--i:0"><span><strong>$9 a month</strong> for the first 100 buyers, kept for as long as you stay subscribed.</span></li>
+        <li data-reveal style="--i:1"><span>After that, $19 a month or $190 a year.</span></li>
+        ${paid ? '' : `<li data-reveal style="--i:2"><span><strong>Bonus:</strong> the first 10 people on the waitlist get a free written review of their agent setup and skills, by email.</span></li>
+        <li data-reveal style="--i:3"><span><strong>Free to join.</strong> No payment is collected on the waitlist.</span></li>`}
+      </ul>
+      ${buy}
+    </div>
+  </div>
+</section>`;
+}
+
+function homeBand(paid) {
+  if (paid) {
+    return `<section class="band" id="pilot" aria-labelledby="wl-h">
+  <div class="wrap">
+    <div class="band-top"><div class="say">
+      <h2 id="wl-h" class="h-sub">Get Autopilot, $9 a month (first 100)</h2>
+      <p>$9 a month for the first 100, kept while you stay subscribed. Your license key appears as soon as you pay; cancel any time.</p>
+    </div></div>
+    <a class="join" href="${esc(paid)}" aria-label="Get Autopilot, $9 a month (first 100)"><span data-word>Get${ARROW}</span></a>
+  </div>
+</section>`;
+  }
+  const say = `<div class="say">
+        <h2 id="wl-h" class="h-sub">Join the Autopilot waitlist</h2>
+        <p>Free to join, no payment collected. Confirm by email and you are on the list. The first 10 get the written setup review.</p>
+      </div>`;
+  if (!signupOn()) {
+    return `<section class="band" id="pilot" aria-labelledby="wl-h"><div class="wrap"><div class="band-top">${say}</div>
+    <a class="join" href="${esc(CFG.contact.url)}" aria-label="${esc(CFG.contact.label)}"><span data-word>Join${ARROW}</span></a></div></section>`;
+  }
+  return `<section class="band" id="pilot" aria-labelledby="wl-h">
+  <form class="wrap signup" data-tag="preorder-watch" action="${esc(CFG.signup.action)}" method="post" target="_blank">
+    <div class="band-top">
+      ${say}
+      <div class="field">
+        <label for="wl-email" class="sr">Your email</label>
+        <input id="wl-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+        <input type="hidden" name="tag" value="preorder-watch">
+        <input type="hidden" name="embed" value="1">
+        <p class="msg" data-note role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <button class="join" type="submit" aria-label="Join the waitlist"><span data-word>Join${ARROW}</span></button>
+  </form>
+</section>`;
+}
+
+/** Reveals, count-ups, the phone red field and the receipt drift. Window listeners remove themselves once the
+ *  home page is gone (another route replaced it). */
+function homeMotion(root) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const foot = root.querySelector('[data-copy-foot]');
+  foot?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('npx skillhawk brief'); foot.textContent = 'Copied: npx skillhawk brief'; } catch { window.scrollTo(0, 0); }
+    setTimeout(() => { foot.textContent = 'Copy the command'; }, 2200);
+  });
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+  root.querySelectorAll('[data-reveal],.check,.blocks,.band,.figure.hm-rise,.price-fig').forEach((el) => io.observe(el));
+  const cio = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      cio.unobserve(e.target);
+      const end = +e.target.dataset.count; if (reduce) continue;
+      const t0 = performance.now();
+      const step = (t) => { const p = Math.min(1, (t - t0) / 900); e.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+  }, { threshold: 0.4 });
+  root.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
+  const field = root.querySelector('.hero-field'), rc = root.querySelector('.hero-receipt'), hero = root.querySelector('.hm-hero');
+  const off = () => { removeEventListener('resize', place); removeEventListener('scroll', drift); io.disconnect(); cio.disconnect(); };
+  function place() {
+    if (!root.isConnected) return off();
+    if (innerWidth <= 1080) field.style.top = `${rc.getBoundingClientRect().top - hero.getBoundingClientRect().top - 40}px`;
+    else field.style.top = '';
+  }
+  let ticking = false;
+  function drift() {
+    if (!root.isConnected) return off();
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { const y = Math.min(scrollY, 900); rc.style.transform = `translate3d(0, ${y * -0.06}px, 0) rotate(${y * 0.0012}deg)`; ticking = false; });
+  }
+  place(); addEventListener('resize', place);
+  if (!reduce) addEventListener('scroll', drift, { passive: true });
+}
 
 async function viewShowcase() {
+  const paid = CFG.preorder?.watch;
   app.innerHTML = `
-  <div class="lp lp2" data-landing data-home>
-    ${lpNav()}
+  <div class="hr-home hr-js" data-landing data-home>
+<header class="nav">
+  <a class="hm-mark" href="#/" aria-label="skillhawk home">skillhawk</a>
+  <nav class="nav-r" aria-label="Main"><ul>
+    <li><a href="#/?s=checks">Checks</a></li>
+    <li class="wide"><a href="proof/">Proof</a></li>
+    <li><a href="#/?s=pricing">Pricing</a></li>
+    <li class="wide"><a href="#/browse">Library</a></li>
+    <li><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub</a></li>
+    <li><a class="hm-btn" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a></li>
+  </ul></nav>
+</header>
 
-    <section class="h2-hero" aria-labelledby="hero-h">
-      <div class="h2-copy">
-        <h1 id="hero-h" class="lp-sentence h2-h1">See what your agents left behind.</h1>
-        <p class="h2-lede">One free command checks your Claude Code setup: usage pace, stuck sessions, unsaved agent work, keys pasted into chats and agents billing an API key. Nothing leaves your machine.</p>
-        ${cmd('npx skillhawk brief')}
-        <p class="h2-own">Free and open source (MIT). No account, no key. Want it run for you every morning? <a href="#/?s=pilot">Autopilot, $9 a month for the first 100 →</a></p>
-      </div>
-      <figure class="h2-term"><figcaption>Real output, example machine, trimmed</figcaption><pre tabindex="0" aria-label="Example output of skillhawk brief and logs-secrets">${esc(BRIEF_OUT)}</pre></figure>
-    </section>
+${HOME_HERO}
 
-    <section class="h2-sec" id="checks" aria-labelledby="checks-h">
-      <h2 id="checks-h" class="h2-h">Eight free checks, one command each.</h2>
-      <ul class="h2-cards">${CHECKS.map((c) => `<li><h3>${esc(c.name)}</h3><p>${esc(c.what)}</p>${cmd(c.cmd)}<pre aria-label="Example output">${esc(c.out)}</pre></li>`).join('')}</ul>
-      <p class="h2-more"><a href="tools/">Every command, with example output →</a> · For skills: <a href="tools/">review, secure and compile</a></p>
-      <p class="h2-more">Answers: <a href="learn/why-is-claude-code-billing-my-api-key-instead-of-my-subscription/">why Claude Code bills an API key</a> · <a href="learn/see-which-ai-coding-agents-are-still-running/">which agents are still running</a> · <a href="learn/how-much-is-claude-code-costing-me/">what Claude Code is costing you</a> · <a href="learn/stop-a-background-ai-agent-safely/">stopping one safely</a></p>
-    </section>
+<section class="sec wrap" id="cost" aria-labelledby="cost-h">
+  <div class="tiles">
+    <div class="tile lead-tile w2" data-reveal style="--i:0">
+      <h2 id="cost-h">What the bill looks like</h2>
+      <p>Nobody itemises what an unattended agent costs until the charge or the leak shows up. Two real cases.</p>
+    </div>
+    <div class="tile" data-reveal style="--i:2"><p class="num" data-count="13">13</p><p>secrets in 5 of the founder’s own Claude Code session logs, found on Nov 23 2026.</p></div>
+    <div class="tile" data-reveal style="--i:3"><p class="num" data-count="7">7</p><p>of those 13 secrets were OpenAI keys, saved in the logs along with the chat.</p></div>
+    <div class="tile" data-reveal style="--i:4"><p class="num" data-count="5">5</p><p>were passwords or tokens. One more was a private key.</p></div>
+    <div class="tile" data-reveal style="--i:5"><p class="num" data-count="15">15</p><p>of his repos had agent work nobody had saved, on the same machine.</p></div>
+    <div class="tile w2 dark" data-reveal style="--i:1">
+      <p class="num">$1,800+</p>
+      <p>billed in two days to a Max subscriber whose scheduled jobs picked up an API key. <a class="link" href="https://github.com/anthropics/claude-code/issues/37686">Read the GitHub issue (#37686)</a>.</p>
+    </div>
+  </div>
+</section>
 
-    <section class="h2-sec" id="proof" aria-labelledby="proof-h">
-      <h2 id="proof-h" class="h2-h">Measured on my own machine.</h2>
-      <div class="h2-stats">${OWN.map((t) => `<${t.href ? `a href="${t.href}"` : 'div'} class="ps"><b>${esc(t.n)}</b><span class="ps-k">${esc(t.k)}</span><span class="ps-s">${esc(t.s)}</span>${t.l ? `<span class="ps-l">${esc(t.l)}</span>` : ''}</${t.href ? 'a' : 'div'}>`).join('')}</div>
-      <p class="h2-more"><a href="proof/">Skill measurements: 511 scanned, lift with and without, method and limits →</a></p>
-    </section>
+<section class="sec checks" id="checks" aria-labelledby="checks-h">
+  <div class="wrap">
+    <div class="hm-grid checks-head">
+      <h2 id="checks-h" data-reveal>Eight checks, one command each.</h2>
+      <p data-reveal style="--i:1">Run them one at a time, or all at once with <code>npx skillhawk brief</code>. Every line below is real output from a sample machine.</p>
+    </div>
+    <ul class="stack">${HOME_CHECKS.map(([name, what, c, out]) => `
+      <li class="check"><div class="check-text" data-reveal><h3>${esc(name)}</h3><p>${esc(what)}</p></div>${STUB(c, out)}</li>`).join('')}
+    </ul>
+  </div>
+</section>
 
-    <section class="h2-sec" id="team" aria-labelledby="team-h">
-      <h2 id="team-h" class="h2-h">Run it across your team.</h2>
-      <p class="h2-lede">One report on what agents cost, which keys they left in logs, what they may do and which tests were weakened. Each developer reads their file before sharing it.</p>
-      ${cmd('npx skillhawk checkup')}
-      <p class="h2-more"><a href="audit/">How a team checkup works →</a> · <a href="audit/sample.html">Made-up sample report</a></p>
-    </section>
+${homePricing(paid)}
+${homeBand(paid)}
 
-    ${pricingSection()}
-    ${preorderCta('su-home')}
-    ${lpFooter()}
+<footer class="hm-foot">
+  <div class="wrap">
+    <p class="teams"><strong>Teams:</strong> $10 per developer a month ($8 yearly), three seats minimum, $99 a month covers up to 15. Waitlist by email at <a class="link" href="mailto:hello@skillhawk.ai?subject=skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
+    <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS}</svg>
+    <div class="foot-links">
+      <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="#/?s=pricing">Pricing</a><a href="#/browse">Library</a></div>
+      <div class="col"><b>Proof</b><a href="proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
+      <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="https://github.com/agentwik-labs/skillhawk#readme">MCP server and plugin</a></div>
+      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><span>Runs locally. No account, no key.</span></div>
+    </div>
+    <div class="foot-end">
+      <span>© 2026 skillhawk · MIT licence · ${location.hostname === 'skillhawk.ai' ? 'No cookies. Anonymous visit counts (Cloudflare Web Analytics).' : 'No cookies, no analytics.'}</span>
+      <button class="hm-btn" type="button" data-copy-foot>Copy the command</button>
+    </div>
+  </div>
+</footer>
   </div>`;
   bindSignups(app);
   copyButtons(app);
+  homeMotion(app.querySelector('.hr-home'));
 }
 
 function viewTeams() {
@@ -1253,7 +1433,7 @@ async function route() {
   // Old section links from before the home page was shortened.
   if (['protect', 'vault'].includes(want)) { location.hash = '#/teams'; return; }
   if (want === 'library') { location.hash = '#/browse'; return; }
-  const ALIAS = { watch: 'su-hero', build: 'checks', check: 'checks', improve: 'checks', save: 'checks' };
+  const ALIAS = { watch: 'pilot', 'su-hero': 'pilot', 'reserve-watch': 'pilot', proof: 'cost', build: 'checks', check: 'checks', improve: 'checks', save: 'checks' };
   if (want && app.querySelector('[data-home]')) { document.getElementById(ALIAS[want] || want)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
   document.querySelectorAll('.top nav a').forEach((a) => {
     const target = a.getAttribute('href').slice(1);
