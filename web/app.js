@@ -983,8 +983,8 @@ async function viewBrowse(params) {
   app.innerHTML = h`
     <section class="hero">
       <div>
-        <h1>Skills your agents can use, from open source and from your own company.</h1>
-        <p>Search ready-made Agent Skills. On a registry you run yourself (<code>skillhawk serve</code>), private skills sit beside public ones, install into Claude Code, Codex, Cursor or any AGENTS.md agent, and load over MCP.</p>
+        <h1>Free grades for every public agent skill we track.</h1>
+        <p>Each skill is graded A to F by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>, re-run every week. Grade your own skills the same way, free: <code>npx skillhawk review skills/</code></p>
       </div>
       <div class="stats" aria-label="Registry stats">
         <div><b>${stats.skills}</b><span>Skills</span></div>
@@ -1009,7 +1009,7 @@ async function viewBrowse(params) {
     </div>
     ${raw(showMine ? h`<div class="section-title"><h2>Your organization · @${me.org}</h2><a href="#/orgs/${me.org}" class="muted">Manage</a></div><div class="grid">${raw(mine.map(cardL).join(''))}</div>` : '')}
     <div class="section-title"><h2>${source ? `From ${source} · ${skills.length}` : q || category || scope ? `${skills.length} result${skills.length === 1 ? '' : 's'}` : 'All skills'}</h2>
-      ${raw(me.anonymous ? '<span class="muted">Sign in with an org token to see private skills</span>' : '')}</div>
+      ${raw(me.anonymous ? '<span class="muted">Running a private registry (Teams)? <button type="button" class="linkbtn" onclick="document.getElementById(\'auth\').click()">Sign in with an org token</button></span>' : '')}</div>
     ${raw(skills.length ? `<div class="grid">${skills.filter((s) => !showMine || s.scope !== me.org).map(cardL).join('')}</div>` : '<div class="empty">No skills match. Try fewer words.</div>')}
   `;
   document.getElementById('search').addEventListener('submit', (e) => {
