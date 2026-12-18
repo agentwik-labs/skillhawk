@@ -9,7 +9,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { classify, repoOf, projectName } from './studio/capture.js';
 import { excluder } from './review-chats.js';
-import { PRICES, costOf, listJsonl, skillsInRecord, recordText } from './tokens.js';
+import { PRICES, costOf, listJsonl, requestKey, skillsInRecord, recordText, usageOf } from './tokens.js';
 
 // Documented constants; override with flags (--rate, --correction-min, --redo-min, --price-table file.json).
 export const DEFAULTS = {
@@ -50,10 +50,10 @@ export async function readStats(file, prices = PRICES) {
       if (!rec.isSidechain) sinceAsk++;
       const u = rec.message?.usage;
       if (!u) continue;
-      const key = rec.message.id && rec.requestId ? `${rec.message.id}:${rec.requestId}` : rec.uuid;
+      const key = requestKey(rec);
       if (key && seen.has(key)) continue;
       if (key) seen.add(key);
-      const x = { input: u.input_tokens || 0, output: u.output_tokens || 0, cacheWrite: u.cache_creation_input_tokens || 0, cacheRead: u.cache_read_input_tokens || 0 };
+      const x = usageOf(rec);
       s.tokens += x.input + x.output + x.cacheWrite + x.cacheRead;
       s.cost += costOf(x, rec.message.model, prices);
       continue;

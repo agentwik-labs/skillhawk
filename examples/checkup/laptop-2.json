@@ -1,0 +1,132 @@
+{
+ "sample": true,
+ "skillhawkCheckup": 1,
+ "version": "0.9.0",
+ "machine": "laptop-2",
+ "days": 30,
+ "from": "2026-11-16",
+ "to": "2026-12-16",
+ "repos": [
+  "orders-api",
+  "web-store"
+ ],
+ "cost": {
+  "usd": 210.1,
+  "sessions": 103,
+  "unattendedUsd": 0,
+  "byModel": [
+   {
+    "model": "claude-opus-5-5",
+    "usd": 168.9,
+    "requests": 4020
+   },
+   {
+    "model": "claude-sonnet-5-5",
+    "usd": 41.2,
+    "requests": 2210
+   }
+  ],
+  "byRepo": [
+   {
+    "repo": "orders-api",
+    "usd": 168.9,
+    "requests": 4020
+   },
+   {
+    "repo": "web-store",
+    "usd": 41.2,
+    "requests": 2210
+   }
+  ],
+  "noPriceFor": []
+ },
+ "secrets": {
+  "found": 1,
+  "different": 1,
+  "byKind": {
+   "url-password": 1
+  },
+  "places": [
+   {
+    "kind": "url-password",
+    "file": "~/.claude/projects/orders-api/tool-results/7f2.txt",
+    "line": 3
+   }
+  ]
+ },
+ "billing": {
+  "jobs": [],
+  "shell": []
+ },
+ "rules": [
+  {
+   "kind": "permission",
+   "severity": "high",
+   "rule": "wide-prefix",
+   "repo": "orders-api",
+   "file": ".claude/settings.json"
+  },
+  {
+   "kind": "permission",
+   "severity": "medium",
+   "rule": "env-readable",
+   "repo": "web-store",
+   "file": ".claude/settings.json"
+  },
+  {
+   "kind": "setup",
+   "severity": "high",
+   "rule": "mcp-inline-secret",
+   "repo": "orders-api",
+   "file": ".mcp.json",
+   "line": 9
+  }
+ ],
+ "tests": [
+  {
+   "repo": "orders-api",
+   "commits": 61,
+   "truncated": false,
+   "findings": [
+    {
+     "severity": "high",
+     "rule": "test-deleted",
+     "file": "tests/test_refunds.py",
+     "commit": "90d3be41fa"
+    },
+    {
+     "severity": "high",
+     "rule": "ci-may-fail",
+     "file": ".github/workflows/ci.yml",
+     "commit": "17aa6c3e08"
+    }
+   ]
+  },
+  {
+   "repo": "web-store",
+   "commits": 84,
+   "truncated": false,
+   "findings": [
+    {
+     "severity": "high",
+     "rule": "test-skipped",
+     "file": "test/checkout.test.ts",
+     "commit": "4e1c09ab72"
+    },
+    {
+     "severity": "medium",
+     "rule": "assertion-weakened",
+     "file": "test/tax.test.ts",
+     "commit": "b27f5510cd"
+    }
+   ]
+  }
+ ],
+ "unsaved": [
+  {
+   "repo": "orders-api",
+   "files": 11
+  }
+ ],
+ "failed": []
+}

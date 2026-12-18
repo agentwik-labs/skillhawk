@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
-import { costOf, listJsonl } from './tokens.js';
+import { costOf, listJsonl, requestKey, usageOf } from './tokens.js';
 
 const H = 3600e3, DAY = 24 * H;
 const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -34,8 +34,8 @@ export function resetTime(text, at) {
 
 /** Turns (time, cost, tokens, model) and limit hits from the logs since `since`. */
 export async function scan({ logs = path.join(os.homedir(), '.claude', 'projects'), since = Date.now() - 35 * DAY } = {}) {
-  const turns = [], hits = [], seen = new Set();
-  for (const f of listJsonl(logs)) {
+  const turns = [], hits = [], seen = new Set(), byId = new Map();
+  for (const f of listJsonl(logs, { subagents: true })) {
     let st; try { st = fs.statSync(f); } catch { continue; }
     if (st.mtimeMs < since) continue;
     const rl = readline.createInterface({ input: fs.createReadStream(f, { encoding: 'utf8' }), crlfDelay: Infinity });
@@ -51,10 +51,12 @@ export async function scan({ logs = path.join(os.homedir(), '.claude', 'projects
         continue;
       }
       const u = r.message?.usage; if (!u || r.message?.model === '<synthetic>') continue;
-      const id = r.message.id && r.requestId ? `${r.message.id}:${r.requestId}` : r.uuid;
-      if (seen.has(id)) continue; seen.add(id);
-      const usage = { input: u.input_tokens || 0, output: u.output_tokens || 0, cacheWrite: u.cache_creation_input_tokens || 0, cacheRead: u.cache_read_input_tokens || 0 };
-      turns.push({ time: t, cost: costOf(usage, r.message.model), model: r.message.model, headless: /^sdk/.test(r.entrypoint || '') });
+      const id = requestKey(r);
+      const usage = usageOf(r), cost = costOf(usage, r.message.model), was = byId.get(id);
+      if (was) { was.cost = Math.max(was.cost, cost); continue; } // a later copy of a streamed message has the final count
+      const turn = { time: t, cost, model: r.message.model, headless: /^sdk/.test(r.entrypoint || '') };
+      if (id) byId.set(id, turn);
+      turns.push(turn);
     }
   }
   turns.sort((a, b) => a.time - b.time); hits.sort((a, b) => a.time - b.time);

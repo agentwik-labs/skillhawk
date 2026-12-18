@@ -1,0 +1,88 @@
+{
+ "sample": true,
+ "skillhawkCheckup": 1,
+ "version": "0.9.0",
+ "machine": "laptop-3",
+ "days": 30,
+ "from": "2026-11-16",
+ "to": "2026-12-16",
+ "repos": [
+  "orders-api"
+ ],
+ "cost": {
+  "usd": 302.75,
+  "sessions": 48,
+  "unattendedUsd": 0,
+  "byModel": [
+   {
+    "model": "claude-fable-5-2",
+    "usd": 302.75,
+    "requests": 2890
+   }
+  ],
+  "byRepo": [
+   {
+    "repo": "orders-api",
+    "usd": 302.75,
+    "requests": 2890
+   }
+  ],
+  "noPriceFor": []
+ },
+ "secrets": {
+  "found": 0,
+  "different": 0,
+  "byKind": {},
+  "places": []
+ },
+ "billing": {
+  "jobs": [],
+  "shell": [
+   {
+    "file": "~/.zshrc",
+    "keys": [
+     "ANTHROPIC_API_KEY"
+    ]
+   }
+  ]
+ },
+ "rules": [
+  {
+   "kind": "permission",
+   "severity": "high",
+   "rule": "wide-prefix",
+   "repo": "orders-api",
+   "file": ".claude/settings.json"
+  },
+  {
+   "kind": "permission",
+   "severity": "high",
+   "rule": "bypass",
+   "repo": null,
+   "file": "~/.claude/settings.json"
+  }
+ ],
+ "tests": [
+  {
+   "repo": "orders-api",
+   "commits": 61,
+   "truncated": false,
+   "findings": [
+    {
+     "severity": "high",
+     "rule": "test-deleted",
+     "file": "tests/test_refunds.py",
+     "commit": "90d3be41fa"
+    },
+    {
+     "severity": "high",
+     "rule": "ci-may-fail",
+     "file": ".github/workflows/ci.yml",
+     "commit": "17aa6c3e08"
+    }
+   ]
+  }
+ ],
+ "unsaved": [],
+ "failed": []
+}

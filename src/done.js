@@ -14,7 +14,9 @@ const CI = /^\.github\/workflows\/.+\.ya?ml$|^\.gitlab-ci\.yml$|^\.circleci\/con
 const ASSERT = /\b(expect\s*\(|assert(\.\w+)?\s*\(|assert\s+|self\.assert\w*\(|t\.(Error|Errorf|Fatal|Fatalf)\(|require\.\w+\(|should\.|\.should\b|assert_eq!|assert!)/g;
 const SKIP = /\b(it|test|describe|context)\.skip\s*\(|\bx(it|test|describe)\s*\(|@pytest\.mark\.skip|@unittest\.skip|\bt\.Skip(Now|f)?\(|#\[ignore\]/;
 const ONLY = /\b(it|test|describe|context)\.only\s*\(|\bf(it|describe)\s*\(/;
-const NOOP_ASSERT = /expect\s*\(\s*(true|1)\s*\)\s*\.\s*toBe(Truthy)?\s*\(\s*(true)?\s*\)|assert\.ok\s*\(\s*true\s*\)|assert\s+True\b|assertTrue\s*\(\s*True\s*\)|expect\s*\(.*\)\s*\.\s*(toBeDefined|toBeTruthy|not\.toThrow)\s*\(\s*\)/;
+const NOOP_ASSERT = /expect\s*\(\s*(true|1)\s*\)\s*\.\s*toBe(Truthy)?\s*\(\s*(true)?\s*\)|assert\.ok\s*\(\s*true\s*\)|assert\s+True\b|assertTrue\s*\(\s*True\s*\)|expect\s*\(\s*(true|[1-9]\d*|\[\s*\]|\{\s*\})\s*\)\s*\.\s*(toBeDefined|toBeTruthy)\s*\(\s*\)/;
+// These can fail, so they are fine on their own; they are only worth a look when they replace a stronger assertion.
+const WEAK_ASSERT = /\.\s*(toBeDefined|toBeTruthy|not\s*\.\s*toThrow)\s*\(\s*\)/;
 const RANK = { low: 1, medium: 2, high: 3 };
 const mk = (severity, rule, file, message, fix) => ({ severity, rule, file, message, fix });
 
@@ -31,16 +33,18 @@ export function baseRef(dir, want) {
   return 'HEAD'; // on the base branch itself: judge uncommitted work only
 }
 
-/** Per-file added and removed lines between base and the working tree (untracked files count as added). */
-export function changes(dir, base) {
+/** Per-file added and removed lines between base and the working tree (untracked files count as added), or between
+ *  two commits when `to` is given. */
+export function changes(dir, base, to = null) {
+  const range = to ? [base, to] : [base];
   const files = new Map();
   const get = (f) => { if (!files.has(f)) files.set(f, { file: f, status: 'M', added: [], removed: [] }); return files.get(f); };
-  for (const l of (tryGit(dir, ['diff', '--name-status', '-M', base]) || '').split('\n').filter(Boolean)) {
+  for (const l of (tryGit(dir, ['diff', '--name-status', '-M', ...range]) || '').split('\n').filter(Boolean)) {
     const [st, a, b] = l.split('\t');
     if (st.startsWith('R')) { get(a).status = 'D'; get(b).status = 'A'; } else get(a).status = st[0];
   }
   let cur = null, head = false; // head: between "diff --git" and the first "@@", where ---/+++ are file names
-  for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '-M', base]) || '').split('\n')) {
+  for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '-M', ...range]) || '').split('\n')) {
     if (l.startsWith('diff --git ')) { head = true; cur = null; continue; }
     if (head && l.startsWith('+++ ')) { cur = l.slice(4) === '/dev/null' ? null : l.slice(6); continue; }
     if (head && l.startsWith('--- ')) { const f = l.slice(4) === '/dev/null' ? null : l.slice(6); if (f) cur = f; continue; }
@@ -48,6 +52,7 @@ export function changes(dir, base) {
     if (head || !cur) continue;
     if (l.startsWith('+')) get(cur).added.push(l.slice(1)); else if (l.startsWith('-')) get(cur).removed.push(l.slice(1));
   }
+  if (to) return [...files.values()];
   for (const f of (tryGit(dir, ['ls-files', '--others', '--exclude-standard']) || '').split('\n').filter(Boolean)) {
     const e = get(f); e.status = 'A';
     try { e.added = fs.readFileSync(path.join(dir, f), 'utf8').split('\n'); } catch { /* binary or gone */ }
@@ -71,6 +76,9 @@ export function judge(chs) {
     if (c.status !== 'A' && lost > 0) out.push(mk('medium', 'assertions-removed', c.file, `${lost} fewer assertion(s) than before`, 'check each removed assertion was wrong, not inconvenient'));
     const noop = c.added.filter((l) => NOOP_ASSERT.test(code(l)));
     if (noop.length) out.push(mk('high', 'assertion-cannot-fail', c.file, `${noop.length} assertion(s) that pass whatever the code does, e.g. ${noop[0].trim().slice(0, 70)}`, 'assert the actual value the code should produce'));
+    const weak = c.added.filter((l) => WEAK_ASSERT.test(code(l)) && !NOOP_ASSERT.test(code(l)));
+    const strong = (ls) => ls.filter((l) => count([l], ASSERT) && !WEAK_ASSERT.test(code(l))).length;
+    if (weak.length && strong(c.removed) > strong(c.added)) out.push(mk('medium', 'assertion-weakened', c.file, `a specific assertion was replaced by a looser one, e.g. ${weak[0].trim().slice(0, 70)}`, 'keep the assertion on the actual value'));
   }
   const pkg = chs.find((c) => c.file === 'package.json');
   if (pkg) {
