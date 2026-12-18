@@ -33,7 +33,7 @@ const VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL('../pac
 function listFiles(root) {
   try { return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }).split('\n').filter(Boolean); } catch { /* not git */ }
   const out = [];
-  const walk = (d, rel = '') => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const r = rel ? `${rel}/${e.name}` : e.name; if (SKIP.test(`${r}/`)) continue; if (e.isDirectory()) walk(path.join(d, e.name), r); else out.push(r); } };
+  const walk = (d, rel = '') => { let ents; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; /* unreadable folder: skip it, report the rest */ } for (const e of ents) { const r = rel ? `${rel}/${e.name}` : e.name; if (SKIP.test(`${r}/`)) continue; if (e.isDirectory()) walk(path.join(d, e.name), r); else out.push(r); } };
   walk(root);
   return out;
 }
@@ -180,7 +180,12 @@ function design(root, files) {
   const all = [...code.filter((f) => !TEST.test(f) && !CONTENT.test(f)), ...code.filter((f) => TEST.test(f) || CONTENT.test(f))].slice(0, 6000).map((f) => [f, read(root, f)]);
   const grep = (re) => all.filter(([, t]) => re.test(t)).map(([f]) => f);
   const facts = { stack, entryPoints: entry, manifests, containers: files.filter((f) => /(^|\/)(Dockerfile|docker-compose\.ya?ml|compose\.ya?ml)$/.test(f)) };
-  const server = !!stack['web framework'];
+  // A published package (a "main"/"exports" field and no start script, Dockerfile or Procfile) is a library, even if it is
+  // a web framework or its examples use one: it has no endpoints or database of its own to check.
+  const pkg = json(read(root, 'package.json')) || {};
+  const deploys = facts.containers.length || files.some((f) => /(^|\/)(Procfile|fly\.toml|render\.yaml|vercel\.json|netlify\.toml|app\.ya?ml|manage\.py)$/.test(f));
+  const library = !deploys && ((!!(pkg.main || pkg.exports || pkg.files) && !pkg.scripts?.start && !pkg.private) || (!files.includes('package.json') && /\[project\]|setup\(/.test(read(root, 'pyproject.toml') + read(root, 'setup.py'))));
+  const server = !!stack['web framework'] && !library;
   // a structured logger the repo wrote itself (server/lib/logger.ts, src/logging/index.js) counts as logging
   if (!stack.observability) {
     const own = files.filter((f) => CODE.test(f) && !TEST.test(f) && !SKIP.test(f) && /(^|\/)(logger|logging)(\/index)?\.(m?[jt]sx?|cjs|py)$/.test(f) && /\b(export|module\.exports|def )\b/.test(read(root, f)));
@@ -192,7 +197,7 @@ function design(root, files) {
   if (server && !stack['rate limiting']) out.push(F('design', 'medium', 'No rate limiting', 'no rate-limit library in the dependencies', 'Rate-limit public endpoints (login, signup, anything that sends email or calls a paid API).'));
   if (server && !stack.validation) out.push(F('design', 'low', 'No input validation library', 'no zod, joi, pydantic or similar', 'Validate request bodies at the edge so bad input fails fast with a clear error.'));
   if ((server || stack.database) && !stack.observability) out.push(F('design', 'low', 'No structured logging or error tracking', 'no logger or Sentry/OpenTelemetry dependency', 'Add a structured logger and error tracking so production failures are visible.'));
-  if (stack.database && !stack.migrations && !files.some((f) => /(^|\/)(migrations?|alembic)\//.test(f))) out.push(F('design', 'medium', 'Database without migrations', `database: ${stack.database.join(', ')}; no migrations folder or tool`, 'Keep schema changes as versioned migrations so every environment matches.'));
+  if (!library && stack.database && !stack.migrations && !files.some((f) => /(^|\/)(migrations?|alembic)\//.test(f))) out.push(F('design', 'medium', 'Database without migrations', `database: ${stack.database.join(', ')}; no migrations folder or tool`, 'Keep schema changes as versioned migrations so every environment matches.'));
   // placeholders and reserved names are not endpoints: example.com/.org/.net (RFC 2606), .test/.invalid/.localhost,
   // your-domain style hints, and any URL on a line that names it a placeholder, example or hint
   const fakeHost = (h) => /(^|\.)example\.(com|org|net)$|\.(test|invalid|localhost|example|local)$|your[-_]?(domain|company|app|site|server)|placeholder|xxx/i.test(h);

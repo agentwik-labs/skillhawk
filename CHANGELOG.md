@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+From the launch-readiness test (a fake machine with 35 planted problems, Anthropic's 20 skills, Express, Requests and
+18 edge cases). **If you ran `logs-secrets` or `checkup` with 0.9.1 or earlier, run them again**: keys printed on the
+second or later line of a tool's output (`cat .env`) were not found, so `--redact` left them in place.
+
+### Fixed
+
+- `logs-secrets`, `--redact` and `checkup` find `NAME=value` keys on every line of a tool's output, not only the first.
+  A live Stripe key is found even when its random part has no digit.
+- `secure` catches attacks written as instructions in SKILL.md and other docs, not only in scripts: `curl … | bash`
+  with an address, reading `~/.ssh` or `~/.aws/credentials`, and telling the agent to send credential files somewhere.
+  `base64 -d | sh` counts as running encoded code. Lines that warn against the pattern, official installers and a
+  skill's eval data are shown as warnings, not blocks.
+- `review` grades a skill F when `secure` finds a critical problem in it, and lists why; a malicious skill graded A.
+- `review` no longer reports contradictions from lines that are mostly inline code, or high ones from clauses cut out of
+  long reference paragraphs (Anthropic's `pptx` went from F to C). A description that says "when building…" says when
+  to use the skill. A script shown run as `python scripts/x.py` is not flagged as missing a shebang or exec bit.
+- `review` stays fast on huge skills: an 8 MB SKILL.md takes 2 s instead of not finishing.
+- `health` skips the health-endpoint, rate-limit and migration checks for a library (a published package with no start
+  script, Dockerfile or Procfile), and skips an unreadable folder instead of exiting.
+- `permissions` reports a settings file that is not valid JSON (Claude Code ignores all of it) instead of "no settings".
+- Teams commands say Teams is not on sale yet and point to the waitlist, instead of "Get a key".
+- `review` and `compile` say "no such folder" for a path that does not exist.
+
 ## 0.9.1 (2026-12-18)
 
 From an adversarial test of `logs-secrets` and `checkup`. **If you ran `logs-secrets --redact` with 0.9.0 or earlier, run

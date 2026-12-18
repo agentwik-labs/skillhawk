@@ -211,7 +211,10 @@ export function reviewScripts(skillDir) {
     scripts.push(rel);
     const esc = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const ref = new RegExp(`(^|[^\\w/.-])((?:\\./)?${esc})`, 'm').test(md) || new RegExp(`\\b${path.basename(rel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(md);
-    const direct = ref && new RegExp(`(^|[\\s\`$>])(?:\\./|\\$\\{?CLAUDE_SKILL_DIR\\}?/|\\.\\./)?${esc}`, 'm').test(md.replace(new RegExp(`\\b(?:node|python3?|bash|sh|npx tsx|tsx|deno run|zsh|ts-node)\\s+(?:\\S*/)?${esc}`, 'g'), ''));
+    // A skill that shows `python scripts/x.py` once has told the agent how to run it; a bare mention elsewhere (a
+    // table of helpers) is the same script, not a request to run it as an executable.
+    const viaInterpreter = new RegExp(`\\b(?:node|python3?|bash|sh|npx tsx|tsx|deno run|zsh|ts-node|uv run)\\s+(?:\\S*/)?${esc}`).test(md);
+    const direct = ref && !viaInterpreter && new RegExp(`(^|[\\s\`$>])(?:\\./|\\$\\{?CLAUDE_SKILL_DIR\\}?/|\\.\\./)?${esc}`, 'm').test(md);
     findings.push(...reviewScript(rel, fs.readFileSync(p, 'utf8'), { referenced: ref, direct, mode: fs.statSync(p).mode }));
   }
   return { scripts, findings };

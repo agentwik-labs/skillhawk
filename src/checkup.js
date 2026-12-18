@@ -28,7 +28,7 @@ const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 export const RULES = {
   'wide-prefix': 'A permission rule allows far more than its name suggests', 'bypass': 'Every agent action runs without asking', 'permission-bypass': 'Every agent action runs without asking',
   'exfil-path': 'The agent can read files and send them to any website', 'home-access': 'The agent can read and change the whole home folder or disk', 'env-readable': 'The agent can read .env files without asking',
-  'local-committed': 'One person\'s permission settings are committed for everyone', 'codex-full-access': 'Codex runs without its sandbox', 'codex-never-ask': 'Codex never asks before acting', 'codex-network': 'Codex commands can reach the internet',
+  'local-committed': 'One person\'s permission settings are committed for everyone', 'invalid-json': 'A settings file is broken, so the agent ignores its rules', 'codex-full-access': 'Codex runs without its sandbox', 'codex-never-ask': 'Codex never asks before acting', 'codex-network': 'Codex commands can reach the internet',
   'broad-tool-grant': 'An agent or skill may run almost any command', 'mcp-inline-secret': 'A secret is written into a tool server\'s settings', 'mcp-remote-package': 'A tool server runs code straight from a URL', 'mcp-unpinned': 'A tool server can change version without notice',
   'mcp-plain-http': 'A tool server is reached without encryption', 'mcp-broad-root': 'A tool server can reach far beyond the project', 'mcp-auto-enable': 'Tool servers declared by a repo start without a prompt',
   'pipe-to-shell': 'Downloads and runs remote code in one step', 'fetch-and-exec': 'Downloads and runs remote code in one step', 'download-then-run': 'Runs a downloaded file without checking it', 'remote-package-run': 'Installs or runs code from a URL',
@@ -46,7 +46,7 @@ const FIXES = {
 };
 // Settings in these folders are samples and test data, not what an agent here runs with. They are counted, not listed.
 const SAMPLES = /(?:^|\/)(?:tests?|__tests__|spec|fixtures?|__fixtures__|examples?|samples?|testdata|vendor)\//i;
-const PERMISSION_RULES = new Set(['wide-prefix', 'bypass', 'permission-bypass', 'exfil-path', 'home-access', 'env-readable', 'local-committed', 'codex-full-access', 'codex-never-ask', 'codex-network', 'broad-tool-grant', 'mcp-auto-enable']);
+const PERMISSION_RULES = new Set(['wide-prefix', 'bypass', 'permission-bypass', 'exfil-path', 'home-access', 'env-readable', 'local-committed', 'invalid-json', 'codex-full-access', 'codex-never-ask', 'codex-network', 'broad-tool-grant', 'mcp-auto-enable']);
 
 /** Tests weakened by recent commits: the `done` checks, run on each commit against its parent. */
 export async function weakenedTests(repo, { days = 30, now = Date.now(), limit = 300 } = {}) {
