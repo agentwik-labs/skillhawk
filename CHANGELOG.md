@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.2 (2026-12-18)
 
 From the launch-readiness test (a fake machine with 35 planted problems, Anthropic's 20 skills, Express, Requests and
 18 edge cases). **If you ran `logs-secrets` or `checkup` with 0.9.1 or earlier, run them again**: keys printed on the
