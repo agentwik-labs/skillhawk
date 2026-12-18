@@ -13,6 +13,7 @@ import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
 import { listJsonl, costOf, requestKey, usageOf } from './tokens.js';
 import { redact } from './studio/capture.js';
+import { secretsIn } from './logsecrets.js';
 
 const AGENT_RE = /(?:^|[\s/'"`])(claude|codex|cursor-agent|gemini|aider|opencode|goose|amp)(?:[\s'"`]|$)|@anthropic-ai\/claude-code|@openai\/codex|@google\/gemini-cli/;
 const SERVER_COMM = /(?:^|\/)(node|nodejs|python\d*(?:\.\d+)?|tsx|ts-node|deno|bun|ruby|php|postgres|uvicorn|gunicorn|vite|next-server|java)$/;
@@ -55,7 +56,8 @@ export function parseLsof(text) {
 }
 
 const detached = (tty) => !tty || tty === '??' || tty === '?' || tty === '-';
-const short = (cmd, n = 90) => { const r = redact(cmd).replace(/\s+/g, ' '); return r.length > n ? `${r.slice(0, n - 1)}…` : r; };
+const mask = (t) => secretsIn(t).reduce((s, x) => s.split(x.value).join('[redacted]'), t);
+const short = (cmd, n = 90) => { const r = mask(redact(cmd)).replace(/\s+/g, ' '); return r.length > n ? `${r.slice(0, n - 1)}…` : r; };
 const agentName = (cmd) => { const m = AGENT_RE.exec(cmd); if (!m) return null; return m[1] || (/codex/.test(m[0]) ? 'codex' : /gemini/.test(m[0]) ? 'gemini' : 'claude'); };
 
 /** Agent processes, outermost only, with how many processes they started. */

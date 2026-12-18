@@ -17,6 +17,12 @@ Fixes go into the newest release. Older versions are not patched.
 - `logs-secrets` prints the first four characters and the length of what it finds, never the full value.
 - `checkup` writes a file meant to be shared. [What is in it](docs/checkup-data.md).
 
+## Known issues: `--redact` left part of some secrets (0.9.0 and earlier)
+
+0.9.0 and earlier could report "Redacted" and leave part of a URL password with `@` in it, the tail of a value after `!`
+or `#`, or part of a private key split across log lines. Update to 0.9.1 or later, run `skillhawk logs-secrets --redact`
+again, and rotate any key it reports.
+
 ## Known issue in 0.8.0 and earlier: private keys survived `--redact`
 
 `skillhawk logs-secrets --redact` replaced only the first line of a private key (`-----BEGIN … PRIVATE KEY-----`) and left
