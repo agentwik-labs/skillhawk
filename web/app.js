@@ -770,7 +770,7 @@ function homePricing(paid) {
   <div class="price">
     <div class="price-text" data-reveal>
       <h2 id="price-h" class="h-sub">Autopilot runs them for you</h2>
-      <p>The checks are free and stay free to run yourself. Autopilot runs them in the background, so the bill gets read even on the days you forget. ${paid
+      <p>The checks are free to run yourself (MIT). Autopilot runs them in the background, so the bill gets read even on the days you forget. ${paid
         ? 'The first 100 buyers get the founding price. Your license key appears as soon as you pay; cancel any time.'
         : 'It is built and not on sale yet. Join the waitlist to hear when it opens; the first 100 buyers get the founding price.'}</p>
       <p><a class="link" href="proof/">See the proof page: 511 public skills scanned</a></p>
@@ -931,7 +931,7 @@ ${homeBand(paid)}
       <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><span>Runs locally. No account, no key.</span></div>
     </div>
     <div class="foot-end">
-      <span>© 2026 skillhawk · MIT licence</span>
+      <span>© 2026 skillhawk · MIT licence · ${location.hostname === 'skillhawk.ai' ? 'No cookies. Anonymous visit counts (Cloudflare Web Analytics).' : 'No cookies, no analytics.'}</span>
       <button class="hm-btn" type="button" data-copy-foot>Copy the command</button>
     </div>
   </div>
