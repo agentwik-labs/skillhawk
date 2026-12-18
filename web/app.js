@@ -283,7 +283,7 @@ MEDIUM .mcp.json:3  MCP server "files" runs @example/server-filesystem unpinned
 const FREE = 'Free and open source. Runs on your machine.';
 const PILOT = 'Teams ($10 a developer a month, waitlist): the company vault, offboarding and exit interviews need a Teams license.';
 // Watch is built (private repo skillhawk-watch) and not on sale yet. Each row states what the free command does today and what Watch adds.
-const WATCH = { id: 'watch', step: 'Autopilot', h: 'Autopilot: the checks, run for you.', tier: 'Autopilot: built, not on sale yet; founding price $9 a month for the first 100 when it is. Join the waitlist (free, no payment); the commands below work today.',
+const WATCH = { id: 'watch', step: 'Autopilot', h: 'Autopilot: the checks, run for you.', tier: 'Autopilot: $9 a month for the first 100 buyers, then $19. The commands below are free and work today.',
   promise: 'Unattended agents are where surprise bills come from: a scheduled run that picks up an API key, or a loop nobody stops. Today the free command shows which agents run without you and which account each bills. Autopilot (built, not on sale yet) runs in the background: it warns when a job starts billing an API key, tracks cost per headless job, can stop one that runs away, and every day checks your codebase health, which lessons stick and what work you keep repeating.',
   tools: [
     { name: 'Agent alerts', cmd: 'skillhawk agents --notify desktop', what: 'Today: run it yourself or on a schedule you set up; --notify sends a desktop or Slack alert with counts only. Autopilot (built, not on sale yet) does this in the background: warnings when a job starts billing an API key, cost per headless job, and a stop for runaway jobs.', out: '! claude  up 3d 4h  no terminal  1 child process\n! node    up 26d 1h  port 4400  server.cjs', note: 'Output from example data.' },
@@ -354,16 +354,16 @@ const ROADMAP = ['Leak-watch crawler', 'Stronger collusion resistance (merged co
 // Free and Pro prices mirror src/plans.js PLANS; test/pricing.test.js keeps them equal. Teams are by inquiry for now.
 const PRICING = {
   heading: 'Free now. Autopilot $9, Teams $10.',
-  note: 'Prices in USD. Autopilot and Teams are not on sale yet: both are waitlists and no payment is collected. Autopilot founding price: $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Teams: $10 per developer a month, or $8 billed yearly; 3 seats minimum; $99 a month covers up to 15 developers; larger teams, talk to us.',
+  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. Teams is not on sale yet: it is a waitlist and no payment is collected. Teams: $10 per developer a month, or $8 billed yearly; 3 seats minimum; $99 a month covers up to 15 developers; larger teams, talk to us.',
   plans: [
     { id: 'free', name: 'Free', monthlyUsd: 0, seats: 1, extraSeatUsd: null, price: '$0', per: 'MIT licensed',
       blurb: 'Open source (MIT). Runs on your machine when you run it. No account, no key.',
       items: ['brief, usage, stuck, agents', 'snapshot and restore, tidy, logs-secrets', 'done (and its Stop hook), permissions', 'health, setup, brain, factory', 'Skills: review, secure, compile to 5 agents', 'MCP server and Claude Code plugin'],
       cta: { label: 'npx skillhawk brief', href: 'https://github.com/agentwik-labs/skillhawk', code: true } },
-    { id: 'watch', name: 'Autopilot', preorder: true, monthlyUsd: 19, yearlyUsd: 190, foundingUsd: 9, seats: 1, extraSeatUsd: null, price: '$19', per: 'per month, or $190 a year. Founding price: $9 a month for the first 100', featured: true,
-      blurb: 'Waitlist. Built, not on sale yet. The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; everything is logged and can be undone.',
+    { id: 'watch', name: 'Autopilot', onSale: true, monthlyUsd: 19, yearlyUsd: 190, foundingUsd: 9, seats: 1, extraSeatUsd: null, price: '$19', per: 'per month, or $190 a year. Founding price: $9 a month for the first 100', featured: true,
+      blurb: 'The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; everything is logged and can be undone.',
       items: ['Morning brief: what it did, what needs you', 'Warning when a scheduled agent starts billing an API key; stop a runaway job (opt-in)', 'Usage paced against your limits; jobs wait for the reset', 'Unsaved agent work snapshotted every night', 'Stuck sessions pushed to your phone', 'Daily codebase health, with an alert when it drops', '30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back'],
-      cta: { label: 'Join the waitlist', preorder: 'watch' } },
+      cta: { label: 'Get Autopilot, $9 a month', preorder: 'watch' } },
     { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 10, monthlyUsd: null, seats: 3, extraSeatUsd: null, price: '$10', per: 'per developer a month, $8 billed yearly. 3 seats minimum; $99 a month covers up to 15',
       blurb: 'Waitlist. One policy for every agent on the team, and proof it held. Part built, part being built; we email you when it is ready.',
       items: ['Building: one policy for Claude Code and Codex, checked for drift on every machine', 'Building: alerts when an installed MCP server or skill changes', 'Building: an audit trail of agent actions, exported as evidence (metadata only, never session content)', 'Building: done checks in CI for every agent pull request', 'Built: company skill vault with roles, versions and audit log', 'Built: offboarding, exit interviews and leak tracing'],
@@ -446,7 +446,7 @@ function preorderCta(id) {
   const paid = CFG.preorder?.watch;
   return `<section class="lp-cta" aria-labelledby="${id}-h" id="pilot">
       <h2 class="lp-h" id="${id}-h">Let Autopilot run these for you.</h2>
-      <p class="v-lede">Every morning: a brief of what it did and what needs you, a warning when a scheduled agent starts billing an API key, unsaved agent work snapshotted. Built and in testing; not on sale yet. $9 a month for the first 100, kept while you stay subscribed.</p>
+      <p class="v-lede">Every morning: a brief of what it did and what needs you, a warning when a scheduled agent starts billing an API key, unsaved agent work snapshotted. $9 a month for the first 100, kept while you stay subscribed. Your license key appears as soon as you pay; cancel any time.</p>
       <div class="po-row" id="reserve-watch">${paid
         ? `<a class="lp-action" href="${esc(paid)}">Get Autopilot, $9 a month (first 100)</a>`
         : signupSentence({ lead: 'Join the waitlist:', button: 'Join', tag: 'preorder-watch', id: `${id}-watch`, note: 'Free to join; no payment is collected. First 10 on the list: a free written review of your agent setup and skills, by email.' })}</div>
@@ -700,6 +700,8 @@ const CHECKS = [
 ];
 
 function heroReserve(id) {
+  const paid = CFG.preorder?.watch;
+  if (paid) return `<p class="hr-alt"><a class="lp-action" href="${esc(paid)}">Get Autopilot, $9 a month (first 100)</a></p><p class="hr-note">Autopilot runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job and can stop a runaway one. Founding price kept while you stay subscribed; then $19 a month. Cancel any time.</p>`;
   const note = 'Free to join; no payment is collected. Autopilot is built and not on sale yet; we email you when it is.';
   if (!signupOn()) return `<p class="hr-alt"><a class="lp-action" href="${esc(CFG.contact.url)}">${esc(CFG.contact.label)}</a></p><p class="hr-note">${note}</p>`;
   return `<form class="hero-form signup" data-tag="preorder-watch" id="${id}">

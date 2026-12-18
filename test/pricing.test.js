@@ -13,15 +13,16 @@ test('site shows Free, Autopilot and a Teams inquiry card, in that order', () =>
   assert.deepEqual(PRICING.plans.map((p) => p.id), ['free', 'watch', 'team']);
 });
 
-test('waitlist cards say so, and Watch matches src/plans.js PREORDERS', () => {
+test('waitlist cards say so, Autopilot is on sale, and it matches src/plans.js PREORDERS', () => {
   const w = PRICING.plans.find((p) => p.id === 'watch');
   assert.equal(w.monthlyUsd, PREORDERS.watch.monthlyUsd);
   assert.equal(w.yearlyUsd, PREORDERS.watch.yearlyUsd);
   assert.equal(w.price, `$${PREORDERS.watch.monthlyUsd}`);
   assert.match(w.per, new RegExp(`\\$${PREORDERS.watch.yearlyUsd} a year`));
   for (const p of PRICING.plans.filter((x) => x.preorder)) assert.match(p.blurb, /^Waitlist\./, `${p.id} says waitlist`);
-  assert.match(PRICING.note, /not on sale yet/);
-  assert.match(w.blurb, /not on sale yet/, 'Watch must say it cannot be bought yet');
+  assert.match(PRICING.note, /Teams is not on sale yet/);
+  assert.equal(w.onSale, true);
+  assert.doesNotMatch(w.blurb + w.cta.label, /waitlist|not on sale/i, 'Autopilot can be bought, so it must not say waitlist');
   assert.equal(PRICING.audit, undefined, 'no paid audit offer until buyers ask for one');
 });
 
