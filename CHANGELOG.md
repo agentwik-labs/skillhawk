@@ -8,6 +8,14 @@ cal.com) against the TypeScript compiler as ground truth.
 
 ### What changes for you
 
+- **Agent setup checks** (from the newer Claude Code guidance: design the setup, not the prompt). `skillhawk rules`
+  audits CLAUDE.md and AGENTS.md for lines to cut or move. `permissions` now checks auto-mode `$defaults`, allow
+  rules that skip the classifier, sandbox escape settings, a cloned repo loosening the sandbox, missing deny rules for
+  destructive git, and hook scripts the agent can edit. `health` has a new "Ready for agents" section (CODEOWNERS,
+  a verify skill, REVIEW.md, a Stop hook, test jobs behind `if:`), shown only in repos with CLAUDE.md, AGENTS.md or
+  `.claude/`; it can lower those repos' scores by a few points. `done --hook` now retries up to `--max-tries`
+  (default 3, was 1) and takes `--cloud-only`.
+
 - **Health scores and grades move.** Findings that were wrong are gone, test files and seed scripts drop to low,
   and some real problems are now found (import cycles through `@/` aliases, code past the old file cap). A score from
   0.8.0 is not comparable with one from 0.7.x. Autopilot treats the first score after an upgrade as a new baseline and

@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { buildMap } from './map.js';
 import { detectConventions } from './clean.js';
 import { blockEnd } from './jsscan.js';
+import { agentReady } from './agent-ready.js';
 
 const SKIP = /(^|\/)(node_modules|dist|build|out|vendor|\.git|\.yarn|\.next|\.venv|venv|__pycache__|coverage|target|\.skillyard|graphify-out)\//;
 const CONTENT = /(^|\/)(examples?|samples?|fixtures?|testdata|test-data|seed|docs?|demo)\//;
@@ -258,7 +259,7 @@ function cloud(root, files) {
 
 // ---- run -----------------------------------------------------------------------------------------------------
 const ORDER = { high: 0, medium: 1, low: 2, info: 3 };
-const SECTIONS = [['structure', 'Structure'], ['tests', 'Tests'], ['clean-code', 'Clean code'], ['design', 'System design'], ['cloud-cost', 'Cloud cost']];
+const SECTIONS = [['structure', 'Structure'], ['tests', 'Tests'], ['clean-code', 'Clean code'], ['design', 'System design'], ['cloud-cost', 'Cloud cost'], ['agents', 'Ready for agents']];
 export function health(root = '.', settings = undefined) {
   root = path.resolve(root);
   const cfg = settings === undefined ? loadHealth(root) : settings;
@@ -273,7 +274,7 @@ export function health(root = '.', settings = undefined) {
   const on = new Set(cfg?.sections || SECTIONS.map(([id]) => id));
   // within a severity, production findings first
   const rank = (x) => (x.class && x.class !== 'production' ? 1 : 0);
-  const findings = [...structure(root, files, code, map), ...t.findings, ...cleanCode(root, code), ...d.findings, ...c.findings].filter((x) => on.has(x.section)).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || rank(a) - rank(b));
+  const findings = [...structure(root, files, code, map), ...t.findings, ...cleanCode(root, code), ...d.findings, ...c.findings, ...agentReady(root, files)].filter((x) => on.has(x.section)).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || rank(a) - rank(b));
   const classes = { production: 0, test: 0, tooling: 0, prototype: 0 };
   for (const f of code) classes[classify(f)]++;
   const count = (s) => findings.filter((x) => x.severity === s).length;

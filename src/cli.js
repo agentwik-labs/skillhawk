@@ -41,8 +41,11 @@ Start here
                                                  Software Factory: work you repeat -> a drafted, checked skill -> lift -> installed
   health [dir]                                   Codebase health: structure, tests, clean code, system design, cloud cost
   permissions [dir] [--fail-on high]             Agent permission rules that look narrow but are not (Claude Code, Codex)
+  rules [dir] [--fail-on medium]                 CLAUDE.md / AGENTS.md lines newer models do not need: folder trees,
+                                                 "think hard", shouted rules, linter-able style, procedures that belong in skills
   done [dir] [--base ref] [--run] [--hook]       Is the agent's "done" true? Deleted or skipped tests, fewer assertions,
                                                  tests that cannot fail, CI test steps removed; --hook = Claude Code Stop hook
+                                                 (--max-tries 3, --cloud-only)
   setup · health · brain · factory               Rules for agents · codebase health · your Second Brain · skills from repeated work
 
 Stop worrying about it (Autopilot runs these for you, on rules you set)
@@ -281,6 +284,7 @@ export async function main(argv) {
     license: (a) => import('./license.js').then((m) => m.licenseCmd(a)),
     permissions: (a, f) => import('./permissions.js').then((m) => m.run(a, f)),
     done: (a, f) => import('./done.js').then((m) => m.run(a, f)),
+    rules: (a, f) => import('./rules-audit.js').then((m) => m.run(a, f)),
   };
   if (cmd === '--version' || cmd === 'version' || (!cmd && flags.version)) return void console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   if (!cmd || cmd === 'help' || flags.help) return void process.stdout.write(HELP);

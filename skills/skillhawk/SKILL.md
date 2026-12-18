@@ -49,6 +49,12 @@ Report the grade and the top findings to the user; fix only what they ask for.
 `compile_skill`, `map_query` and `skill_section`, and the prompts `billing`, `review-skills` and `secure` (in Claude Code:
 `/mcp__skillhawk__billing`). `npx skillhawk connect claude --write` adds it to Claude Code.
 
+## Check the agent setup of a repo
+
+- `npx skillhawk rules`: CLAUDE.md and AGENTS.md lines newer models no longer need, with a fix for each.
+- `npx skillhawk permissions`: permission, auto-mode and sandbox settings that leave a way out.
+- `npx skillhawk health`: the "Ready for agents" section lists missing CODEOWNERS, verify skill, REVIEW.md or Stop hook.
+
 ## More
 
 - Site and answers: https://skillhawk.ai/ and https://skillhawk.ai/llms.txt

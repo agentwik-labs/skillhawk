@@ -20,3 +20,9 @@ https://skillhawk.ai/#/examples
 **Does it help?**
 - [ ] It has at least one eval case, and `eval` shows a higher score with the skill than without.
 - [ ] It names one owner.
+
+**How to review (people and agents)**
+- A finding needs evidence: file and line, and what goes wrong. No evidence, no finding.
+- Skip anything CI already checks (grade, security scan, evals). Review what CI cannot judge.
+- At most five nits per review, so review rounds end.
+- Review with fresh context: the agent that wrote the change fixes findings, a separate one finds them.
