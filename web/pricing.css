@@ -1,0 +1,88 @@
+/* Pricing page, on top of home.css (scoped .hr-home.pp). */
+.hr-home.pp h1 { font-size: clamp(52px, 6.6vw, 100px); max-width: none; }
+.hr-home .pp-act { margin-top: 40px; }
+.hr-home .pp-buy { font-size: 20px; padding: 22px 28px; }
+.hr-home .pp-buy .arrow { width: 22px; height: 22px; }
+.hr-home .hm-btn .arrow { display: inline-block; vertical-align: -3px; }
+.hr-home .cmd-note code { font-family: var(--f-code); background: var(--tone); padding: 2px 6px; }
+.hr-home [data-ui] .pp-note { color: #6b6b66; font-weight: 400; font-size: 14px; margin-left: 6px; }
+.hr-home [data-ui] .rc-line input[type=radio] + label .rc-box { border-radius: 50%; }
+.hr-home [data-ui] .rc-line input[type=radio] + label .rc-box::after { width: 8px; height: 8px; border: 0; background: #fff; border-radius: 50%; transform: scale(0.4); }
+.hr-home [data-ui] .rc-line input[type=radio]:checked + label .rc-box::after { transform: scale(1); }
+.hr-home [data-ui] .rc-line input[type=radio]:checked + label { color: #111; }
+.hr-home [data-ui] .pp-inc { margin-top: 22px; font-size: 15px; }
+.hr-home [data-ui] .pp-items li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 5px 0; border-bottom: 1px dotted #cfcfca; }
+.hr-home [data-ui] .pp-items li span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hr-home [data-ui] #pp-total { color: var(--accent); }
+.hr-home .pp-plain { margin-top: 30px; font-size: var(--s-small); color: #fff; }
+.hr-home .pp-plain a { color: #fff; }
+.pp-js .hr-home .pp-plain { display: none; }
+/* compare */
+.hr-home .pp-cmp-head { align-items: end; margin-bottom: 56px; }
+.hr-home .pp-cmp-say { grid-column: 1/7; display: grid; gap: 24px; align-self: center; }
+.hr-home .pp-cmp-say h2 { max-width: 12ch; }
+.hr-home .pp-cmp-say p { font-size: 21px; line-height: 1.45; max-width: 28em; }
+.hr-home .pp-alerts { grid-column: 8/13; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.hr-home [data-ui] .pp-alert { background: #fff; padding: 18px 20px 18px 64px; position: relative; box-shadow: 0 10px 30px rgba(17,17,17,.10); }
+.hr-home [data-ui] .pp-alert::before { content: "!"; position: absolute; left: 18px; top: 18px; width: 30px; height: 30px; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.hr-home [data-ui] .pp-alert b { display: block; font-size: 19px; letter-spacing: -0.01em; }
+.hr-home [data-ui] .pp-alert span { display: block; font-size: 15px; color: #4a4a48; margin-top: 4px; }
+.hr-home .pp-cap { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.hr-home .pp-cap code { font-family: var(--f-code); }
+.hr-home .pp-cmp { background: var(--tone); }
+.hr-home .pp-cmp .pp-table table { background: transparent; }
+.hr-home .pp-table { overflow-x: auto; }
+.hr-home .pp-table table { width: 100%; border-collapse: collapse; font-size: 18px; }
+.hr-home .pp-table th, .hr-home .pp-table td { text-align: left; vertical-align: top; padding: 18px 20px 18px 0; border-bottom: 1px solid var(--tone-2); }
+.hr-home .pp-table thead th { font-size: var(--s-sub); font-weight: 700; letter-spacing: -0.02em; border-bottom: 3px solid var(--ink); padding-bottom: 14px; }
+.hr-home .pp-table thead th span { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-top: 4px; }
+.hr-home .pp-table thead th.on { color: var(--accent); }
+.hr-home .pp-table tbody th { font-weight: 500; width: 46%; }
+.hr-home .pp-table td.on { font-weight: 600; }
+.hr-home .pp-table td.no { color: #8a8a85; }
+.hr-home .pp-table code { font-family: var(--f-code); font-size: 0.85em; background: var(--tone); padding: 2px 6px; }
+.hr-home .pp-teams { margin-top: 40px; font-size: var(--s-body); max-width: 46em; }
+/* why */
+.hr-home .pp-why h2 { max-width: none; margin-bottom: 56px; }
+.hr-home [data-ui].pp-term { grid-column: 1 / -1; margin: 0; background: #121417; color: #e8e6e3; font: 500 17px/1.6 var(--f-code); padding: 28px 32px; white-space: pre-wrap; overflow-x: auto; }
+.hr-home [data-ui].pp-term code { font: inherit; }
+.hr-home [data-ui].pp-term .pr { color: #7ee2a8; }
+.hr-home [data-ui].pp-term .dim { color: #8b8f96; }
+.hr-home [data-ui].pp-term .hit { display: block; background: var(--accent); color: #fff; padding: 6px 10px; margin: 6px -10px 0; }
+.hr-home .pp-tiles { gap: 24px; }
+.hr-home.pp .pp-tiles .tile p.num { font-size: clamp(48px, 6vw, 104px); }
+.hr-home .pp-tiles .tile.lead-tile p { font-size: var(--s-body); }
+.hr-home .pp-tiles .tile.dark .link { color: #fff; }
+/* faq */
+.hr-home .pp-faq-side { grid-column: 1/6; display: grid; gap: 40px; align-content: start; }
+.hr-home .pp-faq h2 { max-width: 8ch; }
+.hr-home .pp-film { margin: 0; }
+.hr-home .pp-film video { display: block; width: 100%; aspect-ratio: 16/9; background: var(--tone); }
+.hr-home .pp-film figcaption { margin-top: 10px; font-size: var(--s-small); color: var(--ink-2); }
+.hr-home .pp-faq dl { grid-column: 7/13; margin: 0; display: grid; gap: 34px; }
+.hr-home .pp-faq dt { font-size: var(--s-sub); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.hr-home .pp-faq dd { margin: 10px 0 0; font-size: var(--s-body); line-height: 1.5; max-width: 36em; }
+.hr-home .pp-faq code { font-family: var(--f-code); font-size: 0.9em; background: var(--tone); padding: 2px 6px; }
+/* the three figures stay on one row from tablet up, so no caption sits above the next figure */
+@media (min-width: 600px) { .hr-home.pp .tiles.pp-tiles { grid-template-columns: 1fr 1fr 2fr; } .hr-home.pp .pp-tiles .tile.w2 { grid-column: auto; } }
+@media (max-width: 900px) {
+  .hr-home .pp-cmp-say, .hr-home .pp-alerts { grid-column: 1/13; }
+  .hr-home .pp-alerts { margin-top: 40px; }
+  .hr-home .pp-cmp-head h2, .hr-home .pp-cmp-head p, .hr-home .pp-faq-side, .hr-home .pp-faq dl { grid-column: 1/13; }
+  .hr-home .pp-cmp-head p { margin-top: 20px; }
+  .hr-home .pp-faq dl { margin-top: 40px; }
+  .hr-home .pp-table table { font-size: 16px; }
+  .hr-home .pp-table tbody th { width: 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .hr-home .pp * { transition: none !important; animation: none !important; } }
+
+/* motion: entrances only when the script runs; transform and opacity only */
+.pp-js .hr-home [data-load], .pp-js .hr-home [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-expo); }
+.pp-js .hr-home [data-load] { transition-delay: var(--d, 0ms); }
+.pp-js .hr-home [data-reveal] { transition-delay: calc(var(--i, 0) * 80ms); }
+.pp-js .hr-home .lines [data-load] { transform: translateY(105%); opacity: 1; }
+.pp-js .hr-home [data-load].in, .pp-js .hr-home [data-reveal].in { opacity: 1; transform: none; }
+.hr-home .pp-buy { transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
+.hr-home .pp-buy:active { transform: scale(0.97); }
+.hr-home .pp-buy .arrow { transition: transform var(--t-ui) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .hr-home .pp-buy:hover .arrow { transform: translate(3px, -3px); } .hr-home [data-ui] .pp-alert { transition: transform var(--t-ui) var(--ease-out); } .hr-home [data-ui] .pp-alert:hover { transform: translateX(-6px); } }

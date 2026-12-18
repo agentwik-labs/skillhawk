@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { combine, renderHtml } from './checkup.js';
 import { LEARN } from './prerender-content.js';
+import { pricingBody } from './prerender-pricing.js';
 
 export const DEFAULT_SITE_URL = 'https://skillhawk.ai';
 // Cloudflare Web Analytics (cookieless, anonymous counts) for the public skillhawk.ai build only. Self-hosted exports
@@ -66,6 +67,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   const siteUrl = String(siteUrlIn || process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
   const today = now.toISOString().slice(0, 10);
   const journey = loadJourney(webDir);
+  const BLOCKS_HOME = (() => { const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8'); const a = src.indexOf('const BLOCKS'); const z = src.indexOf(';\n', a); return a < 0 || z < 0 ? '' : new Function(`${src.slice(a, z)};\nreturn BLOCKS;`)(); })();
   const homeChecks = (() => { const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8'); const a = src.indexOf('const HOME_CHECKS'); const z = src.indexOf('\nconst ARROW', a); return a < 0 || z < 0 ? [] : new Function(`${src.slice(a, z)}\nreturn HOME_CHECKS;`)(); })();
   const tools = allTools(journey);
   const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
@@ -83,6 +85,17 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
     <nav aria-label="Site"><a href="${b}#/?s=checks">Checks</a><a href="${b}proof/">Proof</a><a href="${b}pricing/">Pricing</a><a href="${b}skills/">Library</a><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></nav>
     <a class="top-cta" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a>
   </header>`;
+  const HOME_FOOT = (b) => `<div class="hr-home"><footer class="hm-foot">
+  <div class="wrap">
+    <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS_HOME}</svg>
+    <div class="foot-links">
+      <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a><a href="${b}audit/">Team checkup</a></div>
+      <div class="col"><b>Learn</b><a href="${b}learn/">Answers</a><a href="${b}proof/">Proof</a><a href="${b}install/">Install</a></div>
+      <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${LISTINGS.npm}">npm</a><a href="${LISTINGS.glama}">Glama</a></div>
+      <div class="contact"><b>Contact</b><a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a><span>Runs locally. No account needed for the free checks.</span></div>
+    </div>
+  </div>
+</footer></div>`;
   const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">All commands</a> · <a href="${b}pricing/">Pricing</a> · <a href="${b}audit/">Team checkup</a> · <a href="${b}skills/">Library</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
 
   const page = ({ p, title, description, body, ld = [], lastmod = today, type = 'article' }) => {
@@ -114,9 +127,12 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
   <link rel="icon" href="${b}favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${b}style.css">
   <link rel="stylesheet" href="${b}landing.css">
   <link rel="stylesheet" href="${b}static.css">
+  <link rel="stylesheet" href="${b}home.css">
   ${ld.map(jsonLd).join('\n  ')}
   ${beaconTag(siteUrl)}
 </head>
@@ -125,7 +141,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   <main class="sp-main">
 ${body(b)}
   </main>
-  ${FOOT(b)}
+  ${HOME_FOOT(b)}
 </body>
 </html>
 `;
@@ -141,7 +157,17 @@ ${body(b)}
   write('static.css', `/* Styles for the pre-rendered pages. Colours, fonts and tables come from style.css. */
 /* landing.css also has a .sp class (a card); the page body must not pick up its padding and grid. */
 body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(--bg); }
-.sp-main { max-width: 860px; padding-top: 28px; }
+.sp-main { max-width: 980px; padding-top: 40px; padding-bottom: 120px; font-size: 17px; }
+.sp-main h1 { font-size: clamp(44px, 5.4vw, 80px) !important; font-weight: 700; letter-spacing: -0.04em !important; line-height: 1 !important; max-width: 16ch; }
+.sp-main h2 { font-size: clamp(26px, 2.4vw, 34px) !important; font-weight: 700; letter-spacing: -0.025em !important; margin-top: 56px !important; }
+.sp-main .sp-answer { font-size: 21px; line-height: 1.45; }
+.sp-main, .sp-main p, .sp-main li, .sp-main .sp-grid p { font-size: 17px !important; }
+.sp-main .sp-grid + h2 { margin-top: 88px !important; }
+.sp-main .sp-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 48px !important; }
+.sp-main .sp-grid li { border-radius: 0 !important; border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; }
+.sp-main .sp-grid li > a, .sp-main .sp-grid li > b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+@media (max-width: 700px) { .sp-main .sp-grid { grid-template-columns: 1fr !important; } }
+.sp-main .sp-cta { background: var(--accent); color: #fff; padding: 14px 20px; text-decoration: none; font-weight: 600; display: inline-block; }
 .sp-main pre { max-width: calc(100vw - 64px); box-sizing: border-box; overflow-x: auto; }
 .sp-main h1 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.7rem); line-height: 1.12; letter-spacing: -0.03em; margin: 8px 0 14px; }
 .sp-main h2 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 34px 0 10px; }
@@ -217,6 +243,22 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
     <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });
     texts['/pricing/'] = `Pricing\n${P.plans.map((x) => `${x.name}: ${x.price}${perOf(x)}. ${x.blurb} ${x.items.join('; ')}.`).join('\n')}\n${P.note}`;
+    // The pricing page is drawn in the home page's language (home.css + pricing.css), not the plain text-page shell.
+    {
+      const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
+      const grab = (name, until) => { const a = src.indexOf(`const ${name}`); const z = src.indexOf(until, a); return a < 0 || z < 0 ? '' : new Function(`${src.slice(a, z)}\nreturn ${name};`)(); };
+      const ARROW_SVG = grab('ARROW', '\nconst BLOCKS'); const BLOCKS_SVG = grab('BLOCKS', ';\n') ;
+      const cfgSrc = fs.readFileSync(path.join(webDir, 'config.js'), 'utf8');
+      const link = (k) => (new RegExp(`${k}: '([^']+)'`).exec(cfgSrc) || [])[1];
+      const links = { founding: link('watch'), monthly: link('watchMonthly'), yearly: link('watchYearly') };
+      if (links.founding) {
+        const f = path.join(out, 'pricing', 'index.html');
+        let html = fs.readFileSync(f, 'utf8');
+        html = html.replace(/<link rel="stylesheet" href="\.\.\/style\.css">\n  <link rel="stylesheet" href="\.\.\/landing\.css">\n  <link rel="stylesheet" href="\.\.\/static\.css">/, '<link rel="preconnect" href="https://fonts.googleapis.com">\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="../home.css">\n  <link rel="stylesheet" href="../pricing.css">')
+          .replace(/<body class="sp">[\s\S]*<\/body>/, () => `<body class="hp">\n${pricingBody({ b: '../', links, blocks: BLOCKS_SVG, arrow: ARROW_SVG })}\n</body>`);
+        fs.writeFileSync(f, html);
+      }
+    }
   }
 
   // ---- audit: the checkup, run with a team ------------------------------------------------------------------------
