@@ -48,6 +48,11 @@ Start here
 Stop worrying about it (Autopilot runs these for you, on rules you set)
   brief                                          One page: usage pace, sessions waiting for you, unsaved work, clutter,
                                                  keys in logs, agents billing an API key
+  checkup [repo...] [--days 30] [--name label] [--hide-names] [--out file.json]
+                                                 Every check on this machine in one file, with no secrets, prompts or code in
+                                                 it. Nothing is sent: read it, then share it yourself
+  checkup report <file.json...> [--for "Company"] [--out report.html]
+                                                 One report from many machines: cost, exposed keys, risky rules, weakened tests
   usage [--weekly-cap $] [--session-cap $]       Will your subscription last the week? Caps learned from your own limit hits
   stuck                                          Agent sessions waiting on a permission prompt or a limit reset
   snapshot [dirs] [--check] · restore [--list | --id c [--into dir]]
@@ -255,6 +260,7 @@ export async function main(argv) {
     stuck: (a, f) => import('./stuck.js').then((m) => m.run(a, f)),
     'logs-secrets': (a, f) => import('./logsecrets.js').then((m) => m.run(a, f)),
     brief: (a, f) => import('./brief.js').then((m) => m.run(a, f)),
+    checkup: (a, f) => import('./checkup.js').then((m) => m.run(a, f)),
     publish: (a, f) => import('./vault-cli.js').then((m) => m.publish(a, f)),
     pull: (a, f) => import('./vault-cli.js').then((m) => m.pull(a, f)),
     versions: (a, f) => import('./vault-cli.js').then((m) => m.versions(a, f)),

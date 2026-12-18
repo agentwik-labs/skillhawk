@@ -382,7 +382,7 @@ function lpFooter() {
   return `<footer class="lp-foot">
     <div class="lp-foot-top">
       <div><h2 class="lp-h">See what your agents left behind.</h2><p class="lp-install"><code>npx skillhawk brief</code> · <a href="https://github.com/agentwik-labs/skillhawk#readme">Install guide on GitHub →</a></p></div>
-      <ul class="jf"><li><a href="tools/">All commands</a></li><li><a href="proof/">Proof</a></li><li><a href="#/browse">Library</a></li><li><a href="#/?s=pricing">Pricing</a></li><li><a href="#/teams">For teams</a></li><li><a href="learn/">Answers</a></li></ul>
+      <ul class="jf"><li><a href="tools/">All commands</a></li><li><a href="proof/">Proof</a></li><li><a href="#/browse">Library</a></li><li><a href="#/?s=pricing">Pricing</a></li><li><a href="audit/">Team checkup</a></li><li><a href="#/teams">For teams</a></li><li><a href="learn/">Answers</a></li></ul>
       <ul><li><a href="#/browse">Browse all skills</a></li><li><a href="#/examples">Good vs bad</a></li><li><a href="#/create">Create a skill</a></li><li><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></li><li><a href="${esc(CFG.contact.url)}">${esc(CFG.contact.label)}</a></li></ul>
     </div>
     ${LEGAL_LIVE ? `<nav class="lp-legal-links" aria-label="Legal"><a href="legal/privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="legal/terms.html">Terms</a><span aria-hidden="true">·</span><a href="legal/security.html">Security</a><span aria-hidden="true">·</span><a href="legal/contact.html">Contact</a></nav>` : ''}
@@ -671,13 +671,13 @@ Agent processes
  !  100  claude  up 3d 4h  no terminal
 
 Nothing was stopped.`;
-// Real output of skillhawk 0.7.0 on an example machine (made-up user, repos and logs), trimmed.
+// Real output of skillhawk 0.9.0 on an example machine (made-up user, repos and logs), trimmed.
 const BRIEF_OUT = `$ npx skillhawk brief
 skillhawk brief · dana-mbp
 
 1 thing needs you.
 
-Usage: this week is 240% of your typical week
+Usage: this week is 212% of your typical week
 Waiting for you: shop (Bash)
 Uncommitted agent work: 4 files in 2 worktrees
   (skillhawk snapshot saves it)
@@ -689,7 +689,7 @@ $ npx skillhawk logs-secrets
 
 Redact: skillhawk logs-secrets --redact`;
 const CHECKS = [
-  { name: 'Will your plan last the week?', what: 'Usage paced against the limits you have hit before, from your own logs. An estimate in API list prices, not a bill.', cmd: 'npx skillhawk usage', out: 'last 5 hours: $18.57 of about $40.66 (46%)\nthis week is 240% of your typical week' },
+  { name: 'Will your plan last the week?', what: 'Usage paced against the limits you have hit before, from your own logs. An estimate in API list prices, not a bill.', cmd: 'npx skillhawk usage', out: 'last 5 hours: $9.65 of about $21.44 (45%)\nthis week is 212% of your typical week' },
   { name: 'Sessions waiting on you', what: 'Agent sessions stuck on a permission prompt or a limit reset, with the command to resume each one.', cmd: 'npx skillhawk stuck', out: 'shop (7f3a9c21): waiting on Bash: npm run migrate · 24 min' },
   { name: 'Save unsaved agent work', what: 'Uncommitted work in every agent repo, saved to hidden git refs. Your files, branches and index are not touched; nothing is pushed.', cmd: 'npx skillhawk snapshot', out: 'saved   3 file(s)  ~/dev/shop (main) -> 398af29996' },
   { name: 'Keys pasted into chats', what: 'Claude Code keeps every session as plain text. This finds keys and passwords in those logs and redacts them in place.', cmd: 'npx skillhawk logs-secrets', out: '1 secret in 1 session log(s): 1 anthropic' },
@@ -743,6 +743,13 @@ async function viewShowcase() {
       <h2 id="proof-h" class="h2-h">Measured on my own machine.</h2>
       <div class="h2-stats">${OWN.map((t) => `<${t.href ? `a href="${t.href}"` : 'div'} class="ps"><b>${esc(t.n)}</b><span class="ps-k">${esc(t.k)}</span><span class="ps-s">${esc(t.s)}</span>${t.l ? `<span class="ps-l">${esc(t.l)}</span>` : ''}</${t.href ? 'a' : 'div'}>`).join('')}</div>
       <p class="h2-more"><a href="proof/">Skill measurements: 511 scanned, lift with and without, method and limits →</a></p>
+    </section>
+
+    <section class="h2-sec" id="team" aria-labelledby="team-h">
+      <h2 id="team-h" class="h2-h">Run it across your team.</h2>
+      <p class="h2-lede">One report on what agents cost, which keys they left in logs, what they may do and which tests were weakened. Each developer reads their file before sharing it.</p>
+      ${cmd('npx skillhawk checkup')}
+      <p class="h2-more"><a href="audit/">How a team checkup works →</a> · <a href="audit/sample.html">Made-up sample report</a></p>
     </section>
 
     ${pricingSection()}

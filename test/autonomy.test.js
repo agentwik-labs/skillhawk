@@ -166,6 +166,29 @@ test('logs-secrets: hex secrets, passwords in URLs and lowercase names; code and
   assert.equal(fs.readFileSync(f, 'utf8'), `${line({ content: '[redacted:url-password]db.internal/app' })}\n${line({ messages: 'all messages kept' })}\n`);
 });
 
+test('logs-secrets: subagent logs, saved tool output and prompt history are searched too', async () => {
+  const { agentFiles, scanLogs, redactLogs } = await import('../src/logsecrets.js');
+  const home = tmp('sh-home-'), key = (c) => `sk-ant-api03-${c}b3dEf9hIjK1mNoP4qRsTuV7wXyZ0aBcD2eF`;
+  const W = (f, s) => { fs.mkdirSync(path.dirname(path.join(home, f)), { recursive: true }); fs.writeFileSync(path.join(home, f), `${s}\n`); };
+  W('.claude/projects/p/s1.jsonl', line({ content: key('A') }));
+  W('.claude/projects/p/s1/subagents/agent-1.jsonl', line({ content: key('B') }));
+  W('.claude/projects/p/s1/tool-results/out.txt', key('C'));
+  W('.claude/projects/p/s1/tool-results/key.txt', `$ cat id_rsa\n${fakePem('RSA PRIVATE KEY')}\ndone`);
+  W('.claude/history.jsonl', line({ display: key('D') }));
+  W('.claude/projects/p/notes.txt', 'not a log');
+  assert.equal(agentFiles(home).length, 5);
+  const was = process.env.HOME; process.env.HOME = home;
+  try {
+    const found = scanLogs();
+    assert.equal(new Set(found.map((x) => x.file)).size, 5);
+    const pem = found.find((x) => x.kind === 'private-key');
+    assert.equal(pem.line, 2, 'a key spread over many lines of a plain text file is found, at its first line');
+    const f = path.join(home, '.claude/projects/p/s1/tool-results/key.txt'), old = Date.now() / 1000 - 3600; fs.utimesSync(f, old, old);
+    redactLogs([pem]);
+    assert.equal(fs.readFileSync(f, 'utf8'), '$ cat id_rsa\n[redacted:private-key]\ndone\n');
+  } finally { process.env.HOME = was; }
+});
+
 test('brief: agents billing an API key are collected and shown', async () => {
   const { collectBrief, renderBrief } = await import('../src/brief.js');
   const mods = (over = {}) => ({

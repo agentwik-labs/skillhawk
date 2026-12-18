@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { combine, renderHtml } from './checkup.js';
 import { LEARN } from './prerender-content.js';
 
 export const DEFAULT_SITE_URL = 'https://skillhawk.ai';
@@ -78,7 +79,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
 
   const NAV = (b) => `<header class="top">
     <a class="brand" href="${b}"><span class="mark" aria-hidden="true"></span>skillhawk</a>
-    <nav aria-label="Site"><a href="${b}install/">Install</a><a href="${b}skills/">Skills</a><a href="${b}tools/">Tools</a><a href="${b}proof/">Proof</a><a href="${b}learn/">Learn</a><a href="${b}pricing/">Pricing</a><a href="${b}#/teams">For teams</a><a href="${b}#/browse">Open the app</a></nav>
+    <nav aria-label="Site"><a href="${b}install/">Install</a><a href="${b}skills/">Skills</a><a href="${b}tools/">Tools</a><a href="${b}proof/">Proof</a><a href="${b}learn/">Learn</a><a href="${b}pricing/">Pricing</a><a href="${b}audit/">Team checkup</a><a href="${b}#/teams">For teams</a><a href="${b}#/browse">Open the app</a></nav>
   </header>`;
   const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">Tools</a> · <a href="${b}skills/">Skills</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
 
@@ -137,6 +138,7 @@ ${body(b)}
   // ---- static.css ---------------------------------------------------------------------------------------------
   write('static.css', `/* Styles for the pre-rendered pages. Colours, fonts and tables come from style.css. */
 .sp-main { max-width: 860px; padding-top: 28px; }
+.sp-main pre { max-width: calc(100vw - 64px); box-sizing: border-box; overflow-x: auto; }
 .sp-main h1 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.7rem); line-height: 1.12; letter-spacing: -0.03em; margin: 8px 0 14px; }
 .sp-main h2 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 34px 0 10px; }
 .sp-main h3 { font-size: 1.05rem; margin: 22px 0 6px; }
@@ -208,6 +210,38 @@ ${body(b)}
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
     <p><a href="${b}#/?s=pilot">Join the Autopilot waitlist</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });
     texts['/pricing/'] = `Pricing\n${P.plans.map((x) => `${x.name}: ${x.price}${perOf(x)}. ${x.blurb} ${x.items.join('; ')}.`).join('\n')}\n${P.note}`;
+  }
+
+  // ---- audit: the checkup, run with a team ------------------------------------------------------------------------
+  {
+    const mail = 'mailto:hello@skillhawk.ai?subject=AI%20agent%20checkup&body=Number%20of%20developers%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20other)%3A%20%0AWhat%20made%20us%20look%3A%20';
+    const sampleDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'examples', 'checkup');
+    const samples = fs.existsSync(sampleDir) ? fs.readdirSync(sampleDir).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(path.join(sampleDir, f))) : [];
+    if (samples.length) write('audit/sample.html', renderHtml(combine(samples), { company: 'Example Co', date: samples[0].to }));
+    const FINDS = [
+      ['What your agents cost', 'Claude Code use at API list prices, by model, repo and machine, and how much ran with nobody at the keyboard.'],
+      ['Keys in agent logs', 'Keys and passwords that were pasted or printed into Claude Code and Codex logs on developer machines.'],
+      ['Risky permissions', 'Rules that let an agent do far more than intended, and tool servers with secrets or unpinned code.'],
+      ['Weakened tests', 'Recent commits that skipped, deleted or loosened tests, listed for a person to judge.'],
+    ];
+    page({ p: '/audit/', title: 'AI agent checkup for engineering teams | Skillhawk', description: 'See what coding agents cost your team, which keys they left in logs, what they are allowed to do and which tests were weakened. Runs on your machines.',
+      ld: [crumbs([['Skillhawk', '/'], ['Team checkup', '/audit/']])],
+      body: (b) => `${trail(b, [['Skillhawk', ''], ['Team checkup']])}
+    <h1>Find out what coding agents are doing across your team</h1>
+    <p class="sp-answer">For teams of 20 to 100 developers using Claude Code or Codex. One week, one report, and the fixes to go with it.</p>
+    <p><a class="sp-cta" href="${mail}">Ask about a team checkup</a>${samples.length ? `<a href="${b}audit/sample.html">See a made-up sample report</a>` : ''}</p>
+    <h2>What it finds</h2>
+    <ul>${FINDS.map(([h, t]) => `<li><b>${esc(h)}.</b> ${esc(t)}</li>`).join('')}</ul>
+    <h2>How it works</h2>
+    <ol><li>Each developer runs one command on their own machine. It sends nothing.</li><li>They read the file it wrote, then share it with you.</li><li>We combine the files, check the findings by hand and go through them with you.</li><li>We help fix the most serious ones.</li></ol>
+    <h2>What leaves a machine</h2>
+    <p>Only the file a developer chooses to share: counts, costs, model names, repo and file names, and commit ids. Keys, prompts, agent replies and code are left out. <code>--hide-names</code> replaces repo and file names. <a href="https://github.com/agentwik-labs/skillhawk/blob/main/docs/checkup-data.md" rel="noopener">The full list of what is in the file</a>.</p>
+    <h2>Try it yourself, free</h2>
+    ${code('npx skillhawk checkup\nnpx skillhawk checkup report *.json --for "Your team"')}
+    <p>The tool is open source (MIT), so you can run the whole thing without us.</p>
+    <h2>What it does not do</h2>
+    <p>It looks for known patterns, so it can miss a problem or flag something harmless. Costs cover Claude Code only. It is not a penetration test or a compliance certificate.</p>` });
+    texts['/audit/'] = `Team checkup\n${FINDS.map(([h, t]) => `${h}: ${t}`).join('\n')}\nRun: npx skillhawk checkup; npx skillhawk checkup report *.json\nContact: hello@skillhawk.ai`;
   }
 
   // ---- install: where to find Skillhawk in the tools people already use ---------------------------------------
@@ -439,6 +473,7 @@ ${L('Home', '/', 'What Skillhawk does, step by step')}
 ${L('Install', '/install/', 'The CLI, the MCP server for Claude Code, Codex, Cursor, VS Code, Gemini CLI and Claude Desktop, and where Skillhawk is listed')}
 ${L('Tools', '/tools/', 'Every command, with real example output')}
 ${L('Skill library', '/skills/', `${libSkills.length} public skills with grade, findings and security status`)}
+${L('Team checkup', '/audit/', 'Agent cost, exposed keys, risky permissions and weakened tests across a team')}
 ${L('Proof', '/proof/', 'Scan of 511 skills, lift evals, reviewer accuracy, library grades, with method')}
 ${L('Learn', '/learn/', 'Sourced answers about skills and instruction files')}
 
@@ -446,6 +481,8 @@ ${L('Learn', '/learn/', 'Sourced answers about skills and instruction files')}
 ${LEARN.map((l) => L(l.title, `/learn/${l.slug}/`, l.desc)).join('\n')}
 
 ## Commands
+- npx skillhawk brief
+- npx skillhawk checkup
 - npx skillhawk agents
 - npx skillhawk setup
 - npx skillhawk health

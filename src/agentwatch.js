@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
-import { listJsonl, costOf } from './tokens.js';
+import { listJsonl, costOf, requestKey, usageOf } from './tokens.js';
 import { redact } from './studio/capture.js';
 
 const AGENT_RE = /(?:^|[\s/'"`])(claude|codex|cursor-agent|gemini|aider|opencode|goose|amp)(?:[\s'"`]|$)|@anthropic-ai\/claude-code|@openai\/codex|@google\/gemini-cli/;
@@ -96,6 +96,7 @@ const isHuman = (rec) => {
 export async function readSessionActivity(file) {
   const s = { file, session: path.basename(file, '.jsonl').slice(0, 8), cwd: null, title: null, first: null, last: null, lastHuman: null, since: { tools: 0, turns: 0, cost: 0, tokens: 0 } };
   const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: 'utf8' }), crlfDelay: Infinity });
+  const seen = new Set();
   for await (const line of rl) {
     if (!line) continue;
     let r;
@@ -108,11 +109,14 @@ export async function readSessionActivity(file) {
     s.last = Math.max(s.last ?? t, t);
     if (isHuman(r)) { s.lastHuman = t; s.since = { tools: 0, turns: 0, cost: 0, tokens: 0 }; continue; }
     if (r.type === 'assistant' && r.message) {
-      const u = r.message.usage || {};
-      const usage = { input: u.input_tokens || 0, output: u.output_tokens || 0, cacheWrite: u.cache_creation_input_tokens || 0, cacheRead: u.cache_read_input_tokens || 0 };
-      s.since.turns++;
-      s.since.tokens += usage.input + usage.output + usage.cacheWrite + usage.cacheRead;
-      s.since.cost += costOf(usage, r.message.model);
+      const key = requestKey(r), again = key && seen.has(key); // one request is written once per content block
+      if (key) seen.add(key);
+      if (!again) {
+        const usage = usageOf(r);
+        s.since.turns++;
+        s.since.tokens += usage.input + usage.output + usage.cacheWrite + usage.cacheRead;
+        s.since.cost += costOf(usage, r.message.model);
+      }
       if (Array.isArray(r.message.content)) s.since.tools += r.message.content.filter((x) => x?.type === 'tool_use').length;
     }
   }
