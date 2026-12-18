@@ -139,6 +139,8 @@ ${body(b)}
 
   // ---- static.css ---------------------------------------------------------------------------------------------
   write('static.css', `/* Styles for the pre-rendered pages. Colours, fonts and tables come from style.css. */
+/* landing.css also has a .sp class (a card); the page body must not pick up its padding and grid. */
+body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(--bg); }
 .sp-main { max-width: 860px; padding-top: 28px; }
 .sp-main pre { max-width: calc(100vw - 64px); box-sizing: border-box; overflow-x: auto; }
 .sp-main h1 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.7rem); line-height: 1.12; letter-spacing: -0.03em; margin: 8px 0 14px; }
@@ -210,7 +212,8 @@ ${body(b)}
       ld: [crumbs([['Skillhawk', '/'], ['Pricing', '/pricing/']]), { '@context': 'https://schema.org', '@type': 'Product', name: 'Skillhawk', description: 'Build, check and protect your company\'s AI agent skills.', offers }],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Pricing']])}
     <h1>${esc(P.heading || 'Skillhawk pricing')}</h1>
-    <p class="sp-answer">The developer tools are free and open source. ${watch ? `Autopilot (${esc(watch.price)}${esc(perOf(watch))}) is a background guard on your machine: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, and can stop a runaway one. ` : ''}${team ? `${esc(team.blurb)} ` : ''}${esc(P.note)}</p>
+    <p class="sp-answer">The checks are free and open source, and run on your machine. Autopilot runs them for you in the background: $9 a month for the first 100 buyers, kept while you stay subscribed, then $19 a month or $190 a year. Cancel any time. Teams is a waitlist: $10 per developer a month.</p>
+    <p><a class="sp-cta" href="${b}#/?s=pilot">Get Autopilot, $9 a month</a></p>
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
     <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });
     texts['/pricing/'] = `Pricing\n${P.plans.map((x) => `${x.name}: ${x.price}${perOf(x)}. ${x.blurb} ${x.items.join('; ')}.`).join('\n')}\n${P.note}`;
@@ -451,7 +454,6 @@ ${body(b)}
     html = html.replace(/(<link rel="canonical" href=")[^"]*(">)/, `$1${siteUrl}/$2`).replace(/(<meta property="og:url" content=")[^"]*(">)/, `$1${siteUrl}/$2`).replace(/https:\/\/skillhawk\.ai\/media\/og\.png/g, `${siteUrl}/media/og.png`)
       .replace('</head>', `  <link rel="stylesheet" href="static.css">\n  ${jsonLd(ldApp)}\n  ${beaconTag(siteUrl)}\n</head>`)
       .replace(/<main id="app" tabindex="-1"><\/main>/, `<main id="app" tabindex="-1">\n${landing}\n  </main>`);
-    html = html.replace('<nav aria-label="The journey">', '<nav aria-label="The journey">').replace(/(<a href="#\/browse">Library<\/a>)/, '$1\n      <a href="tools/">Tools</a>\n      <a href="learn/">Learn</a>');
     fs.writeFileSync(indexFile, html);
   }
   urls.unshift({ loc: `${siteUrl}/`, lastmod: today });
