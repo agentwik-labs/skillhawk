@@ -4,6 +4,6 @@
 window.SKILLYARD_CONFIG = {
   signup: { provider: 'buttondown', action: 'https://buttondown.com/api/emails/embed-subscribe/jalil' },
   contact: { label: 'Follow @agentwik on X', url: 'https://x.com/agentwik' },
-  // Stripe Payment Links for pre-orders. Empty: the buttons go to the reserve form instead.
-  preorder: { watch: '', pro: '' },
+  // Stripe Payment Links. watch = Autopilot founding price ($9 a month, closes itself after 100 purchases). Empty: the buttons go to the reserve form instead.
+  preorder: { watch: 'https://buy.stripe.com/dRm5kD0Yn4vzaew7MFcV202', pro: '' },
 };

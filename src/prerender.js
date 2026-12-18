@@ -201,14 +201,14 @@ ${body(b)}
     // Listed prices only: nothing is sold through this page (no checkout), so the offers carry no url or availability.
     const offers = P.plans.filter((x) => typeof x.monthlyUsd === 'number').map((x) => ({ '@type': 'Offer', name: x.name, price: String(x.monthlyUsd), priceCurrency: 'USD', description: `${x.price}${perOf(x)}. ${x.blurb} ${P.note}` }));
     const watch = plan('watch');
-    const summary = `Free open-source developer tools.${watch ? ` Autopilot ${watch.price}${perOf(watch)} (waitlist; built, not on sale yet).` : ''}${team ? ` Teams ${team.price} ${team.per} (waitlist).` : ''}`;
+    const summary = `Free open-source developer tools.${watch ? ` Autopilot ${watch.price}${perOf(watch)} (on sale; founding price $9 a month for the first 100).` : ''}${team ? ` Teams ${team.price} ${team.per} (waitlist).` : ''}`;
     page({ p: '/pricing/', title: 'Skillhawk pricing: free checks today, Autopilot from $9 a month', description: `${summary} ${P.note}`,
       ld: [crumbs([['Skillhawk', '/'], ['Pricing', '/pricing/']]), { '@context': 'https://schema.org', '@type': 'Product', name: 'Skillhawk', description: 'Build, check and protect your company\'s AI agent skills.', offers }],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Pricing']])}
     <h1>${esc(P.heading || 'Skillhawk pricing')}</h1>
-    <p class="sp-answer">The developer tools are free and open source. ${watch ? `Autopilot (${esc(watch.price)}${esc(perOf(watch))} when it goes on sale; built, not on sale yet) is a background guard on your machine: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, and can stop a runaway one. ` : ''}${team ? `${esc(team.blurb)} ` : ''}${esc(P.note)}</p>
+    <p class="sp-answer">The developer tools are free and open source. ${watch ? `Autopilot (${esc(watch.price)}${esc(perOf(watch))}) is a background guard on your machine: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, and can stop a runaway one. ` : ''}${team ? `${esc(team.blurb)} ` : ''}${esc(P.note)}</p>
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
-    <p><a href="${b}#/?s=pilot">Join the Autopilot waitlist</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });
+    <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });
     texts['/pricing/'] = `Pricing\n${P.plans.map((x) => `${x.name}: ${x.price}${perOf(x)}. ${x.blurb} ${x.items.join('; ')}.`).join('\n')}\n${P.note}`;
   }
 
@@ -432,8 +432,8 @@ ${body(b)}
   const stepHtml = (s) => `<section id="${s.id}-static"><h2>${esc(s.step)}: ${esc(s.h)}</h2><p>${esc(s.promise)} <span class="sp-meta">${esc(s.tier)}</span></p><ul>${tools.filter((t) => t.stepId === s.id).map((t) => `<li><a href="tools/${t.slug}/"><b>${esc(t.name)}</b></a>: ${esc(t.what)} <code>${esc(t.cmd)}</code></li>`).join('')}</ul></section>`;
   const landing = `<div class="sp-landing">
     <h1>See what your agents left behind.</h1>
-    <p class="sp-answer">One free command checks your Claude Code setup: usage pace, sessions stuck on a prompt, unsaved agent work, keys pasted into chats, and agents that run without you and which account each one bills (your subscription, or an API key that charges per token). Nothing leaves your machine. The same CLI grades your AI skills, scans them for security problems and compiles them for five agents. Autopilot, built and not on sale yet, runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, can stop a runaway one, and tracks your codebase health and which lessons stick. Founding price: $9 a month for the first 100.</p>
-    <p><code>npx skillhawk brief</code> <a class="sp-cta" href="#/?s=pilot">Join the Autopilot waitlist</a></p>
+    <p class="sp-answer">One free command checks your Claude Code setup: usage pace, sessions stuck on a prompt, unsaved agent work, keys pasted into chats, and agents that run without you and which account each one bills (your subscription, or an API key that charges per token). Nothing leaves your machine. The same CLI grades your AI skills, scans them for security problems and compiles them for five agents. Autopilot ($9 a month for the first 100) runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, can stop a runaway one, and tracks your codebase health and which lessons stick. Founding price: $9 a month for the first 100.</p>
+    <p><code>npx skillhawk brief</code> <a class="sp-cta" href="#/?s=pilot">Get Autopilot</a></p>
     ${journey.WATCH ? `<section><h2>${esc(journey.WATCH.step)}: ${esc(journey.WATCH.h)}</h2><p>${esc(journey.WATCH.promise)} <span class="sp-meta">${esc(journey.WATCH.tier)}</span></p><ul>${journey.WATCH.tools.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.what)}</li>`).join('')}</ul></section>` : ''}
     ${[...journey.JOURNEY, journey.PROTECT].map(stepHtml).join('\n')}
     <section><h2>Measured, not claimed</h2><p>The scan, lift, reviewer and trace numbers come from runs you can repeat from the repository; the token week is one developer's own logs.</p><ul>${proofPages.map((x) => `<li><a href="proof/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul></section>
