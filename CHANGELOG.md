@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `logs-secrets --redact`: a private key is removed whole, not only its `BEGIN` line. **If you redacted a private key
+  with 0.8.0 or earlier, the key itself is still in the log.** Run it again; blocks already missing their `BEGIN` line
+  are not found, so also search your logs for `END` `PRIVATE KEY`. Rotate the key either way.
+- `logs-secrets`: finds single-case secrets (hex), passwords in connection URLs, and lowercase names such as
+  `aws_secret_access_key`. Expect more findings.
+- `brief`: checks for agents billing an API key, as the website says, and names any check that could not run instead of
+  saying "Nothing needs you."
+- `done`: `toBeTruthy()`, `toBeDefined()` and `not.toThrow()` on real code no longer count as assertions that cannot
+  fail, so the Stop hook does not block them. Replacing a specific assertion with one of them is a medium finding.
+
 ## 0.8.0 (unreleased)
 
 Accuracy release. A full run on an 11,000-file TypeScript monorepo was audited claim by claim and most findings were

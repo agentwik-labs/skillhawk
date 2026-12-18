@@ -120,6 +120,69 @@ test('logs-secrets: finds real-looking keys, ignores slugs and placeholders, red
   assert.doesNotThrow(() => JSON.parse(after.trim()));
 });
 
+// Fake keys, built at run time so no secret scanner mistakes this file for a leak.
+const fakePem = (type, lines = 26) => [`-----BEGIN ${type}-----`, ...Array.from({ length: lines }, (_, i) => `MIIEpAIBAAKCAQEA${String(i).padStart(4, '0')}${'aB3dE5fG7hJ9'.repeat(4)}`.slice(0, 64)), 'Qx7Zk2==', `-----END ${type}-----`].join('\n');
+
+test('logs-secrets: a private key is redacted whole, and the log stays valid JSON', async () => {
+  const { secretsIn, scanLogs, redactLogs } = await import('../src/logsecrets.js');
+  const logs = tmp('sh-pem-'), f = path.join(logs, 's.jsonl');
+  const nested = JSON.stringify({ result: fakePem('EC PRIVATE KEY') }); // escaped twice once it is in the log
+  const cut = fakePem('RSA PRIVATE KEY').split('\n').slice(0, 5).join('\n');
+  fs.writeFileSync(f, ['RSA PRIVATE KEY', 'PRIVATE KEY', 'OPENSSH PRIVATE KEY', 'ENCRYPTED PRIVATE KEY', 'PGP PRIVATE KEY BLOCK'].map((t) => `before ${fakePem(t)} after`)
+    .concat([fakePem('PRIVATE KEY', 110), fakePem('PRIVATE KEY').replace(/\n/g, '\r\n'), nested, cut]).map((c) => `${line({ type: 'user', message: { content: c } })}\n`).join(''));
+  const old = Date.now() / 1000 - 3600; fs.utimesSync(f, old, old);
+  const found = scanLogs({ roots: [logs] });
+  assert.deepEqual(found.map((x) => x.kind), Array(9).fill('private-key'));
+  redactLogs(found);
+  const after = fs.readFileSync(f, 'utf8');
+  assert.ok(!after.includes('MIIEpAIBAAKCAQEA'), 'no key material left');
+  assert.ok(!after.includes('aB3dE5fG7hJ9'), 'no key material left');
+  for (const l of after.trim().split('\n')) JSON.parse(l);
+  assert.equal(JSON.parse(after.split('\n')[0]).message.content, 'before [redacted:private-key] after');
+  // a header with no key is not a secret, and a match never runs from one JSON string into the next
+  assert.equal(secretsIn('grep for -----BEGIN PRIVATE KEY----- in the repo').length, 0);
+  assert.equal(secretsIn('-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----').length, 0);
+  assert.equal(secretsIn(JSON.stringify({ a: '-----BEGIN PRIVATE KEY-----', b: 'Ab3dEf9hIjK1mNoP4qRsTuV7', c: '-----END PRIVATE KEY-----' })).length, 0);
+});
+
+test('logs-secrets: hex secrets, passwords in URLs and lowercase names; code and placeholders are left alone', async () => {
+  const { secretsIn, scanLogs, redactLogs } = await import('../src/logsecrets.js');
+  const kinds = (s) => secretsIn(s).map((x) => x.kind);
+  const hex = '9f8e7d6c5b4a3928' + '1706f5e4d3c2b1a0', aws = 'wJalrXUtnFEMI7MDENG' + 'bPxRfiCYzzQQ112233445';
+  assert.deepEqual(kinds(`DB_PASSWORD=${hex}`), ['assignment']);
+  assert.deepEqual(kinds(`aws_secret_access_key = ${aws}`), ['assignment']);
+  assert.deepEqual(kinds(`AWS_SECRET_ACCESS_KEY=${aws}`), ['assignment']);
+  assert.deepEqual(kinds('postgres://admin:Sup3rS3cret@db.prod.internal:5432/app'), ['url-password']);
+  assert.deepEqual(kinds('redis://:Sup3rS3cret@cache.internal:6379'), ['url-password']);
+  for (const s of ['postgres://postgres:postgres@db:5432/app', 'postgres://app:hunter22@localhost:5432/app', 'postgres://user:password@host/db', 'postgres://u:${DB_PASS}@host/db', 'postgres://u:$DB_PASS@host/db',
+    'https://user:hunter22@example.com/x', 'http://localhost:3000/@scope/pkg', 'https://registry.npmjs.org:443/@types/node',
+    'const access_token = getAccessTokenForUser42X(req)', 'my_token = request.headers.authToken123X', 'input_tokens: 1234567890123456', 'DB_PASSWORD=process.env.DB_PASSWORD', 'API_TOKEN=some-long-branch-name-here'])
+    assert.deepEqual(kinds(s), [], s);
+  // redacting a URL must not touch the same word elsewhere in the log
+  const logs = tmp('sh-url-'), f = path.join(logs, 's.jsonl');
+  fs.writeFileSync(f, `${line({ content: 'postgres://app:messages@db.internal/app' })}\n${line({ messages: 'all messages kept' })}\n`);
+  const old = Date.now() / 1000 - 3600; fs.utimesSync(f, old, old);
+  redactLogs(scanLogs({ roots: [logs] }));
+  assert.equal(fs.readFileSync(f, 'utf8'), `${line({ content: '[redacted:url-password]db.internal/app' })}\n${line({ messages: 'all messages kept' })}\n`);
+});
+
+test('brief: agents billing an API key are collected and shown', async () => {
+  const { collectBrief, renderBrief } = await import('../src/brief.js');
+  const mods = (over = {}) => ({
+    usage: { scan: () => [], pace: () => ({ week: 1 }) }, stuck: { findStuck: () => [] }, snapshot: { agentRepos: () => [], pending: (x) => x }, tidy: { find: () => ({ bytes: 0 }) }, secrets: { scanLogs: () => [] },
+    agents: { collect: () => ({ flagged: { billing: [{ kind: 'cron', agent: 'claude' }], shell: [{ file: '~/.zshrc', vars: ['ANTHROPIC_API_KEY'] }] } }) }, ...over });
+  const r = renderBrief(await collectBrief({ mods: mods() }));
+  assert.equal(r.needsYou, 1);
+  assert.match(r.text, /^1 thing needs you\.[\s\S]*Billing an API key: 1 scheduled agent \(cron claude\); your shell exports ANTHROPIC_API_KEY/);
+  const quiet = { collect: () => ({ flagged: { billing: [], shell: [] } }) };
+  assert.match(renderBrief(await collectBrief({ mods: mods({ agents: quiet }) })).text, /^Nothing needs you\.\n/);
+  // every check that breaks is named, and none of them reads as "all clear"
+  const boom = () => { throw new Error('EACCES'); };
+  const broken = renderBrief(await collectBrief({ mods: mods({ agents: { collect: boom }, stuck: { findStuck: boom }, snapshot: { agentRepos: () => [1], pending: boom }, usage: { scan: boom }, tidy: { find: boom }, secrets: { scanLogs: boom } }) })).text;
+  assert.match(broken, /^Nothing needs you in the checks that ran; 6 could not run\./);
+  for (const c of ['usage', 'stuck sessions', 'unsaved work', 'clutter', 'secrets in logs', 'agents billing an API key']) assert.ok(broken.includes(`${c} (EACCES)`), c);
+});
+
 test('brief: counts what needs a human; "Nothing needs you." when nothing does', async () => {
   const { renderBrief } = await import('../src/brief.js');
   assert.match(renderBrief({ usage: { week: 10, typicalWeek: 20 }, stuck: [], unsaved: [], tidy: { bytes: 0 }, secrets: [] }).text, /^Nothing needs you\./);

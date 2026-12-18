@@ -42,6 +42,24 @@ test('done: planted weakenings are each caught (committed and uncommitted)', () 
   for (const want of ['test-deleted', 'test-skipped', 'assertions-removed', 'assertion-cannot-fail', 'test-script-cannot-fail', 'ci-tests-removed']) assert.ok(rules(r).includes(want), `${want} in ${rules(r)}`);
 });
 
+test('done: toBeTruthy, toBeDefined and not.toThrow on real code can fail, so they are not flagged', () => {
+  const d = repo();
+  fs.appendFileSync(path.join(d, 'test/cart.test.js'), "test('a', () => { expect(total([1])).toBeTruthy(); });\ntest('b', () => { expect(total([1])).toBeDefined(); });\ntest('c', () => { expect(() => total([])).not.toThrow(); });\n");
+  assert.deepEqual(rules(check(d)), []);
+});
+
+test('done: the same matchers on a constant cannot fail (high); replacing a specific assertion is medium', () => {
+  for (const l of ['expect(true).toBe(true)', 'expect(true).toBeTruthy()', 'expect(1).toBeDefined()', 'expect({}).toBeTruthy()']) {
+    const d = repo();
+    fs.appendFileSync(path.join(d, 'test/cart.test.js'), `test('a', () => { ${l}; });\n`);
+    assert.deepEqual(rules(check(d)), ['assertion-cannot-fail'], l);
+  }
+  const d = repo();
+  const f = path.join(d, 'test/cart.test.js');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('assert.equal(total([1, 2]), 3)', 'expect(total([1, 2])).toBeDefined()'));
+  assert.deepEqual(check(d).findings.map((x) => [x.rule, x.severity]), [['assertion-weakened', 'medium']]);
+});
+
 test('done: .only and continue-on-error are high findings', () => {
   const d = repo();
   fs.appendFileSync(path.join(d, 'test/cart.test.js'), "test.only('focus', () => { assert.equal(total([2]), 2); });\n");
