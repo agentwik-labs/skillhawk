@@ -60,6 +60,8 @@ export function lintClaude(json, { file = 'settings.json', projectDir = null } =
     const covered = deny.concat(ask).some((r) => /^Read\(.*\.env/.test(r));
     if (envs.length && !covered) out.push(mk('medium', 'env-readable', file, `${envs.join(', ')} ${envs.length > 1 ? 'are' : 'is'} in the project and no rule stops the agent reading ${envs.length > 1 ? 'them' : 'it'}; reads inside the project need no prompt`, 'add "Read(./.env)" and "Read(./.env.*)" to permissions.deny'));
   }
+  out.push(...lintAutoMode(json, file, allow), ...lintSandbox(json, file, !!projectDir));
+  if (projectDir) out.push(...lintProject(json, file, deny));
   return out;
 }
 
@@ -72,6 +74,60 @@ export function lintCodex(text, { file = '~/.codex/config.toml' } = {}) {
   else if (sandbox === 'danger-full-access') out.push(mk('medium', 'codex-full-access', file, 'sandbox_mode = "danger-full-access": no sandbox; commands can touch anything your user can', 'use "workspace-write"'));
   else if (approval === 'never') out.push(mk('low', 'codex-never-ask', file, 'approval_policy = "never": Codex never asks, so the sandbox is the only guard', 'keep the sandbox on, or use "on-request"'));
   if (/^\s*network_access\s*=\s*true/m.test(text)) out.push(mk('low', 'codex-network', file, 'network_access = true inside the workspace sandbox: sandboxed commands can reach the internet', 'turn it on per task instead'));
+  return out;
+}
+
+const AUTO_LISTS = ['environment', 'allow', 'soft_deny', 'hard_deny'];
+// Test runners: excluding them from the sandbox lets any dependency's test or install script run unsandboxed.
+const RUNNER_CMDS = /^(npm|npx|pnpm|yarn|bun|node|pytest|python3?|jest|vitest|mocha|go|cargo|make|gradle|mvn|rspec|bundle)\b/;
+const DESTRUCTIVE_GIT = ['--hard', 'clean', 'checkout --', 'push --force', 'push -f'];
+
+/** autoMode lists that drop the built-in rules, and allow rules that let calls skip the auto-mode classifier. */
+function lintAutoMode(json, file, allow) {
+  const out = [], a = json?.autoMode;
+  if (a && typeof a === 'object') {
+    for (const k of AUTO_LISTS) {
+      if (Array.isArray(a[k]) && !a[k].includes('$defaults')) out.push(mk('medium', 'automode-no-defaults', file, `autoMode.${k} has no "$defaults", so it replaces the built-in ${k} rules instead of adding to them`, `add "$defaults" to autoMode.${k}`));
+    }
+  }
+  const auto = a || json?.permissions?.defaultMode === 'auto';
+  const bash = allow.filter((r) => /^Bash\(/.test(r));
+  if (auto && bash.length) out.push(mk('low', 'allow-skips-classifier', file, `${bash.length} Bash allow rule(s) with auto mode on: a matched call is approved without the classifier ever seeing it`, 'remove old allow rules from /permissions and describe safe work in autoMode.allow instead'));
+  return out;
+}
+
+/** Sandbox settings that leave a way out. In a project file, loosening applies to everyone who clones the repo. */
+function lintSandbox(json, file, inProject) {
+  const out = [], sb = json?.sandbox;
+  if (!sb || typeof sb !== 'object') return out;
+  if (inProject && (sb.enabled === false || sb.allowUnsandboxedCommands === true || (sb.excludedCommands || []).length)) out.push(mk('medium', 'repo-loosens-sandbox', file, 'this repo\'s own settings loosen the sandbox for anyone who starts Claude in it', 'review it before starting Claude in a cloned repo; keep loosening in your own ~/.claude/settings.json'));
+  if (sb.enabled !== true) return out;
+  if (sb.failIfUnavailable !== true) out.push(mk('medium', 'sandbox-soft-fail', file, 'sandbox.failIfUnavailable is not true: if the sandbox cannot start, commands run without it', 'set sandbox.failIfUnavailable to true'));
+  if (sb.allowUnsandboxedCommands !== false) out.push(mk('medium', 'sandbox-escape', file, 'sandbox.allowUnsandboxedCommands is not false: a command that fails in the sandbox can be retried outside it', 'set sandbox.allowUnsandboxedCommands to false'));
+  if (sb.autoAllowBashIfSandboxed === true) out.push(mk('low', 'sandbox-auto-allow', file, 'sandbox.autoAllowBashIfSandboxed: sandboxed commands skip approval, so the sandbox is the only check', 'set it to false and let auto mode or prompts decide'));
+  for (const c of sb.excludedCommands || []) {
+    if (RUNNER_CMDS.test(String(c))) out.push(mk('medium', 'sandbox-excludes-runner', file, `"${c}" is excluded from the sandbox; it runs dependency code (test and install scripts) with full access`, 'keep test runners inside the sandbox'));
+  }
+  return out;
+}
+
+/** Project rules for what cannot be undone: destructive git, and the scripts a hook runs to judge the agent's work. */
+function lintProject(json, file, deny) {
+  const out = [];
+  const gitDeny = deny.filter((r) => /^Bash\(\s*git\b/.test(r)).join(' ');
+  const missing = DESTRUCTIVE_GIT.filter((g) => !gitDeny.includes(g));
+  if (missing.length === DESTRUCTIVE_GIT.length) out.push(mk('low', 'no-git-deny', file, 'no deny rules for git commands that cannot be undone (reset --hard, clean, checkout --, force push)', 'add "Bash(git * --hard*)", "Bash(git clean *)", "Bash(git checkout -- *)" and "Bash(git push --force*)" to permissions.deny'));
+  const scripts = new Set();
+  for (const groups of Object.values(json?.hooks || {})) {
+    for (const g of groups || []) for (const h of g?.hooks || []) {
+      for (const m of String(h?.command || '').matchAll(/(?:\$\{?CLAUDE_PROJECT_DIR\}?"?\/|\.\/|^|[\s"'])((?:scripts|\.claude|tools|bin)\/[\w./-]+)/g)) scripts.add(m[1]);
+    }
+  }
+  const editDeny = deny.filter((r) => /^(Edit|Write)\(/.test(r)).join(' ');
+  for (const s of scripts) {
+    const dir = s.split('/')[0];
+    if (!editDeny.includes(s) && !editDeny.includes(`${dir}/**`) && !editDeny.includes(`./${dir}/**`)) out.push(mk('medium', 'hook-editable', file, `a hook runs ${s}, and no Edit deny rule protects it, so the agent can change the check it has to pass`, `add "Edit(./${s})" to permissions.deny`));
+  }
   return out;
 }
 

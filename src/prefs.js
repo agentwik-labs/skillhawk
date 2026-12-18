@@ -22,7 +22,8 @@ export const HEALTH_QUESTIONS = [
     o('clean-code', 'Clean code: long functions, deep nesting, copied code, debug prints'),
     o('design', 'System design: health checks, rate limits, validation, migrations, webhook signatures'),
     o('cloud-cost', 'Cloud cost: always-on resources in your infrastructure code, at AWS list prices'),
-  ], default: ['structure', 'tests', 'clean-code', 'design', 'cloud-cost'] },
+    o('agents', 'Ready for agents: code owners, review rules, a verify skill, CI jobs that cannot be skipped'),
+  ], default: ['structure', 'tests', 'clean-code', 'design', 'cloud-cost', 'agents'] },
   { id: 'limits', when: (a) => a.sections.some((s) => s === 'structure' || s === 'clean-code'), question: 'Size limits: largest file / longest function / deepest nesting before it is flagged?', options: [
     o('600/80/5', '600-line files, 80-line functions, nesting 5'),
     o('300/40/4', '300-line files, 40-line functions, nesting 4'),

@@ -1,0 +1,8 @@
+# Files that decide what passes. Changes here need the owner's review, also when an agent opened the PR.
+/.github/          @agentwik-labs
+/.claude/          @agentwik-labs
+/package.json      @agentwik-labs
+/action.yml        @agentwik-labs
+/REVIEW.md         @agentwik-labs
+/AGENTS.md         @agentwik-labs
+/CLAUDE.md         @agentwik-labs

@@ -2,8 +2,10 @@
 // with the base branch and flags the ways a change can make tests pass without making the code work: deleted tests,
 // added skip/only markers, fewer assertions, assertions that can no longer fail, a test script that cannot fail,
 // CI test steps removed or allowed to fail, lowered coverage thresholds. --run also runs the test command.
-// --hook is a Claude Code Stop hook: it blocks "done" (exit 2, reason on stderr) on a high finding or failing tests.
+// --hook is a Claude Code Stop hook: it blocks "done" (exit 2, reason on stderr) on a high finding or failing tests,
+// at most --max-tries times per human turn; --cloud-only runs it only in cloud sessions (CLAUDE_CODE_REMOTE).
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
@@ -136,18 +138,32 @@ export async function run(args, flags = {}) {
   if (r.findings.some((f) => f.severity === 'high') || (r.tests && r.tests.command && r.tests.code !== 0)) process.exitCode = 1;
 }
 
-/** Claude Code Stop hook. Blocks once per stop (stop_hook_active guards against loops); never blocks on its own errors. */
-async function hook(flags) {
-  let input = {};
-  try { input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { /* no stdin */ }
-  if (input.stop_hook_active) return;
+/** Claude Code Stop hook. Sends the agent back up to --max-tries times (default 3) per human turn, then lets it stop
+ * so a check it cannot pass never loops forever; never blocks on its own errors. --cloud-only skips local sessions. */
+export async function hook(flags, { input: given, env = process.env, stateDir = os.tmpdir() } = {}) {
+  let input = given || {};
+  if (!given) { try { input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { /* no stdin */ } }
+  if (flags['cloud-only'] && !env.CLAUDE_CODE_REMOTE) return;
+  const maxTries = Math.max(1, Number.parseInt(flags['max-tries'], 10) || 3);
+  // stop_hook_active is false on the first stop after a human turn, so the count restarts there.
+  const state = path.join(stateDir, `skillhawk-done-${String(input.session_id || 'local').replace(/[^\w-]/g, '_')}.count`);
+  const tries = input.stop_hook_active ? Number.parseInt(readOr(state, '0'), 10) || 0 : 0;
+  if (tries >= maxTries) {
+    process.stderr.write(`skillhawk done: still failing after ${tries} tries; letting the agent stop. Tell the user what is left.\n`);
+    writeOr(state, '0');
+    return;
+  }
   try {
     const r = check(input.cwd || process.cwd(), { run: !flags['no-run'] });
     const high = r.findings.filter((f) => f.severity === 'high');
     const failing = r.tests && r.tests.command && r.tests.code !== 0;
-    if (!high.length && !failing) return;
+    if (!high.length && !failing) { writeOr(state, '0'); return; }
     const lines = [...high.map((f) => `- ${f.file}: ${f.message} (${f.fix})`), ...(failing ? [`- tests fail: ${r.tests.command} exited ${r.tests.code}\n${r.tests.tail}`] : [])];
-    process.stderr.write(`skillhawk done: not done yet.\n${lines.join('\n')}\nFix these, or tell the user plainly why they are acceptable.\n`);
+    writeOr(state, String(tries + 1));
+    process.stderr.write(`skillhawk done: not done yet (try ${tries + 1} of ${maxTries}).\n${lines.join('\n')}\nFix these, or tell the user plainly why they are acceptable.\n`);
     process.exitCode = 2;
   } catch { /* not a repo, git missing: never block on our own failure */ }
 }
+
+const readOr = (f, d) => { try { return fs.readFileSync(f, 'utf8'); } catch { return d; } };
+const writeOr = (f, v) => { try { fs.writeFileSync(f, v); } catch { /* a missing count only means one more try */ } };

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { check } from '../src/done.js';
+import { check, hook } from '../src/done.js';
 import { lintClaude, lintCodex, prefixGrant } from '../src/permissions.js';
 
 const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t', GIT_CONFIG_GLOBAL: '/dev/null' };
@@ -91,10 +91,46 @@ test('permissions: wide prefixes, exfil path, home access and .env are flagged; 
   assert.equal(by('wide-prefix').length, 2);
   assert.equal(by('wide-prefix').find((x) => /aws/.test(x.message)).severity, 'high');
   assert.ok(by('exfil-path').length && by('home-access').length && by('env-readable').length && by('bypassable-deny').length);
-  assert.deepEqual(lintClaude({ permissions: { allow: ['Bash(npm test:*)', 'Bash(git status:*)'], deny: ['Read(./.env)'] } }, { projectDir: proj }), []);
+  const gitDeny = ['Bash(git * --hard*)', 'Bash(git clean *)', 'Bash(git checkout -- *)', 'Bash(git push --force*)'];
+  assert.deepEqual(lintClaude({ permissions: { allow: ['Bash(npm test:*)', 'Bash(git status:*)'], deny: ['Read(./.env)', ...gitDeny] } }, { projectDir: proj }), []);
+});
+
+test('permissions: auto mode, sandbox and project rules', () => {
+  const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-perm-'));
+  const rulesOf = (json, o) => lintClaude(json, o).map((x) => x.rule).sort();
+  assert.deepEqual(rulesOf({ autoMode: { allow: ['run the tests'], soft_deny: ['$defaults'] }, permissions: { allow: ['Bash(npm test:*)'] } }), ['allow-skips-classifier', 'automode-no-defaults']);
+  assert.deepEqual(rulesOf({ sandbox: { enabled: true, autoAllowBashIfSandboxed: true, excludedCommands: ['npm test', 'docker'] } }), ['sandbox-auto-allow', 'sandbox-escape', 'sandbox-excludes-runner', 'sandbox-soft-fail']);
+  assert.deepEqual(rulesOf({ sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false } }), []);
+  const hooks = { Stop: [{ hooks: [{ type: 'command', command: '"$CLAUDE_PROJECT_DIR"/scripts/check.sh' }] }] };
+  assert.deepEqual(rulesOf({ hooks, sandbox: { enabled: false } }, { projectDir: proj }), ['hook-editable', 'no-git-deny', 'repo-loosens-sandbox']);
+  assert.deepEqual(rulesOf({ hooks, permissions: { deny: ['Edit(./scripts/**)', 'Bash(git clean *)'] } }, { projectDir: proj }), []);
 });
 
 test('permissions: Codex full access without approval is high', () => {
   assert.equal(lintCodex('approval_policy = "never"\nsandbox_mode = "danger-full-access"\n')[0].severity, 'high');
   assert.deepEqual(lintCodex('approval_policy = "on-request"\nsandbox_mode = "workspace-write"\n'), []);
+});
+
+test('done --hook: sends the agent back at most --max-tries times per human turn, then lets it stop', async () => {
+  const d = repo();
+  fs.rmSync(path.join(d, 'test/old.test.js'));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-hook-'));
+  const err = process.stderr.write;
+  const codes = [];
+  process.stderr.write = () => true;
+  try {
+    for (const active of [false, true, true]) {
+      process.exitCode = 0;
+      await hook({ 'no-run': true, 'max-tries': '2' }, { input: { cwd: d, session_id: 's1', stop_hook_active: active }, stateDir });
+      codes.push(process.exitCode);
+    }
+    process.exitCode = 0;
+    await hook({ 'no-run': true, 'max-tries': '2' }, { input: { cwd: d, session_id: 's1', stop_hook_active: false }, stateDir });
+    codes.push(process.exitCode);
+    process.exitCode = 0;
+    await hook({ 'no-run': true, 'cloud-only': true }, { input: { cwd: d, session_id: 's2' }, env: {}, stateDir });
+    codes.push(process.exitCode);
+  } finally { process.stderr.write = err; process.exitCode = 0; }
+  // blocked, blocked, gave up; a new human turn blocks again; --cloud-only does nothing locally
+  assert.deepEqual(codes, [2, 2, 0, 2, 0]);
 });

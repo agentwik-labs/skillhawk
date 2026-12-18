@@ -59,7 +59,12 @@ listed until you say `--yes`) and keys that ended up in your agent logs (`logs-s
 **Check the agent's work and its rules:** `npx skillhawk done --run` says whether "done" is true (deleted or skipped tests,
 fewer assertions, assertions that cannot fail, a test script or CI step that can no longer fail, then runs the tests);
 as a Claude Code Stop hook (`skillhawk done --hook`) it sends the agent back to work instead of letting it stop.
-`npx skillhawk permissions` lints Claude Code and Codex permission rules that look narrow but are not.
+`npx skillhawk permissions` lints Claude Code and Codex permission rules that look narrow but are not, plus auto-mode
+lists that drop the built-in rules, sandbox settings that leave a way out, and hooks whose check script the agent can
+edit. `npx skillhawk rules` lists CLAUDE.md and AGENTS.md lines newer models no longer need (folder trees, "think
+hard", shouted rules, style a linter can enforce, procedures that belong in a skill); rerun it after a model change.
+The done hook sends the agent back at most `--max-tries` times (default 3) per turn; `--cloud-only` runs it only in
+cloud sessions.
 
 Turn on the done gate for a project in `.claude/settings.json` (it runs the tests at each stop; add `--no-run` to skip them):
 

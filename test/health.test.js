@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { health, render } from '../src/health.js';
+import { agentReady } from '../src/agent-ready.js';
 
 function project(files) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-health-'));
@@ -76,4 +77,15 @@ test('health: a small tidy project with tests and CI scores A', () => {
   const r = health(d);
   assert.equal(r.grade, 'A', JSON.stringify(r.findings));
   assert.equal(r.tests.ci, true);
+});
+
+test('health: ready-for-agents checks run only in agent repos and flag a skippable test job', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-ready-'));
+  const wf = 'jobs:\n  test:\n    if: github.event_name == \'push\'\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm run lint\n';
+  fs.mkdirSync(path.join(d, '.github/workflows'), { recursive: true }); fs.writeFileSync(path.join(d, '.github/workflows/ci.yml'), wf);
+  assert.deepEqual(agentReady(d, ['.github/workflows/ci.yml']), []);
+  const titles = agentReady(d, ['CLAUDE.md', '.github/workflows/ci.yml']).map((f) => f.title).sort();
+  assert.deepEqual(titles, ['No CODEOWNERS', 'No REVIEW.md', 'No Stop hook', 'No verify skill', 'Test job can be skipped']);
+  const done = agentReady(d, ['CLAUDE.md', '.github/CODEOWNERS', 'REVIEW.md', '.claude/skills/verify/SKILL.md']).map((f) => f.title);
+  assert.deepEqual(done, ['No Stop hook']);
 });
