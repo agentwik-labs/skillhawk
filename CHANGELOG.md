@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.1 (2026-12-18)
+
+From an adversarial test of `logs-secrets` and `checkup`. **If you ran `logs-secrets --redact` with 0.9.0 or earlier, run
+it again with 0.9.1**, and rotate any key it finds: earlier versions could report "Redacted" and leave part of a secret.
+
+### Fixed
+
+- `--redact` removes the whole secret: URL passwords containing `@`, `/`, `#` or starting with `; values with `!` or `#`
+  after `NAME=`; private keys split across two log lines, cut short, encrypted (`Proc-Type`), PGP, or with numbered lines.
+- `--redact` keeps every byte outside a secret (files that are not UTF-8 were corrupted), keeps the file's modified time,
+  and no longer replaces a linked log with a copy: links are listed for you to fix by hand. A folder it cannot write is
+  reported and the run goes on; any failure exits 1.
+- `--redact --json` now redacts (it only printed).
+- Newly found: JSON `"password": "…"`, bare `password:`, `token=`, `api_key =`, Bearer tokens, JWTs, GitLab, npm,
+  Hugging Face, SendGrid, Slack app and Stripe webhook secrets, `curl -u user:pass`, `mysql -p…`.
+- No longer flagged: pagination and cache tokens, file paths, and words like `task-`, `disk-` before a long id.
+- Previews show only the kind and length for passwords, assignments and keys (they showed the first 4 characters).
+- `agents` masks passwords in the commands it prints.
+- `checkup`: model names are kept only when they are model ids (a Bedrock ARN or gateway URL becomes "other model").
+  `--hide-names` uses a new random salt each run, drops file extensions and hides commit ids.
+
+### Not covered yet
+
+A key stored as a JSON array of lines; the same secret URL-encoded or base64-encoded.
+
 ## 0.9.0 (2026-12-18)
 
 ### Added

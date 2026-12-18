@@ -15,6 +15,13 @@ const r2 = (n) => Math.round(n * 100) / 100;
 const VERSION = () => JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const git = (cwd, args) => { try { return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }).trim(); } catch { return null; } };
 const by = (xs, f) => xs.reduce((a, x) => { const k = f(x); a[k] = (a[k] || 0) + 1; return a; }, {});
+/** A model id as it appears in the logs, or a family label when the log holds something else (an ARN, a gateway URL). */
+export function modelLabel(m) {
+  const tail = String(m || '').split(/[/@]/).filter(Boolean).pop() || '';
+  if (/^(?:[a-z]{2}\.)?(?:anthropic\.)?claude-[a-z0-9.-]{1,60}(?::\d{1,3})?$/i.test(tail) || /^(?:gpt|o\d|gemini|codex)[a-z0-9.-]{0,60}$/i.test(tail)) return tail;
+  const m2 = /(fable|mythos|opus|sonnet|haiku)/i.exec(String(m || ''));
+  return m2 ? `${m2[1].toLowerCase()} (other id)` : 'other model';
+}
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
 // What each rule means, in words that hold no text from the scanned file. A rule that is not here shows its id.
@@ -63,9 +70,11 @@ export async function collect({ repos = null, days = 30, name = null, hideNames 
   const home = os.homedir();
   const dirs = repos?.length ? [...new Set(repos.map((r) => { const t = git(path.resolve(r), ['rev-parse', '--show-toplevel']); if (!t) throw new Error(`${r} is not a git repository`); return t; }))]
     : await safe('repos', () => snapshot.agentRepos({ days, now }), []);
-  const alias = (kind, s) => `${kind}-${hash(`${home}|${s}`).slice(0, 6)}`;
+  // Names hidden with a salt made for this run, so nobody can recompute an alias from a guessed repo or file name.
+  const salt = crypto.randomBytes(16).toString('hex');
+  const alias = (kind, s, salted = true) => `${kind}-${hash(`${salted ? salt : ''}|${home}|${s}`).slice(0, 6)}`;
   const repoName = (s) => (hideNames ? alias('repo', s) : s);
-  const fileName = (f, inRepo) => (hideNames ? `${alias('file', f)}${path.extname(f)}` : inRepo ? f : f.replace(home, '~'));
+  const fileName = (f, inRepo) => (hideNames ? alias('file', f) : inRepo ? f : f.replace(home, '~'));
   const labels = new Map();
   for (const d of dirs) { let l = path.basename(d); for (let i = 2; [...labels.values()].includes(l); i++) l = `${path.basename(d)}-${i}`; labels.set(d, l); }
 
@@ -87,15 +96,16 @@ export async function collect({ repos = null, days = 30, name = null, hideNames 
     if (!dirs.length) break;
     // Skill scripts and skill text are the skill scanner's job; here only what changes what an agent may do or reach.
     await safe('setup', () => { for (const f of secure.secureScan([d], { skills: false }).findings) { if (f.severity === 'low' || !RULES[f.rule] || f.rule === 'permission-bypass') continue; const rel = path.relative(d, path.resolve(f.file)); if (SAMPLES.test(rel.split(path.sep).join('/'))) inSamples++; else add(label, { ...f, file: fileName(rel, true) }); } });
-    await safe('tests', async () => { const w = await weakenedTests(d, { days, now }); testReports.push({ repo: label, commits: w.commits, truncated: w.truncated, findings: w.findings.map((f) => ({ ...f, file: fileName(f.file, true) })) }); });
+    await safe('tests', async () => { const w = await weakenedTests(d, { days, now }); testReports.push({ repo: label, commits: w.commits, truncated: w.truncated, findings: w.findings.map((f) => ({ ...f, file: fileName(f.file, true), commit: hideNames ? alias('commit', f.commit) : f.commit })) }); });
     const p = snapshot.pending(d); if (p?.files) unsaved.push({ repo: label, files: p.files });
   }
+  const merge = (rows) => [...rows.reduce((m, x) => { const o = m.get(x.model); if (o) { o.usd = r2(o.usd + x.usd); o.requests += x.requests; } else m.set(x.model, { ...x }); return m; }, new Map()).values()];
   const money = (rows, key, as = (x) => x) => rows.map((x) => ({ [key]: as(x[key]), usd: r2(x.cost), requests: x.turns }));
   const jobs = [...(a?.scheduled || []).filter((s) => s.kind !== 'github-actions'), ...workflows].map((s) => ({ kind: s.kind, agent: s.agent, bills: s.billing?.bills || 'unknown', keys: s.billing?.vars || [] }));
   const out = {
-    skillhawkCheckup: 1, version: VERSION(), machine: name || alias('machine', os.hostname()), days, from: new Date(now - days * DAY).toISOString().slice(0, 10), to: new Date(now).toISOString().slice(0, 10),
+    skillhawkCheckup: 1, version: VERSION(), machine: name || alias('machine', os.hostname(), false), days, from: new Date(now - days * DAY).toISOString().slice(0, 10), to: new Date(now).toISOString().slice(0, 10),
     repos: dirs.map((d) => repoName(labels.get(d))),
-    cost: t && { usd: r2(t.totals.cost), sessions: t.sessionsCounted, unattendedUsd: r2(t.headless.cost), byModel: money(t.byModel, 'model'), byRepo: money(t.byRepo, 'repo', repoName), noPriceFor: t.unpricedModels },
+    cost: t && { usd: r2(t.totals.cost), sessions: t.sessionsCounted, unattendedUsd: r2(t.headless.cost), byModel: merge(money(t.byModel, 'model', modelLabel)), byRepo: money(t.byRepo, 'repo', repoName), noPriceFor: [...new Set(t.unpricedModels.map(modelLabel))] },
     secrets: { found: found.length, different: new Set(found.map((x) => hash(x._value))).size, byKind: by(found, (x) => x.kind), places: [...new Map(found.map(place).map((x) => [`${x.file}|${x.kind}`, x])).values()].slice(0, 200) },
     billing: { jobs, shell: (a?.shell || []).map((s) => ({ file: s.file, keys: s.vars })) },
     rules: [...findings.values()], rulesInSampleFolders: inSamples,
