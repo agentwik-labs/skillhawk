@@ -28,6 +28,8 @@ export const RULES = {
   'hook-network': 'A hook sends data over the network', 'hook-write-outside': 'A hook writes outside the repo', 'hook-destructive': 'A hook deletes broad paths', 'hook-sudo': 'A hook runs as administrator',
   'test-deleted': 'A test file was deleted', 'test-only': 'Other tests in the file stopped running (.only)', 'test-skipped': 'Tests were skipped', 'assertions-removed': 'Checks were removed from a test', 'assertion-cannot-fail': 'A test check can never fail',
   'assertion-weakened': 'A specific check was replaced by a looser one', 'test-script-cannot-fail': 'The test command can no longer fail', 'test-script-removed': 'The test command was removed', 'ci-removed': 'An automated build was deleted',
+  'automode-no-defaults': 'An auto-mode list replaces the built-in safety rules instead of adding to them', 'repo-loosens-sandbox': 'A repo\'s own settings loosen the sandbox for everyone who opens it', 'sandbox-soft-fail': 'Commands run unprotected if the sandbox cannot start',
+  'sandbox-escape': 'A command that fails in the sandbox can be retried outside it', 'sandbox-excludes-runner': 'A test or build runner is left outside the sandbox', 'hook-editable': 'The agent can edit the script that checks its own work',
   'ci-tests-removed': 'The automated build stopped running tests', 'ci-may-fail': 'A failing build step no longer blocks', 'coverage-lowered': 'The required test coverage was lowered',
 };
 const FIXES = {
