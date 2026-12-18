@@ -134,3 +134,12 @@ test('done --hook: sends the agent back at most --max-tries times per human turn
   // blocked, blocked, gave up; a new human turn blocks again; --cloud-only does nothing locally
   assert.deepEqual(codes, [2, 2, 0, 2, 0]);
 });
+
+test('permissions: a settings file that is not valid JSON is reported, not skipped as "no settings"', async () => {
+  const { scanPermissions } = await import('../src/permissions.js');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-badjson-'));
+  fs.mkdirSync(path.join(d, '.claude'));
+  fs.writeFileSync(path.join(d, '.claude/settings.json'), '{ "permissions": { "deny": ["Read(./.env)",] } }');
+  const r = scanPermissions({ dir: d, home: fs.mkdtempSync(path.join(os.tmpdir(), 'sh-home-')) });
+  assert.ok(r.findings.some((f) => f.rule === 'invalid-json' && f.severity === 'high'));
+});

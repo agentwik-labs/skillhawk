@@ -139,7 +139,12 @@ export function scanPermissions({ dir = process.cwd(), home = os.homedir() } = {
   const seen = new Set();
   for (const [f, proj] of files) {
     if (seen.has(f)) continue; seen.add(f);
-    const r = readJson(f); if (!r) continue;
+    const r = readJson(f);
+    if (!r) {
+      // A broken file is not a clean one: Claude Code ignores it, so none of its deny rules apply.
+      if (fs.existsSync(f)) { read.push(tilde(f)); findings.push(mk('high', 'invalid-json', tilde(f), 'this settings file is not valid JSON, so Claude Code ignores all of it, deny rules included', 'fix the JSON (a trailing comma is the usual cause), then run skillhawk permissions again')); }
+      continue;
+    }
     read.push(tilde(f));
     findings.push(...lintClaude(r.json, { file: tilde(f), projectDir: proj }));
   }

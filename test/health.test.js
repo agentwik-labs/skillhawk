@@ -89,3 +89,24 @@ test('health: ready-for-agents checks run only in agent repos and flag a skippab
   const done = agentReady(d, ['CLAUDE.md', '.github/CODEOWNERS', 'REVIEW.md', '.claude/skills/verify/SKILL.md']).map((f) => f.title);
   assert.deepEqual(done, ['No Stop hook']);
 });
+
+test('health: an unreadable folder outside git is skipped, not fatal', { skip: process.getuid?.() === 0 && 'root reads every folder' }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-noread-'));
+  fs.writeFileSync(path.join(d, 'app.js'), 'export const x = 1;\n');
+  fs.mkdirSync(path.join(d, 'locked'));
+  fs.chmodSync(path.join(d, 'locked'), 0o000);
+  try { assert.doesNotThrow(() => health(d)); } finally { fs.chmodSync(path.join(d, 'locked'), 0o755); }
+});
+
+test('health: a library is not asked for a health endpoint or rate limiting; a service is', () => {
+  const mk = (pkg) => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-lib-'));
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'x', dependencies: { express: '^4.0.0' }, ...pkg }));
+    fs.writeFileSync(path.join(d, 'index.js'), "import express from 'express';\nexport const app = express();\n");
+    return health(d).findings.map((f) => f.title);
+  };
+  const lib = mk({ main: 'index.js' });
+  assert.ok(!lib.includes('No health-check endpoint') && !lib.includes('No rate limiting'), lib.join(', '));
+  const svc = mk({ scripts: { start: 'node index.js' } });
+  assert.ok(svc.includes('No health-check endpoint') && svc.includes('No rate limiting'), svc.join(', '));
+});

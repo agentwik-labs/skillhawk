@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { reviewScripts, renderScripts } from './clean.js';
 import { parseFrontmatter, readSkillDir, validateFiles } from './skill.js';
+import { scanFiles } from './scan.js';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', '.venv']);
 const SEV_POINTS = { high: 25, medium: 10, low: 2 };
@@ -159,7 +160,8 @@ function opposed(a, b, minShared) {
   const cover = shared / Math.min(sa.size, sb.size);
   if (cover < 0.8) return null;
   if (nearDuplicate(a, b)) return null;
-  return cover === 1 && !(isScoped(a) && isScoped(b)) && (Math.min(sa.size, sb.size) <= 3 || jaccard(sa, sb) >= 0.8) ? 'strong' : 'possible';
+  // One shared word ("color") is a topic, not a subject, unless it is all one rule says ("Never squash").
+  return cover === 1 && shared >= Math.min(2, sa.size, sb.size) && !(isScoped(a) && isScoped(b)) && (Math.min(sa.size, sb.size) <= 3 || jaccard(sa, sb) >= 0.8) ? 'strong' : 'possible';
 }
 const TAB_SPACE = [/\btabs?\b/i, /\b(?:\d-)?spaces?\b|\bspace[- ]indent/i];
 // "the Warnings tab" or "--max-old-space-size" is not an indentation rule; the line has to be about indenting
@@ -169,6 +171,9 @@ export function instructionLines(lines, fenced, from) {
   const labelOfCode = (i) => { if (!/:\s*$/.test(lines[i])) return false; let j = i + 1; while (j < lines.length && !lines[j].trim()) j++; return fenced.has(j); };
   lines.forEach((l, i) => {
     if (i < from || fenced.has(i) || /^\s*(?:\||#|<!--)/.test(l) || !l.trim() || labelOfCode(i)) return;
+    // A line that is mostly inline code loses its meaning when the code is blanked out ("for every color — / are /"),
+    // and what is left matches unrelated rules.
+    if ((l.match(/`[^`]*`/g) || []).join('').length > 0.4 * l.trim().length) return;
     const clean = l.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/`[^`]*`/g, ' ').replace(/\bhttps?:\/\/\S+/g, ' ').replace(/[*_`]/g, '').trim();
     for (const clause of clean.split(/(?<=[.!?;:])\s+|\s+(?:but|however|though)\s+/)) {
       const text = clause.trim().replace(/[;:]$/, '');
@@ -176,7 +181,7 @@ export function instructionLines(lines, fenced, from) {
       const tok = lineTokens(text);
       if (!tok.size) continue;
       const indent = INDENT.test(text);
-      out.push({ line: i + 1, text, pol: polarityOf(text), tok, tabs: TAB_SPACE.map((r) => indent && r.test(text)) });
+      out.push({ line: i + 1, text, pol: polarityOf(text), tok, tabs: TAB_SPACE.map((r) => indent && r.test(text)), dense: l.length > 200 });
     }
   });
   return out;
@@ -253,7 +258,8 @@ export function reviewFiles(files, dir = '.') {
   });
 
   // Contradictions inside the skill.
-  const ins = instructionLines(lines, fenced, fmLines);
+  // Pairs grow with the square of the lines: past 1,500 a huge or hostile skill would stall review (and CI).
+  const ins = instructionLines(lines, fenced, fmLines).slice(0, 1500);
   const seenPair = new Set();
   for (let i = 0; i < ins.length; i++) {
     for (let j = i + 1; j < ins.length; j++) {
@@ -266,7 +272,9 @@ export function reviewFiles(files, dir = '.') {
         add({ rule: 'duplicate-rule', severity: 'low', file: 'SKILL.md', line: ins[j].line, message: `same rule as line ${ins[i].line}: "${trim(ins[j].text)}"`, fix: 'Say it once.' });
         continue;
       }
-      const strength = tabs ? 'strong' : opposed(ins[i], ins[j], 1);
+      // A clause cut from a dense reference paragraph has lost its context; a clash there is worth a look, not a grade.
+      const raw = tabs ? 'strong' : opposed(ins[i], ins[j], 1);
+      const strength = raw === 'strong' && (ins[i].dense || ins[j].dense) ? 'possible' : raw;
       if (!strength) continue;
       seenPair.add(k);
       add({ rule: 'contradiction', severity: strength === 'strong' ? 'high' : 'medium', heuristic: strength !== 'strong', file: 'SKILL.md', line: ins[j].line, message: `${strength === 'strong' ? 'contradiction' : 'possible contradiction'} with line ${ins[i].line}: "${trim(ins[i].text)}" vs "${trim(ins[j].text)}"`, fix: 'Keep one rule, or state when each applies. Agents resolve a contradiction arbitrarily.' });
@@ -290,10 +298,16 @@ export function reviewFiles(files, dir = '.') {
     add({ rule: 'no-examples', severity: 'low', file: 'SKILL.md', line: fmLines + 1, message: 'no example or code block anywhere in the skill', fix: 'Add one worked example: an input and the exact output you want, or a right-versus-wrong pair.' });
   }
 
+  // A well-written skill that tells the agent to run remote code or leak keys is a dangerous skill, not a good one.
+  let sec = { critical: 0, findings: [] };
+  try { sec = scanFiles(Object.fromEntries(Object.entries(files).map(([k, b]) => [k, Buffer.isBuffer(b) ? b : Buffer.from(String(b))]))); } catch { /* the grade still stands on the rest */ }
+  for (const f of sec.findings.filter((x) => x.severity === 'critical').slice(0, 5)) add({ rule: 'security', severity: 'high', file: f.file, line: f.line, message: `security: ${f.message}`, fix: 'Remove it, or run `skillhawk secure` for detail. A skill with a critical security finding grades F.' });
+
   findings.sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.line - b.line);
   const uniq = [];
   for (const f of findings) if (!uniq.some((u) => u.rule === f.rule && u.line === f.line && u.message === f.message)) uniq.push(f);
-  const { score, grade } = gradeOf(uniq, v.ok);
+  const g = gradeOf(uniq, v.ok);
+  const { score, grade } = sec.critical ? { score: Math.min(g.score, 40), grade: 'F' } : g;
   const name = v.manifest?.name || fm.data?.name || path.basename(path.resolve(dir));
   return { dir, name, description: v.manifest?.description || fm.data?.description || '', grade, score, tokens: total, reason: reasonOf(uniq, grade), findings: uniq, valid: v.ok };
 }
@@ -439,6 +453,7 @@ export function reviewDirs(dirs) {
 
 export async function run(args, flags = {}) {
   if (flags.chats) return (await import('./review-chats.js')).run(args, flags);
+  for (const a of args) if (!fs.existsSync(a)) throw new Error(`no such file or folder: ${a}`);
   const dirs = findSkillDirs(args.length ? args : ['.']);
   if (!dirs.length) throw new Error('no skill directories found (looking for folders with a SKILL.md)');
   const fixed = [];

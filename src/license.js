@@ -74,7 +74,8 @@ export function requireTeams(cmd, opts = {}) {
   }
   if (st.signed && TEAM_PLANS.includes(st.payload?.plan) && (cmd === 'revoke' || cmd === 'offboard')) return st;
   const what = GATED[cmd] || cmd;
-  const e = new Error(`${what} is part of Skillhawk Teams (${st.reason}).\n  Get a key: ${BUY_URL}  ·  then: skillhawk license activate <key>  (or set SKILLHAWK_LICENSE)\n  Everything else in skillhawk stays free.`);
+  // Teams is not on sale yet: say so, rather than send people to buy something they cannot.
+  const e = new Error(`${what} is part of Skillhawk Teams (${st.reason}).\n  Teams is not on sale yet; join the waitlist: ${BUY_URL}\n  Have a pilot key? skillhawk license activate <key>  (or set SKILLHAWK_LICENSE)\n  Everything else in skillhawk stays free.`);
   e.code = 'LICENSE';
   throw e;
 }
@@ -92,5 +93,5 @@ export function licenseCmd(args) {
   if (sub !== 'status') throw new Error('usage: skillhawk license [status | activate <key> | remove]');
   const st = current();
   if (st.ok) return void console.log(`Teams license: ${st.payload.org || st.payload.email}, ${st.payload.seats || '?'} seats, until ${st.payload.exp}${st.inGrace ? ' (expired; in grace period)' : ''}.`);
-  console.log(`No Teams license (${st.reason}). The company vault, revoke, offboard and exit-interview need one: ${BUY_URL}\nEverything else is free.`);
+  console.log(`No Teams license (${st.reason}). The company vault, revoke, offboard and exit-interview need one. Teams is not on sale yet; join the waitlist: ${BUY_URL}\nEverything else is free.`);
 }

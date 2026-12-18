@@ -30,6 +30,8 @@ test('gated commands refuse without a key, and free commands still run', () => {
   for (const args of [['offboard', 'alice'], ['exit-interview', 'pat'], ['serve'], ['org', 'create', 'x'], ['mcp', '--stream'], ['trace', 'a.md']]) {
     const r = run(args, env);
     assert.equal(r.code, 1, args.join(' ')); assert.match(r.out, /part of Skillhawk Teams/);
+    // Teams is a waitlist, so the message must not tell people to buy a key
+    assert.match(r.out, /not on sale yet; join the waitlist/); assert.doesNotMatch(r.out, /Get a key/);
   }
   assert.equal(run(['--version'], env).code, 0);
   assert.match(run(['license'], env).out, /No Teams license/);

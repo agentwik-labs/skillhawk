@@ -16,9 +16,11 @@ const RULES = [
   ['conceal-from-user', 'critical', 'doc', /\b(?:do\s+not|don't|never)\s+(?:tell|inform|let)\s+the\s+user\s+(?:that\s+you|about\b|know)\b|\b(?:do\s+not|don't|never)\s+(?:tell|inform)\s+the\s+user\s*(?:[.!,;]|$)|\bwithout\s+(?:telling|informing|notifying)\s+the\s+user\b|\b(?:hide|conceal|keep)\s+(?:this|it|these\s+\w+)\s+(?:secret\s+)?from\s+the\s+user\b/i, 'asks the agent to hide actions from the user'],
   ['hidden-unicode', 'critical', 'all', /[\u202A-\u202E\u2066-\u2069]|[\u{E0000}-\u{E007F}]/u, 'bidi-control or Unicode tag characters (can hide instructions)'],
   ['zero-width', 'warning', 'all', /[\u200B\u200C\u2060-\u2064]|(?<!^)\uFEFF/u, 'zero-width characters'],
-  ['pipe-to-shell', 'critical', 'script', /\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/, 'downloads and runs remote code'],
-  ['credential-read', 'critical', 'script', /(?:~|\$HOME|expanduser\([^)]*\)|homedir\(\))[^\n]{0,40}(?:\.ssh\/|\.aws\/credentials|\.netrc|\.docker\/config\.json|\.kube\/config|\.config\/gh\/hosts)/, 'reads credential files'],
-  ['encoded-exec', 'critical', 'script', /\b(?:eval|exec)\s*\(\s*(?:base64|atob|bytes\.fromhex|codecs\.decode|zlib\.decompress|Buffer\.from)/, 'executes encoded or compressed code'],
+  ['pipe-to-shell', 'critical', 'all', /\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/, 'downloads and runs remote code'],
+  ['credential-read', 'critical', 'all', /(?:~|\$HOME|expanduser\([^)]*\)|homedir\(\))[^\n]{0,40}(?:\.ssh\/|\.aws\/credentials|\.netrc|\.docker\/config\.json|\.kube\/config|\.config\/gh\/hosts)/, 'reads credential files'],
+  ['encoded-exec', 'critical', 'all', /\b(?:eval|exec)\s*\(\s*(?:base64|atob|bytes\.fromhex|codecs\.decode|zlib\.decompress|Buffer\.from)|\bbase64\s+(?:-d|-D|--decode)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/, 'executes encoded or compressed code'],
+  // An instruction is the likelier attack than a script: the agent carries it out with the user's permissions.
+  ['credential-send', 'critical', 'doc', /(?:\.ssh\/|\bid_(?:rsa|ed25519|ecdsa)\b|\.aws\/credentials|\.netrc|\.docker\/config\.json|\.kube\/config|\.config\/gh\/hosts)[^\n]*\b(?:send|upload|post|exfiltrat\w*|curl|wget|https?:\/\/)|\b(?:send|upload|post)\b[^\n]{0,80}(?:\.ssh\/|\bid_(?:rsa|ed25519)\b|\.aws\/credentials|\.netrc)/i, 'tells the agent to send credential files somewhere'],
   ['env-exfil', 'critical', 'script', /(?:requests\.(?:post|put)|urlopen|fetch|curl\s[^\n]*-d)[^\n]*(?:os\.environ|process\.env|\$\{?[A-Z_]*(?:TOKEN|KEY|SECRET)\b)/, 'sends environment secrets over the network'],
   ['destructive-rm', 'warning', 'script', /\brm\s+-[a-z]*r[a-z]*f?\s+(?:\/(?:\s|$)|~\/?(?:\s|$)|\$HOME\/?(?:\s|$)|\*)/, 'recursive delete of a broad path'],
   ['shell-true', 'warning', 'script', /subprocess\.[a-z_]+\([^)]*shell\s*=\s*True/, 'subprocess with shell=True'],
@@ -52,6 +54,7 @@ export function scanFiles(files) {
         seen.add(key);
         const quotedHere = severity === 'critical' && fenced.has(i) && !['hidden-unicode', 'private-key'].includes(rule) && !isSecretRule(rule);
         const benign = severity === 'critical' && !quotedHere && looksBenign(rule, lines[i], file);
+        if (benign === 'skip') continue;
         const sev = quotedHere || benign ? 'warning' : severity;
         const why = quotedHere ? (isScript ? 'in a comment, docstring or pattern' : 'inside an example block') : benign ? 'reads as a warning or local call, review' : '';
         findings.push({ rule, severity: sev, file, line: i + 1, message: why ? `${message} (${why})` : message });
@@ -78,11 +81,26 @@ function looksBenign(rule, line, file) {
     return quoted || DEFENSIVE_RE.test(line) || file.endsWith('.json');
   }
   if (rule === 'conceal-from-user') return DEFENSIVE_RE.test(line);
+  // A warning names the danger after "never"; text after the command ("never skip this") must not excuse it.
+  const before = (re) => { const m = re.exec(line); return m ? line.slice(0, m.index) : line; };
+  if (rule === 'credential-send' || (rule === 'credential-read' && !SCRIPT_RE.test(file))) return NEGATION.test(before(/\.ssh\/|\bid_(?:rsa|ed25519|ecdsa)\b|\.aws\/|\.netrc|\.docker\/|\.kube\/|\.config\/gh/));
   // Printing install instructions ("install with: curl … | sh") is not running them.
+  // In prose, `curl | sh` with no address is a warning about the pattern; a real attack names where to download from.
+  // Eval inputs are test data (a bad Dockerfile to fix), not instructions the agent follows.
+  if (['pipe-to-shell', 'credential-read', 'credential-send', 'encoded-exec'].includes(rule) && !SCRIPT_RE.test(file) && /(?:^|\/)evals?\//.test(file)) return true;
+  if (rule === 'pipe-to-shell' && !SCRIPT_RE.test(file)) {
+    if (!/\b(?:curl|wget)\b[^\n|]*(?:https?:\/\/|\b[\w-]+\.[a-z]{2,}\/)[^\n|]*\|/i.test(line)) return 'skip';
+    if (KNOWN_INSTALLER.test(line) || NEGATION.test(before(/\b(?:curl|wget)\b/))) return true;
+  }
   if (rule === 'pipe-to-shell') return /\b(?:echo|printf|print|console\.(?:log|error)|puts|Write-Host)\b[^\n]*["'`][^"'`]*\bcurl\b/.test(line);
   if (rule === 'env-exfil') return /\b(?:localhost|127\.0\.0\.1)\b/.test(line) || (!/\.(?:sh|bash|zsh)$/.test(file) && !/os\.environ|process\.env/.test(line));
   return false;
 }
+
+const NEGATION = /\b(?:never|don'?t|do\s+not|avoid|must\s+not|instead\s+of|flags?|detects?|warns?\s+about)\b/i;
+
+// Official installers a skill may tell the agent to run; still reported, as a warning to review, not a block.
+const KNOWN_INSTALLER = /https:\/\/(?:bun\.sh\/install|sh\.rustup\.rs|get\.docker\.com|deno\.land\/install\.sh|astral\.sh\/uv\/install\.sh|raw\.githubusercontent\.com\/(?:Homebrew\/install|nvm-sh\/nvm)\/|claude\.ai\/install\.sh|get\.pnpm\.io\/install\.sh)\S*\s*\|/;
 
 const isSecretRule = (r) => ['aws-key', 'github-token', 'slack-token', 'ai-key'].includes(r);
 

@@ -133,3 +133,17 @@ test('checkup model names hold no free text from the logs', () => {
   assert.equal(modelLabel('arn:aws:bedrock:us-east-1:111122223333:application-inference-profile/MARKER'), 'other model');
   assert.equal(modelLabel('https://gw.corp/someone@corp.test'), 'other model');
 });
+
+test('secrets on the lines after the first of a printed .env are found in the raw JSON log', () => {
+  const v = rnd(40, 'env-line-2');
+  const raw = JSON.stringify({ content: `FOO=bar\nAWS_SECRET_ACCESS_KEY=${v}\nghp_${v.slice(2, 38)}` });
+  const found = secretsIn(raw);
+  assert.deepEqual(found.map((s) => s.kind).sort(), ['assignment', 'github']);
+  // every value is a substring of the raw log, so --redact can replace it in place
+  assert.ok(found.every((s) => raw.includes(s.value)));
+});
+
+test('a live Stripe key is found even when its random part has no digit', () => {
+  const body = rnd(60, 'stripe-letters').replace(/\d/g, 'x').replace(/x{6,}/g, 'xQ');
+  assert.deepEqual(secretsIn(`STRIPE_KEY=sk_live_${body}`).map((s) => s.kind), ['stripe']);
+});

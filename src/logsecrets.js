@@ -52,7 +52,8 @@ export const PATTERNS = [
 // Kinds whose secret is a capture group, not the whole match.
 const GROUP = new Set(['assignment', 'npm', 'cli-password']);
 // A provider prefix (ghp_, glpat-, eyJ…) is evidence enough; the rest must also look random.
-const PREFIXED = new Set(['aws-access-key', 'gitlab', 'npm', 'huggingface', 'sendgrid', 'jwt', 'github']);
+// Prefixes this specific need no randomness check: a live Stripe key with no digit in it is still a live key.
+const PREFIXED = new Set(['aws-access-key', 'gitlab', 'npm', 'huggingface', 'sendgrid', 'jwt', 'github', 'stripe']);
 // a real key body is random: digits and both cases, and few long words (slugs like sk-my-long-branch-name are not keys)
 export const random = (v) => /\d/.test(v) && /[a-z]/.test(v) && /[A-Z]/.test(v) && !/[a-z]{3,}-[a-z]{3,}-[a-z]{3,}/.test(v);
 // hex and base36 secrets have one case only (openssl rand -hex 16)
@@ -87,7 +88,18 @@ function keyTails(text) {
 export function secretsIn(text) {
   const out = [];
   const add = (kind, value) => { if (!out.some((o) => o.value === value || (kind === 'private-key' && o.value.includes(value)))) out.push({ kind, value }); };
+  match(text, add, true);
+  // In a raw JSON log a line break is the two characters \n, so `\nAWS_SECRET_ACCESS_KEY=…` has no word boundary
+  // before the name and every \b pattern misses the lines after the first. Scan each escaped line on its own too;
+  // a piece is a substring of the log, so a value found there still redacts in place.
+  if (/\\[nrt]/.test(text)) for (const piece of text.split(/\\+[nrt]/)) if (piece.length >= 16) match(piece, add, false);
+  for (const value of keyTails(text)) if (keyBody(value)) add('private-key', value);
+  return out;
+}
+
+function match(text, add, keys) {
   for (const [kind, re] of PATTERNS) {
+    if (kind === 'private-key' && !keys) continue;
     re.lastIndex = 0;
     for (const m of text.matchAll(re)) {
       if (kind === 'private-key') {
@@ -106,8 +118,6 @@ export function secretsIn(text) {
       add(kind, value);
     }
   }
-  for (const value of keyTails(text)) if (keyBody(value)) add('private-key', value);
-  return out;
 }
 // Only the kind and length: the first characters of a password or key body are part of the secret.
 const SHOW_PREFIX = new Set(['anthropic', 'openai', 'aws-access-key', 'github', 'gitlab', 'npm', 'huggingface', 'sendgrid', 'slack', 'stripe', 'google', 'jwt']);
