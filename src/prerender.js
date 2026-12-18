@@ -66,6 +66,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   const siteUrl = String(siteUrlIn || process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
   const today = now.toISOString().slice(0, 10);
   const journey = loadJourney(webDir);
+  const homeChecks = (() => { const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8'); const a = src.indexOf('const HOME_CHECKS'); const z = src.indexOf('\nconst ARROW', a); return a < 0 || z < 0 ? [] : new Function(`${src.slice(a, z)}\nreturn HOME_CHECKS;`)(); })();
   const tools = allTools(journey);
   const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
   const lib = readJson(path.join(out, 'media', 'library.json'));
@@ -79,9 +80,10 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
 
   const NAV = (b) => `<header class="top">
     <a class="brand" href="${b}"><span class="mark" aria-hidden="true"></span>skillhawk</a>
-    <nav aria-label="Site"><a href="${b}install/">Install</a><a href="${b}skills/">Skills</a><a href="${b}tools/">Tools</a><a href="${b}proof/">Proof</a><a href="${b}learn/">Learn</a><a href="${b}pricing/">Pricing</a><a href="${b}audit/">Team checkup</a><a href="${b}#/teams">For teams</a><a href="${b}#/browse">Open the app</a></nav>
+    <nav aria-label="Site"><a href="${b}#/?s=checks">Checks</a><a href="${b}proof/">Proof</a><a href="${b}pricing/">Pricing</a><a href="${b}skills/">Library</a><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></nav>
+    <a class="top-cta" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a>
   </header>`;
-  const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">Tools</a> · <a href="${b}skills/">Skills</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
+  const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">All commands</a> · <a href="${b}pricing/">Pricing</a> · <a href="${b}audit/">Team checkup</a> · <a href="${b}skills/">Library</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
 
   const page = ({ p, title, description, body, ld = [], lastmod = today, type = 'article' }) => {
     // Search results show about 60 characters of a title and 155 of a description; cut at a word, never mid-word.
@@ -186,10 +188,12 @@ ${body(b)}
     <p><a href="${b}tools/">All tools</a> · <a href="${b}#/?s=${t.stepId}">See it in the app</a> · <a href="https://github.com/agentwik-labs/skillhawk">Source on GitHub</a></p>` });
     texts[p] = toolText(t);
   }
-  page({ p: '/tools/', title: 'Skillhawk tools: build, check, improve, save and protect AI skills', description: 'Every Skillhawk command with what it does, how to run it and real example output.', ld: [crumbs([['Skillhawk', '/'], ['Tools', '/tools/']])],
+  page({ p: '/tools/', title: 'Skillhawk commands: what your coding agents left behind, and the skills they run', description: 'Every Skillhawk command with what it does, how to run it and real example output.', ld: [crumbs([['Skillhawk', '/'], ['Tools', '/tools/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Tools']])}
-    <h1>Skillhawk tools</h1>
-    <p class="sp-answer">Each tool is a command in the open-source CLI. Free tools run on your machine. The Protect tools (company vault, offboarding, exit interviews, leak tracing, governance) need a Teams license and run on your own server; hosted Pro is planned and not running yet, and Teams is by request.</p>
+    <h1>All Skillhawk commands</h1>
+    <p class="sp-answer">Every command is free, open source and runs on your machine. Autopilot runs the checks for you in the background. The Protect commands (company vault, offboarding, leak tracing) need a Teams license; Teams is a waitlist.</p>
+    <h2>Checks: what your agents left behind</h2><p>Run them one at a time, or all at once with <code>npx skillhawk brief</code>.</p><ul class="sp-grid">${homeChecks.map(([name, what, cmd]) => `<li><b>${esc(name)}</b><p>${esc(what)}</p><p><code>${esc(cmd)}</code></p></li>`).join('')}</ul>
+    <h2>Skills: build, check, improve</h2>
     ${[...journey.JOURNEY, journey.PROTECT].map((s) => `<h2>${esc(s.step)}: ${esc(s.h)}</h2><p>${esc(s.promise)}</p><ul class="sp-grid">${tools.filter((t) => t.stepId === s.id).map((t) => `<li><a href="${b}tools/${t.slug}/">${esc(t.name)}</a><p>${esc(t.what)}</p></li>`).join('')}</ul>`).join('\n')}` });
 
   // ---- pricing ------------------------------------------------------------------------------------------------
