@@ -272,6 +272,7 @@ export async function secureCmd(args, f) {
   if (gate && !RANK[gate]) throw new Error('usage: --gate [high|medium]');
   const res = secureScan(dirs);
   if (typeof f.json === 'string') fs.writeFileSync(f.json, `${JSON.stringify(res, null, 2)}\n`);
+  if (f.json === true) { console.log(JSON.stringify(res, null, 2)); if (gate && atOrAbove(res.findings, gate).length) process.exitCode = 1; return; } // --json alone: JSON on stdout, nothing else
   for (const x of res.findings) console.log(formatFinding(x));
   const summary = `skillhawk secure: ${res.high} high, ${res.medium} medium, ${res.low} low`;
   if (gate) {

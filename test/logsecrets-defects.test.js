@@ -147,3 +147,10 @@ test('a live Stripe key is found even when its random part has no digit', () => 
   const body = rnd(60, 'stripe-letters').replace(/\d/g, 'x').replace(/x{6,}/g, 'xQ');
   assert.deepEqual(secretsIn(`STRIPE_KEY=sk_live_${body}`).map((s) => s.kind), ['stripe']);
 });
+
+test('secure --json and review --json print JSON alone on stdout', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const run = (args) => { try { return execFileSync(process.execPath, ['bin/skillyard.js', ...args], { encoding: 'utf8' }); } catch (e) { return e.stdout; } };
+  assert.ok(Array.isArray(JSON.parse(run(['secure', 'registry/public', '--json'])).findings));
+  assert.ok(JSON.parse(run(['review', 'registry/public', '--json'])).summary.skills > 0);
+});

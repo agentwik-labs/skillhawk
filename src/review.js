@@ -467,6 +467,7 @@ export async function run(args, flags = {}) {
   if (flags.json && flags.json !== true) {
     fs.writeFileSync(flags.json, `${JSON.stringify({ skills: reviews, library, fixed, summary: { skills: reviews.length, grades } }, null, 2)}\n`);
   }
+  if (flags.json === true) { console.log(JSON.stringify({ skills: reviews, library, fixed, summary: { skills: reviews.length, grades } }, null, 2)); if (reviews.some((r) => r.grade === 'F')) process.exitCode = 1; return; } // --json alone: JSON on stdout
   console.log(render(reviews, library, fixed, grades));
   if (flags.json && flags.json !== true) console.log(`\nwrote ${flags.json}`);
   if (reviews.some((r) => r.grade === 'F')) process.exitCode = 1;
