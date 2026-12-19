@@ -41,7 +41,7 @@ test('health: a bad project gets high findings in every section, with evidence a
   const longFn = `export function handle(req) {\n${Array.from({ length: 95 }, (_, i) => `  const v${i} = req.body.x${i};`).join('\n')}\n}\n`;
   const d = project({
     'package.json': JSON.stringify({ name: 'shop', dependencies: { express: '4', stripe: '14', pg: '8', '@anthropic-ai/sdk': '1' }, scripts: { test: 'echo "Error: no test specified" && exit 1' } }),
-    '.env': 'STRIPE_KEY=sk_live_x\n',
+    '.env': `STRIPE_KEY=${'sk_live_' + 'Zq8Lm2Xc9Vb4Nh7Tg1Yj5Rf3Ds6Pa0Wk'}\n`,
     'src/server.js': `import express from 'express';\nimport { handle } from './a.js';\nconst app = express();\napp.post('/stripe', (req, res) => res.send('ok'));\nconst api = 'https://api.partner.com/v1';\nconst b = 'https://billing.partner.io/x';\nconst c = 'https://hooks.partner.net/y';\n`,
     'src/a.js': `import { b } from './b.js';\n${longFn}`,
     'src/b.js': `import { handle } from './a.js';\nexport const b = 1;\n`,
@@ -50,7 +50,7 @@ test('health: a bad project gets high findings in every section, with evidence a
   });
   const r = health(d);
   const by = (s) => r.findings.filter((x) => x.section === s).map((x) => x.title);
-  assert.ok(by('structure').includes('Environment file committed'));
+  assert.ok(by('structure').includes('Secret in a committed environment file'));
   assert.ok(by('structure').includes('No lockfile'));
   assert.ok(by('structure').includes('Import cycle'));
   assert.ok(by('tests').includes('No tests'));

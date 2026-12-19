@@ -10,6 +10,7 @@ import { buildMap } from './map.js';
 import { detectConventions } from './clean.js';
 import { blockEnd } from './jsscan.js';
 import { agentReady } from './agent-ready.js';
+import { secretsIn } from './logsecrets.js';
 
 const SKIP = /(^|\/)(node_modules|dist|build|out|vendor|\.git|\.yarn|\.next|\.venv|venv|__pycache__|coverage|target|\.skillyard|graphify-out)\//;
 const CONTENT = /(^|\/)(examples?|samples?|fixtures?|testdata|test-data|seed|docs?|demo)\//;
@@ -50,7 +51,14 @@ function structure(root, files, code, map) {
   if (!has(/^README(\.\w+)?$/i)) out.push(F('structure', 'medium', 'No README at the root', 'README missing', 'Add a README: what it is, how to run it, how to test it. Agents read it first too.'));
   if (!has(/^\.gitignore$/)) out.push(F('structure', 'medium', 'No .gitignore', '.gitignore missing', 'Add one so build output, dependencies and .env files stay out of git.'));
   const envs = files.filter((f) => /(^|\/)\.env(\.[\w-]+)?$/.test(f) && !/\.(example|sample|template)$/.test(f));
-  for (const f of envs) out.push(F('structure', 'high', 'Environment file committed', f, 'Remove it from git (git rm --cached), rotate any secrets it held, and commit a .env.example instead.'));
+  // An .env file is only a problem when it holds a real secret. Many repos commit public config (ports, URLs,
+  // placeholders like your-password) on purpose; flag those low, and a secret value high.
+  for (const f of envs) {
+    let text = ''; try { const st = fs.lstatSync(path.join(root, f)); if (st.isFile() && st.size < 2e5) text = fs.readFileSync(path.join(root, f), 'utf8'); } catch { /* gone or a link */ }
+    const secret = text && secretsIn(text).length;
+    if (secret) out.push(F('structure', 'high', 'Secret in a committed environment file', f, 'Remove it from git (git rm --cached), rotate the secret, and commit a .env.example instead.'));
+    else if (text) out.push(F('structure', 'low', 'Environment file committed (no secret values found)', f, 'Fine if it only holds public settings; a .env.example keeps the habit safe.'));
+  }
   const pkg = json(read(root, 'package.json'));
   if (pkg && Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !has(/^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$/)) out.push(F('structure', 'medium', 'No lockfile', 'package.json without a lockfile', 'Commit the lockfile so every install gets the same versions.'));
   // production first; long test files, seed scripts and prototypes are low (split them only if they get hard to navigate)
