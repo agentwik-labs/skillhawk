@@ -86,8 +86,8 @@ export async function check(p, { homeDir = os.homedir(), dirs = [], agents = nul
   for (const a of used) {
     for (const [f, text] of Object.entries(want[a] || {})) {
       const at = managedFile(a, f); const have = readText(at);
-      if (have === null) { add(a, 'policy-missing', at, `${AGENTS[a].name}: the company policy is not installed`); continue; }
-      if (have.trim() !== text.trim()) add(a, 'policy-changed', at, `${AGENTS[a].name}: the installed policy differs from the company one`);
+      if (have === null) { add(a, 'policy-missing', at, `${AGENTS[a].name}: the company policy is not installed`); break; } // one line per agent
+      if (have.trim() !== text.trim()) { add(a, 'policy-changed', at, `${AGENTS[a].name}: the installed policy differs from the company one`); break; }
     }
   }
   // Where Claude Code has no managed file, a developer's own settings decide; look at them too.
