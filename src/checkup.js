@@ -153,7 +153,7 @@ export function tidy(f) {
     tests: arr(f.tests, 500).map((t) => ({ repo: str(t?.repo), commits: num(t?.commits, 1e6), truncated: t?.truncated === true, findings: arr(t?.findings).map((x) => ({ severity: one(x?.severity, sev), rule: str(x?.rule, 60), file: str(x?.file), commit: /^[0-9a-f]{7,40}$/.test(x?.commit) ? x.commit : '' })) })),
     unsaved: arr(f.unsaved, 500).map((u) => ({ repo: str(u?.repo), files: num(u?.files, 1e7) })),
     failed: arr(f.failed, 50).map((x) => ({ check: str(x?.check, 30), code: str(x?.code, 40) })),
-    ...(f.policy && typeof f.policy === 'object' ? { policy: { policy: str(f.policy.policy, 80), hash: str(f.policy.hash, 20), compliant: f.policy.compliant === true, violations: arr(f.policy.violations, 100).map((x) => ({ rule: str(x?.rule, 40), where: str(x?.where), message: str(x?.message, 160) })) } } : {}),
+    ...(f.policy && typeof f.policy === 'object' ? { policy: { policy: str(f.policy.policy, 80), hash: str(f.policy.hash, 20), compliant: f.policy.compliant === true, agents: arr(f.policy.agents, 20).map((a) => str(a, 30)), violations: arr(f.policy.violations, 100).map((x) => ({ agent: str(x?.agent, 30), rule: str(x?.rule, 40), where: str(x?.where), message: str(x?.message, 160) })) } } : {}),
   };
 }
 
@@ -171,7 +171,7 @@ export function combine(input) {
     for (const s of f.secrets.places) { const x = issues.get(`secret:${s.kind}`); const p = `${f.machine}: ${s.file}${s.line ? `:${s.line}` : ''}`; if (x && !x.places.includes(p)) x.places.push(p); }
     for (const j of f.billing.jobs.filter((x) => x.bills === 'api-key')) add('bill:job', { group: 'Who pays', severity: 'medium', title: 'A scheduled agent is set to bill an API key, per token', fix: 'If it should use your plan, remove the key from that job. If not, set a spend limit on the key.' }, f.machine, `${f.machine}: ${j.kind}, ${j.agent} (${j.keys.join(', ')})`);
     for (const s of f.billing.shell) add('bill:shell', { group: 'Who pays', severity: 'medium', title: 'A shell sets an API key for every agent started from it', fix: 'Move the key out of the shell start-up file and into the one project that needs it.' }, f.machine, `${f.machine}: ${s.file} (${s.keys.join(', ')})`);
-    for (const x of f.policy?.violations || []) add(`policy:${x.rule}`, { group: 'Out of policy', severity: 'high', title: POLICY_NAMES[x.rule] || x.rule, fix: 'Reinstall the company policy with your MDM, or fix the setting on that machine.' }, f.machine, `${f.machine}: ${x.where}`);
+    for (const x of f.policy?.violations || []) add(`policy:${x.rule}:${x.agent}`, { group: 'Out of policy', severity: 'high', title: `${POLICY_NAMES[x.rule] || x.rule}${x.agent && x.agent !== 'any' ? ` (${x.agent})` : ''}`, fix: 'Reinstall the company policy with your MDM, or fix the setting on that machine.' }, f.machine, `${f.machine}: ${x.where}`);
     for (const r of f.rules) {
       const where = r.repo ? `${r.repo}: ${r.file}${r.line ? `:${r.line}` : ''}` : `${f.machine}: ${r.file}`;
       const x = issues.get(`rule:${r.rule}:${r.severity}`);
@@ -201,7 +201,7 @@ export function combine(input) {
   };
 }
 
-const POLICY_NAMES = { 'managed-settings-missing': 'The company agent policy is not installed', 'managed-settings-changed': 'The installed agent policy differs from the company one', 'bypass-mode': 'Agents run every action without asking', 'api-key-exported': 'A shell exports an API key the policy forbids', 'scheduled-agent-api-key': 'A scheduled agent bills an API key the policy forbids', 'mcp-not-allowed': 'A tool server that is not on the company list' };
+const POLICY_NAMES = { 'policy-missing': 'The company agent policy is not installed for an agent', 'policy-changed': 'An agent\'s installed policy differs from the company one', 'bypass-mode': 'Agents run every action without asking', 'api-key-exported': 'A shell exports an API key the policy forbids', 'scheduled-agent-api-key': 'A scheduled agent bills an API key the policy forbids', 'mcp-not-allowed': 'A tool server that is not on the company list' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = (n) => `$${n.toLocaleString('en-US', n >= 100 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const n = (x, one, many = `${one}s`) => `${x.toLocaleString('en-US')} ${x === 1 ? one : many}`;
