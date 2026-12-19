@@ -1,6 +1,7 @@
 // Static skill reviewer: grades each SKILL.md A-F with line-level findings, and checks a whole library for
 // duplicates, overlapping triggers and contradictions. Deterministic heuristics only; no model calls.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { reviewScripts, renderScripts } from './clean.js';
 import { parseFrontmatter, readSkillDir, validateFiles } from './skill.js';
@@ -120,7 +121,13 @@ function mapValidation(kind, msg, lines, fmLines) {
   if (/body is very short/.test(msg)) return f('thin-body', 'medium', fmLines + 1, 'Add the concrete rules, steps and an example the agent could not guess.');
   if (/lines; long skills/.test(msg)) return f('bloat', 'medium', 1, 'Move detail into references/ and link it; keep SKILL.md under 500 lines.');
   const ref = /references (\S+), which is not in/.exec(msg);
-  if (ref) return f('broken-link', 'medium', lineOf(lines, new RegExp(ref[1].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'))), `Ship ${ref[1]} in the skill or remove the reference.`);
+  if (ref) {
+    const at = lineOf(lines, new RegExp(ref[1].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')));
+    const text = lines[at - 1] || '';
+    // "Example: scripts/x.py", "e.g. references/y.md", output a script writes, or a folder elsewhere in the repo: not a broken link
+    if (/\b(examples?|e\.g\.|for instance|such as|like|would|could|might|imagine)\b/i.test(text) || /(^|\/)(foo|bar|baz|my[-_]|your[-_]|example)/i.test(ref[1]) || /\/results?\/|\boutput\b|generated|writes?\b/i.test(text) || /\/$/.test(ref[1]) || text.includes(`${ref[1]}/`)) return null;
+    return f('broken-link', 'medium', at, `Ship ${ref[1]} in the skill or remove the reference.`);
+  }
   if (/directory name differs|category|skill\.json/.test(msg)) return f('metadata', kind === 'error' ? 'high' : 'low', 1, 'Fix the metadata so name, folder and skill.json agree.', /skill\.json/.test(msg) ? 'skill.json' : 'SKILL.md');
   return f('validate', kind === 'error' ? 'high' : 'low', 1, 'Fix per `skillhawk validate`.');
 }
@@ -190,6 +197,19 @@ function tabSpaceClash(a, b) {
   return (a.tabs[0] && !a.tabs[1] && b.tabs[1] && !b.tabs[0]) || (a.tabs[1] && !a.tabs[0] && b.tabs[0] && !b.tabs[1]);
 }
 
+// Files tracked in the repo around a skill, once per repo: a skill may point at the code it works on
+// (templates/__init__.py), which is a real path in the repo, not a missing skill file.
+const repoFiles = new Map();
+function inRepo(dir, p) {
+  let root = path.resolve(dir);
+  while (root !== path.dirname(root) && !fs.existsSync(path.join(root, '.git'))) root = path.dirname(root);
+  if (!fs.existsSync(path.join(root, '.git'))) return false;
+  if (!repoFiles.has(root)) { let list = []; try { list = execFileSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8', maxBuffer: 256e6, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n'); } catch { /* not git */ } repoFiles.set(root, list); }
+  const q = p.replace(/^\.?\//, '');
+  if (/^(references|scripts|assets)\//.test(q)) return false; // the skill's own folders: these must ship with it
+  return repoFiles.get(root).some((f) => f === q || f.endsWith(`/${q}`));
+}
+
 export function reviewFiles(files, dir = '.') {
   const findings = [];
   const add = (f) => findings.push(f);
@@ -207,8 +227,8 @@ export function reviewFiles(files, dir = '.') {
     v = validateFiles({ ...files, 'SKILL.md': Buffer.from(fixed) });
     add({ rule: 'license-header-above-frontmatter', severity: 'high', file: 'SKILL.md', line: 1, message: 'text above the --- block: agents read it as the description and the frontmatter is ignored', fix: 'Move the header inside the frontmatter as # comments (run with --fix).' });
   }
-  for (const e of v.errors) add(mapValidation('error', e, lines, fmLines));
-  for (const w of v.warnings) add(mapValidation('warning', w, lines, fmLines));
+  for (const e of v.errors) { const x = mapValidation('error', e, lines, fmLines); if (x) add(x); }
+  for (const w of v.warnings) { const x = mapValidation('warning', w, lines, fmLines); if (x) add(x); }
 
   // A path the skill names may live in the skill or in the repo it sits in (scripts/, docs/): both count.
   const onDisk = existsNear(dir);
@@ -223,6 +243,8 @@ export function reviewFiles(files, dir = '.') {
     for (const m of l.replace(/`[^`]*`/g, '').matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
       const target = m[1].split('#')[0];
       if (!target || /^(?:[a-z]+:|\/|#)/i.test(m[1])) continue;
+      if (/^(\.\.\.|…|url|link)$/i.test(target)) continue; // a placeholder, not a path
+      if (/(^|\/)(blob|tree|issues|pulls|wiki|compare)\//.test(target)) continue; // a GitHub page, resolved on github.com
       const rel = path.posix.normalize(target);
       if (files[rel] || Object.keys(files).some((f) => f.startsWith(`${rel}/`))) continue;
       if (onDisk(target)) continue;
@@ -303,6 +325,14 @@ export function reviewFiles(files, dir = '.') {
   try { sec = scanFiles(Object.fromEntries(Object.entries(files).map(([k, b]) => [k, Buffer.isBuffer(b) ? b : Buffer.from(String(b))]))); } catch { /* the grade still stands on the rest */ }
   for (const f of sec.findings.filter((x) => x.severity === 'critical').slice(0, 5)) add({ rule: 'security', severity: 'high', file: f.file, line: f.line, message: `security: ${f.message}`, fix: 'Remove it, or run `skillhawk secure` for detail. A skill with a critical security finding grades F.' });
 
+  // A path the skill's own scripts write at run time, or one its .gitignore leaves out, is not a broken link: it exists
+  // once the skill runs (tldraw-migrate fetches its references/ on first use).
+  const others = Object.entries(files).filter(([k]) => k !== 'SKILL.md').map(([k, b]) => (k.endsWith('.gitignore') || /\.(m?js|cjs|ts|py|sh|rb)$/.test(k) ? String(b) : '')).join('\n');
+  const made = (p) => { const base = p.split('/').filter(Boolean).pop() || p; const top = p.split('/')[0]; return others.includes(base) || others.includes(p) || new RegExp(`(^|\\n)/?${top.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}/?(\\n|$)`).test(others); };
+  for (let k = findings.length - 1; k >= 0; k--) {
+    const m = findings[k].rule === 'broken-link' && /(?:references|link to) (\S+?)(?:,| points)/.exec(findings[k].message);
+    if (m && (made(m[1]) || inRepo(dir, m[1]))) findings.splice(k, 1);
+  }
   findings.sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.line - b.line);
   const uniq = [];
   for (const f of findings) if (!uniq.some((u) => u.rule === f.rule && u.line === f.line && u.message === f.message)) uniq.push(f);
