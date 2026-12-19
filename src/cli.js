@@ -54,6 +54,10 @@ Stop worrying about it (Autopilot runs these for you, on rules you set)
   checkup [repo...] [--days 30] [--name label] [--hide-names] [--out file.json]
                                                  Every check on this machine in one file, with no secrets, prompts or code in
                                                  it. Nothing is sent: read it, then share it yourself
+  policy compile <policy.json> · policy check <policy.json>
+                                                 Teams: one agent policy for every device (MDM-installed managed settings), and a check
+  checkup [--policy policy.json] [--send https://your-skillhawk/api/fleet]
+                                                 Teams: a device's checkup, with its policy status, sent to your company's own server
   checkup report <file.json...> [--for "Company"] [--out report.html]
                                                  One report from many machines: cost, exposed keys, risky rules, weakened tests
   usage [--weekly-cap $] [--session-cap $]       Will your subscription last the week? Caps learned from your own limit hits
@@ -292,6 +296,7 @@ export async function main(argv) {
     permissions: (a, f) => import('./permissions.js').then((m) => m.run(a, f)),
     done: (a, f) => import('./done.js').then((m) => m.run(a, f)),
     rules: (a, f) => import('./rules-audit.js').then((m) => m.run(a, f)),
+    policy: (a, f) => import('./policy.js').then((m) => m.run(a, f)),
   };
   if (cmd === '--version' || cmd === 'version' || (!cmd && flags.version)) return void console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   if (!cmd || cmd === 'help' || flags.help) return void process.stdout.write(HELP);
