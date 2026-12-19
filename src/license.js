@@ -22,6 +22,7 @@ export const GATED = {
   'exit-interview': 'exit interviews',
   mark: 'per-person marked copies',
   trace: 'leak tracing',
+  policy: 'company agent policy',
   governance: 'vault governance export',
   evidence: 'vault evidence bundles',
   audit: 'the vault audit log',

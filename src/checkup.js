@@ -63,7 +63,7 @@ export async function weakenedTests(repo, { days = 30, now = Date.now(), limit =
 
 /** Everything for the file. `repos` defaults to the repos agents worked in during the period. Name repos to keep the
  *  rest of the machine out: cost then covers those repos only, and a key found elsewhere is counted without its place. */
-export async function collect({ repos = null, days = 30, name = null, hideNames = false, now = Date.now() } = {}) {
+export async function collect({ repos = null, days = 30, name = null, hideNames = false, now = Date.now(), policyFile = null } = {}) {
   const [tokens, secrets, agents, perms, secure, snapshot, chats] = await Promise.all(['tokens', 'logsecrets', 'agentwatch', 'permissions', 'secure', 'snapshot', 'review-chats'].map((m) => import(`./${m}.js`)));
   const failed = [];
   const safe = async (check, f, empty) => { try { return await f(); } catch (e) { failed.push({ check, code: e.code || e.name || 'Error' }); return empty; } };
@@ -112,6 +112,7 @@ export async function collect({ repos = null, days = 30, name = null, hideNames 
     tests: testReports,
     unsaved, failed: [...new Map(failed.map((f) => [f.check, f])).values()],
   };
+  if (policyFile) { const pol = await import('./policy.js'); out.policy = await safe('policy', () => pol.check(pol.loadPolicy(policyFile), { dirs, now }), null); }
   return scrub(out, secrets.secretsIn);
 }
 
@@ -152,6 +153,7 @@ export function tidy(f) {
     tests: arr(f.tests, 500).map((t) => ({ repo: str(t?.repo), commits: num(t?.commits, 1e6), truncated: t?.truncated === true, findings: arr(t?.findings).map((x) => ({ severity: one(x?.severity, sev), rule: str(x?.rule, 60), file: str(x?.file), commit: /^[0-9a-f]{7,40}$/.test(x?.commit) ? x.commit : '' })) })),
     unsaved: arr(f.unsaved, 500).map((u) => ({ repo: str(u?.repo), files: num(u?.files, 1e7) })),
     failed: arr(f.failed, 50).map((x) => ({ check: str(x?.check, 30), code: str(x?.code, 40) })),
+    ...(f.policy && typeof f.policy === 'object' ? { policy: { policy: str(f.policy.policy, 80), hash: str(f.policy.hash, 20), compliant: f.policy.compliant === true, violations: arr(f.policy.violations, 100).map((x) => ({ rule: str(x?.rule, 40), where: str(x?.where), message: str(x?.message, 160) })) } } : {}),
   };
 }
 
@@ -169,6 +171,7 @@ export function combine(input) {
     for (const s of f.secrets.places) { const x = issues.get(`secret:${s.kind}`); const p = `${f.machine}: ${s.file}${s.line ? `:${s.line}` : ''}`; if (x && !x.places.includes(p)) x.places.push(p); }
     for (const j of f.billing.jobs.filter((x) => x.bills === 'api-key')) add('bill:job', { group: 'Who pays', severity: 'medium', title: 'A scheduled agent is set to bill an API key, per token', fix: 'If it should use your plan, remove the key from that job. If not, set a spend limit on the key.' }, f.machine, `${f.machine}: ${j.kind}, ${j.agent} (${j.keys.join(', ')})`);
     for (const s of f.billing.shell) add('bill:shell', { group: 'Who pays', severity: 'medium', title: 'A shell sets an API key for every agent started from it', fix: 'Move the key out of the shell start-up file and into the one project that needs it.' }, f.machine, `${f.machine}: ${s.file} (${s.keys.join(', ')})`);
+    for (const x of f.policy?.violations || []) add(`policy:${x.rule}`, { group: 'Out of policy', severity: 'high', title: POLICY_NAMES[x.rule] || x.rule, fix: 'Reinstall the company policy with your MDM, or fix the setting on that machine.' }, f.machine, `${f.machine}: ${x.where}`);
     for (const r of f.rules) {
       const where = r.repo ? `${r.repo}: ${r.file}${r.line ? `:${r.line}` : ''}` : `${f.machine}: ${r.file}`;
       const x = issues.get(`rule:${r.rule}:${r.severity}`);
@@ -194,9 +197,11 @@ export function combine(input) {
     unsaved: files.flatMap((f) => f.unsaved.map((u) => ({ machine: f.machine, ...u }))),
     inSamples: Math.max(0, ...files.map((f) => f.rulesInSampleFolders || 0)),
     failed: files.flatMap((f) => f.failed.map((x) => ({ machine: f.machine, ...x }))),
+    policy: files.some((f) => f.policy) ? { checked: files.filter((f) => f.policy).length, out: files.filter((f) => f.policy && !f.policy.compliant).map((f) => f.machine), names: [...new Set(files.filter((f) => f.policy).map((f) => `${f.policy.policy} (${f.policy.hash})`))] } : null,
   };
 }
 
+const POLICY_NAMES = { 'managed-settings-missing': 'The company agent policy is not installed', 'managed-settings-changed': 'The installed agent policy differs from the company one', 'bypass-mode': 'Agents run every action without asking', 'api-key-exported': 'A shell exports an API key the policy forbids', 'scheduled-agent-api-key': 'A scheduled agent bills an API key the policy forbids', 'mcp-not-allowed': 'A tool server that is not on the company list' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = (n) => `$${n.toLocaleString('en-US', n >= 100 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const n = (x, one, many = `${one}s`) => `${x.toLocaleString('en-US')} ${x === 1 ? one : many}`;
@@ -211,7 +216,7 @@ export function renderHtml(r, { company = null, date = new Date().toLocaleDateSt
     <h3>By model</h3>${table(['Model', 'Cost', 'Requests'], r.cost.byModel.map((x) => [x.model, usd(x.usd), x.requests.toLocaleString('en-US')]), [1, 2])}
     <h3>By repo</h3>${table(['Repo', 'Cost', 'Requests'], r.cost.byRepo.slice(0, 15).map((x) => [x.repo, usd(x.usd), x.requests.toLocaleString('en-US')]), [1, 2])}
     <h3>By machine</h3>${table(['Machine', 'Cost', 'Requests'], r.cost.byMachine.map((x) => [x.machine, usd(x.usd), x.requests.toLocaleString('en-US')]), [1, 2])}` : '';
-  const groups = [...new Set(r.issues.map((x) => x.group))];
+  const groups = [...new Set(r.issues.map((x) => x.group))].sort((x, y) => (y === 'Out of policy') - (x === 'Out of policy'));
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>AI agent checkup${company ? `: ${esc(company)}` : ''}</title>
@@ -228,7 +233,7 @@ td ul{margin:0;padding-left:16px;font-size:13px;overflow-wrap:anywhere}.p{displa
 ${r.sample ? '<p class="s"><b>Made-up example.</b> The company, machines, repos and numbers below are invented to show what the report looks like.</p>' : ''}
 <h1>AI agent checkup${company ? `: ${esc(company)}` : ''}</h1>
 <p class="m">${n(r.machines.length, 'machine')} and ${n(r.repos.length, 'repo')}, ${esc(r.from)} to ${esc(r.to)}. Made ${esc(date)} with Skillhawk ${esc(r.versions.join(', '))}.</p>
-<ul class="k"><li><b>${r.cost.machines ? usd(r.cost.usd) : 'n/a'}</b><span>agent use at list prices</span></li><li><b>${r.secretsFound}</b><span>keys or passwords in agent logs, on ${n(r.secretMachines, 'machine')}</span></li><li><b>${r.issues.filter((x) => x.severity === 'high' && x.group !== 'Exposed keys').reduce((s, x) => s + x.count, 0)}</b><span>high-risk settings</span></li><li><b>${r.tests.length}</b><span>test changes to look at</span></li></ul>
+<ul class="k">${r.policy ? `<li><b>${r.policy.out.length} of ${r.policy.checked}</b><span>devices out of the company agent policy</span></li>` : ""}<li><b>${r.cost.machines ? usd(r.cost.usd) : 'n/a'}</b><span>agent use at list prices</span></li><li><b>${r.secretsFound}</b><span>keys or passwords in agent logs, on ${n(r.secretMachines, 'machine')}</span></li><li><b>${r.issues.filter((x) => x.severity === 'high' && x.group !== 'Exposed keys').reduce((s, x) => s + x.count, 0)}</b><span>high-risk settings</span></li><li><b>${r.tests.length}</b><span>test changes to look at</span></li></ul>
 ${r.failed.length ? `<p class="w" style="margin-top:28px"><b>Not everything could be checked.</b> ${r.failed.map((f) => `${esc(f.machine)}: ${esc(CHECKS[f.check] || f.check)}`).join('; ')}. Treat those as unknown, not as clear.</p>` : ''}
 <h2>Fix these first</h2>
 ${r.issues.length ? table(['Risk', 'What', 'How many', 'Fix'], r.top.map((x) => [pill(x.severity), x.title, x.count, x.fix]), [2]) : '<p>No problems found in the checks that ran.</p>'}
@@ -257,7 +262,7 @@ export async function run(args, flags = {}) {
   const days = flags.days === undefined ? 30 : Number(flags.days);
   if (!(days > 0)) throw new Error('--days must be a number above 0');
   if (typeof flags['hide-names'] === 'string') args = [flags['hide-names'], ...args]; // `--hide-names ~/dev/shop`
-  const r = await collect({ repos: args, days, name: typeof flags.name === 'string' ? flags.name : null, hideNames: !!flags['hide-names'] });
+  const r = await collect({ repos: args, days, name: typeof flags.name === 'string' ? flags.name : null, hideNames: !!flags['hide-names'], policyFile: typeof flags.policy === 'string' ? flags.policy : null });
   const out = path.resolve(typeof flags.out === 'string' ? flags.out : `skillhawk-checkup-${r.machine.replace(/[^\w.-]+/g, '-')}.json`);
   fs.writeFileSync(out, `${JSON.stringify(r, null, 2)}\n`, { mode: 0o600 });
   const bad = r.rules.filter((x) => x.severity === 'high').length, tests = r.tests.reduce((s, t) => s + t.findings.length, 0);
@@ -265,5 +270,16 @@ export async function run(args, flags = {}) {
     `  agent use      ${r.cost ? `$${r.cost.usd.toFixed(2)} at API list prices (an estimate, not a bill)` : 'could not check'}`,
     `  keys in logs   ${r.secrets.found}`, `  high-risk settings  ${bad}`, `  test changes to look at  ${tests}`,
     ...(r.failed.length ? [`  could not check: ${r.failed.map((f) => CHECKS[f.check] || f.check).join(', ')}`] : []), '',
-    `wrote ${out}`, 'Nothing was sent. The file has no keys, prompts or code in it; it does have repo and file names (--hide-names replaces them).', 'Read it before you share it.'].join('\n'));
+    ...(r.policy ? [`  policy         ${r.policy.compliant ? `in policy (${r.policy.policy})` : `${r.policy.violations.length} problem(s) against ${r.policy.policy}`}`] : []),
+    `wrote ${out}`, typeof flags.send === 'string' ? await send(flags.send, r) : 'Nothing was sent. The file has no keys, prompts or code in it; it does have repo and file names (--hide-names replaces them).', 'Read it before you share it.'].join('\n'));
+}
+
+/** Send a checkup file to the company's own Skillhawk server (Teams). The file has no keys, prompts or code in it. */
+async function send(url, file) {
+  const token = process.env.SKILLYARD_TOKEN || process.env.SKILLHAWK_TOKEN;
+  if (!token) throw new Error('--send needs the device token your admin set up (SKILLHAWK_TOKEN)');
+  if (!/^https:\/\//.test(url) && !/^http:\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(url)) throw new Error('--send needs an https:// address');
+  const res = await fetch(url.replace(/\/+$/, '') + (url.endsWith('/checkups') ? '' : '/checkups'), { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(file), signal: AbortSignal.timeout(20e3) });
+  if (!res.ok) throw new Error(`the server refused the checkup: ${res.status} ${(await res.text()).slice(0, 120)}`);
+  return `Sent to ${new URL(url).host}. The file has no keys, prompts or code in it.`;
 }
