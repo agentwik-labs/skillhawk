@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 (2026-12-18)
+
+- **Security doctrine** for `secure` (docs/security-doctrine.md): every finding shows its line and a confidence (confirmed, likely, possible); illustrations, placeholder secrets, warned-against commands and relative fetches are dismissed and counted; test, example and docs folders never fail `--gate`; `.skillhawkignore` remembers your triage with reasons.
+- Fewer false alarms found on large public repos: committed .env files are high only when they hold a real secret; skill broken-link checks skip examples, placeholders, generated output, GitHub-relative links and code paths that exist in the repo.
+- `secure --json` and `review --json` print JSON on stdout.
+
 ## 0.9.2 (2026-12-18)
 
 From the launch-readiness test (a fake machine with 35 planted problems, Anthropic's 20 skills, Express, Requests and
