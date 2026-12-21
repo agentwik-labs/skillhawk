@@ -136,6 +136,9 @@ Token Saver
                                                  input (cost since a human last wrote), scheduled agents and the account each one bills
                                                  (subscription or API key), API keys your shell exports, dev servers left running. Read-only
   tokens [--days 7] [--logs dir] [--json] [--exclude p]
+  context [--days 30] [--measure] [--fix] [--undo] [--json]
+                                                 What your setup (plugins, skills, MCP servers, CLAUDE.md) adds to every request, what your logs show
+                                                 you never use; --measure splits it exactly, --fix turns off never-used plugins (--undo restores)
   savings [--days 30] [--logs dir] [--price-table f] [--rate 100] [--json] [--statement out.md]
                                                  Estimated dollars saved per skill (corrections, redo turns, tokens vs comparable sessions without it)
   radar <dir...> [--team] [--min-people 2] [--days 14] [--branch]
@@ -265,6 +268,7 @@ export async function main(argv) {
     eval: evalCmd,
     map: (a, f) => import('./map.js').then((m) => m.run(a, f)),
     tokens: (a, f) => import('./tokens.js').then((m) => m.run(a, f)),
+    context: (a, f) => import('./context.js').then((m) => m.run(a, f)),
     agents: (a, f) => import('./agentwatch.js').then((m) => m.run(a, f)),
     health: (a, f) => import('./health.js').then((m) => m.run(a, f)),
     setup: (a, f) => import('./setup.js').then((m) => m.run(a, f)),
