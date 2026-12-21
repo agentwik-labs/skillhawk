@@ -5,7 +5,7 @@ const help = '<a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a>';
 
 export const LEGAL = [
   { path: '/terms/', title: 'Terms and refunds', description: 'The terms for skillhawk.ai, Skillhawk Autopilot and Skillhawk Teams: licenses, payment, cancelling and the 30-day guarantee.', sections: [
-    ['Who this is between', [`These terms are between you and agentwik-labs, which makes Skillhawk ("we"). They cover skillhawk.ai, Skillhawk Autopilot and Skillhawk Teams. Questions: ${help}.`]],
+    ['Who this is between', [`These terms are between you and Skillhawk AI ("we"), the seller named on your receipt and card statement. They cover skillhawk.ai, Skillhawk Autopilot and Skillhawk Teams. Questions: ${help}.`]],
     ['The free tools', ['The <code>skillhawk</code> command-line tool is open source under the MIT license, and that license governs it. The commands that make up Teams need a license key to run.']],
     ['Autopilot and Teams', ['A subscription gives you a license key.', [
       'Autopilot is for one person, on machines that person controls.',
