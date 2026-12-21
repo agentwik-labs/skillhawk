@@ -319,6 +319,14 @@ export function connectHint(cmd, flags, { env = process.env, isTTY = process.std
 
 const HAND_WRITTEN_PLUGINS = ['review', 'security', 'create', 'optimize', 'tokensaver', 'clean'];
 const dataDir = (f) => f.data || process.env.SKILLYARD_DATA || 'data';
+/** Admin commands go to the running server when one is configured (SKILLYARD_REGISTRY, or skillhawk login), so a
+ * token made while the server runs is one the server knows. --data (or SKILLYARD_DATA) edits a data dir directly. */
+const adminRemote = (f) => {
+  if (f.data || process.env.SKILLYARD_DATA) return null;
+  let file = {}; try { file = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.skillyard', 'config.json'), 'utf8')); } catch { /* none */ }
+  const cfg = loadConfig();
+  return process.env.SKILLYARD_REGISTRY || f.registry || file.token ? new RemoteRegistry({ registry: f.registry || cfg.registry, token: f.token || cfg.token }) : null;
+};
 const registry = () => new RemoteRegistry(loadConfig());
 
 // ---- server ---------------------------------------------------------------
@@ -497,6 +505,12 @@ async function org(args, f) {
     return process.stdout.write(o.publicKey);
   }
   if (sub !== 'create' || !args[0]) throw new Error('usage: skillhawk org create <slug> [--name "Acme"] [--description ...]');
+  const remote = adminRemote(f);
+  if (remote) {
+    const o = await remote.request('POST', '/api/orgs', { slug: args[0], name: f.name, description: f.description || '', website: f.website || '' });
+    const t = await remote.request('POST', `/api/orgs/${o.slug}/tokens`, { name: 'owner', role: 'admin' });
+    return console.log(`created org @${o.slug} on ${remote.base}\nowner token (admin), shown once:\n  ${t.token}`);
+  }
   const store = new Store(dataDir(f));
   const o = store.createOrg({ slug: args[0], name: f.name, description: f.description || '', website: f.website || '' });
   const t = store.createToken({ org: o.slug, name: 'owner', role: 'admin' });
@@ -531,6 +545,25 @@ async function orgPlan(sub, args, f) {
 
 async function token(args, f) {
   const sub = args.shift();
+  const remote = !f.admin && adminRemote(f);
+  if (remote) {
+    if (sub === 'create') {
+      if (!f.org) throw new Error('usage: skillhawk token create --org <org> [--role reader|editor|admin] [--name n]');
+      const t = await remote.request('POST', `/api/orgs/${f.org}/tokens`, { name: f.name || 'token', ...(f.role ? { role: f.role } : { scopes: String(f.scopes || 'read').split(',') }), ...(f.service ? { kind: 'service' } : {}) });
+      return console.log(`token ${t.id} (${t.scopes.join(',')} for @${t.org}${t.kind === 'service' ? ', service: no seat, public skills only' : ''}), shown once:\n  ${t.token}`);
+    }
+    if (sub === 'list') {
+      if (!f.org) throw new Error('usage: skillhawk token list --org <org>');
+      for (const t of (await remote.request('GET', `/api/orgs/${f.org}/tokens`)).tokens) console.log(`${t.id}  ${t.name.padEnd(16)} ${t.scopes.join(',').padEnd(14)} ${t.revoked ? `revoked ${t.revoked.at.slice(0, 10)}` : `created ${t.createdAt.slice(0, 10)}  last used ${t.lastUsedAt?.slice(0, 10) || 'never'}`}`);
+      return;
+    }
+    if (sub === 'revoke' && args[0]) {
+      if (!f.org) throw new Error('usage: skillhawk token revoke <id> --org <org>');
+      await remote.request('DELETE', `/api/orgs/${f.org}/tokens/${args[0]}`);
+      return console.log(`revoked ${args[0]}`);
+    }
+    throw new Error('usage: skillhawk token create|list|revoke');
+  }
   const store = new Store(dataDir(f));
   if (sub === 'create') {
     if (!f.org && !f.admin) throw new Error('usage: skillhawk token create --org <org> [--scopes read,publish] | --admin');

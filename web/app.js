@@ -320,7 +320,7 @@ const PROTECT = { id: 'protect', step: 'Protect', h: 'Your skills are an asset. 
   promise: 'A private vault with roles and an audit trail, copies that name the person they were issued to, and access you can take back.',
   groups: [
     { name: 'Keep', tools: [
-      { name: 'Vault and roles', cmd: 'skillhawk token create --org acme --role editor', what: 'Versions, diffs and rollback; publishing must pass review and security (an org admin can override; it is logged).', out: 'token d840e76f297e (read,publish for @acme), shown once' },
+      { name: 'Vault and roles', cmd: 'skillhawk token create --org acme --role editor', what: 'Versions, diffs and rollback; publishing must pass review and security. An org admin can override a failed review, and the override is logged; a critical security finding cannot be overridden.', out: 'token d840e76f297e (read,publish for @acme), shown once' },
       { name: 'Audit log', cmd: 'skillhawk audit verify', what: 'Pulls, publishes, rollbacks and access changes, hash-chained.', out: 'ok   audit log: 291 entries (291 chained, 0 legacy)' },
       { name: 'Signed skills', cmd: 'skillhawk verify deploy-safely --pub org.pem', what: '`skillhawk verify` fails if the files differ from what the org signed.', out: 'FAIL deploy-safely: files differ from what was signed\n  changed: SKILL.md' },
     ] },

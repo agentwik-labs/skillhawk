@@ -60,14 +60,16 @@ export function buildGovernance(store, { org, framework = 'all', out }) {
   });
   const approvalTrail = log.filter((e) => ['publish', 'publish.rejected', 'publish.forced', 'rollback'].includes(e.action))
     .map((e) => ({ at: e.at, action: e.action, skill: e.skill, version: e.version, by: e.who, host: e.host, check: e.check || null, forced: !!e.forced || e.action === 'publish.forced', reasons: e.reasons || undefined }));
-  const tokens = store.listTokens(org).map((t) => ({ id: t.id, name: t.name, role: t.role, scopes: t.scopes, createdAt: t.createdAt, lastUsedAt: t.lastUsedAt }));
+  const tokens = store.listTokens(org).filter((t) => !t.revoked).map((t) => ({ id: t.id, name: t.name, role: t.role, scopes: t.scopes, createdAt: t.createdAt, lastUsedAt: t.lastUsedAt }));
   const ev = store.db.events.filter((e) => e.org === org || (e.skill || '').startsWith(`@${org}/`));
   const access = {
     org, minGrade: o.minGrade, beaconEnabled: !!o.beacon?.enabled,
     roles: { admin: 'read, publish, org administration, audit log, force a failing publish', editor: 'read, publish, rollback', reader: 'read' },
     tokens,
     tokenCreations: ev.filter((e) => e.type === 'token.create').map(({ at, tokenId, role, scopes }) => ({ at, tokenId, role, scopes })),
-    revocations: ev.filter((e) => e.type === 'token.revoke').map(({ at, tokenId }) => ({ at, tokenId })),
+    // from the audit log (the long-term record): single tokens and whole members (revoke, offboard)
+    revocations: log.filter((e) => e.org === org && (e.action === 'token.revoke' || e.action === 'member.revoke'))
+      .map((e) => ({ at: e.at, by: e.who, ...(e.member ? { member: e.member } : {}), tokenIds: e.tokenIds || [e.tokenId] })),
   };
   const history = {
     events: ev.map(({ at, type, ...rest }) => ({ at, type, ...rest })),
@@ -78,7 +80,8 @@ export function buildGovernance(store, { org, framework = 'all', out }) {
     ...inventory.map((r) => [r.skill, r.owner, r.visibility, r.versions, r.latest, r.signed, r.lastReviewGrade, r.securityStatus, r.scanCritical, r.scanWarnings, r.updatedAt].map(csvCell).join(','))].join('\n');
   const mapping = Object.fromEntries(fws.map((k) => [k, { name: MAPPING[k].name, rows: MAPPING[k].rows.map(([control, topic, files]) => ({ control, topic, evidenceFiles: files })) }]));
   const generatedAt = new Date().toISOString();
-  const forced = approvalTrail.filter((a) => a.forced);
+  // one override writes publish.forced and then the publish itself (forced: true); count it once
+  const forced = [...new Map(approvalTrail.filter((a) => a.forced).map((a) => [`${a.skill}@${a.version}`, a])).values()];
 
   const md = [
     `# Governance evidence export: @${org}`, '',
@@ -92,7 +95,7 @@ export function buildGovernance(store, { org, framework = 'all', out }) {
     '| Skill | Owner | Visibility | Latest | Signed | Review grade | Security |', '|---|---|---|---|---|---|---|',
     ...inventory.map((r) => `| ${r.skill} | ${r.owner} | ${r.visibility} | ${r.latest} | ${r.signed ? 'yes' : 'no'} | ${r.lastReviewGrade ?? '?'} | ${r.securityStatus} |`), '',
     '## Approval trail', '',
-    `Every publish passes a review grade of at least ${o.minGrade} and a security scan, or is rejected; an org admin can force an override, which is logged. ${approvalTrail.length} events in approval-trail.json.`, '',
+    `Every publish passes a review grade of at least ${o.minGrade} and a security scan, or is rejected; an org admin can force an override of a failed review, which is logged. Critical security findings cannot be overridden. ${approvalTrail.length} events in approval-trail.json.`, '',
     ...(forced.length ? ['Forced overrides:', ...forced.map((a) => `- ${a.at} ${a.skill}@${a.version} by ${a.by}`), ''] : ['No forced overrides on record.', '']),
     '## Access control', '', `Roles, ${tokens.length} active tokens and ${access.revocations.length} revocations in access-control.json.`, '',
     '## Change history', '', `${history.events.length} registry events and ${approvalTrail.filter((a) => a.action === 'rollback').length} rollbacks in change-history.json and approval-trail.json.`, '',

@@ -152,7 +152,9 @@ export function createServer({ dataDir = 'data', adminToken = process.env.SKILLY
     if (scopes.includes('admin')) throw new HttpError(400, 'org tokens cannot have the admin scope');
     const kind = body?.kind === 'service' ? 'service' : 'member';
     if (kind === 'service' && !store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create service tokens');
-    return { status: 201, body: store.createToken({ org: m[1], name: body?.name || 'token', scopes, kind }, auth) };
+    const role = typeof body?.role === 'string' ? body.role : undefined;
+    if (role === 'admin' && !store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create admin tokens');
+    return { status: 201, body: store.createToken({ org: m[1], name: body?.name || 'token', kind, ...(role ? { role } : { scopes }) }, auth) };
   });
   route('DELETE', '/api/orgs/([a-z0-9-]+)/tokens/([a-f0-9]+)', ({ auth, m }) => {
     orgManager(auth, m[1]);

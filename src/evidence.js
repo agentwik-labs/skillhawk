@@ -42,7 +42,6 @@ export function buildEvidence(store, { org, leaked, leakedName = 'leaked.md', ou
     auditLog: { ok: audit.ok, entries: audit.entries, chained: audit.chained, legacy: audit.legacy, head: audit.head, errors: audit.errors },
   };
   const json = `${JSON.stringify(evidence, null, 2)}\n`;
-  const sig = signFiles([{ path: 'evidence.json', content: json }], o.privateKey);
 
   const pct = (c) => `${(c * 100).toFixed(2)}%`;
   const report = [
@@ -62,8 +61,10 @@ export function buildEvidence(store, { org, leaked, leakedName = 'leaked.md', ou
     `${audit.ok ? 'VERIFIED' : 'FAILED'}: ${audit.entries} entries (${audit.chained} hash-chained, ${audit.legacy} written before chaining). Head hash \`${audit.head}\`.`,
     ...audit.errors.map((e) => `- ${e}`), '',
     '## Signature', '',
-    'evidence.json is signed with the org ed25519 key (evidence.sig.json). The public key is in public-key.pem. See VERIFY.md.', '',
+    'evidence.json, this report and audit-verification.json are signed with the org ed25519 key (evidence.sig.json). The public key is in public-key.pem. The takedown notice is a draft to complete, so it is not signed. See VERIFY.md.', '',
   ].join('\n');
+  const auditJson = `${JSON.stringify(audit, null, 2)}\n`;
+  const sig = signFiles([{ path: 'evidence.json', content: json }, { path: 'report.md', content: report }, { path: 'audit-verification.json', content: auditJson }], o.privateKey);
 
   const takedown = [
     '# DRAFT: review with counsel before sending', '',
@@ -81,9 +82,9 @@ export function buildEvidence(store, { org, leaked, leakedName = 'leaked.md', ou
 
   const verify = [
     '# Verifying this evidence pack', '',
-    '1. Confirm `evidence.json` matches the signature, using the org public key in `public-key.pem`:', '',
+    '1. Confirm `evidence.json`, `report.md` and `audit-verification.json` match the signature, using the org public key in `public-key.pem`:', '',
     '   `skillhawk evidence verify <this directory>`', '',
-    '   This checks the ed25519 signature in `evidence.sig.json` against `public-key.pem` and the sha256 of `evidence.json`. A changed byte in evidence.json makes it fail.', '',
+    '   This checks the ed25519 signature in `evidence.sig.json` against `public-key.pem` and the sha256 of each signed file. A changed byte in any of them makes it fail and names the file. The takedown notice is a draft you complete, so it is not signed.', '',
     '2. Confirm the public key is the org key: compare `public-key.pem` with the key the registry publishes at `GET /api/orgs/' + org + '` (field `publicKey`).', '',
     '3. Re-hash the leaked file: `shasum -a 256 <leaked file>` must equal `leakedFile.sha256` in evidence.json.', '',
     '4. Audit log chain: on the registry host run `skillhawk audit verify --data <dir>`; the head hash must be at or after the one in evidence.json (`auditLog.head`).', '',
@@ -97,7 +98,7 @@ export function buildEvidence(store, { org, leaked, leakedName = 'leaked.md', ou
   write('evidence.json', json);
   write('evidence.sig.json', `${JSON.stringify(sig, null, 2)}\n`);
   write('public-key.pem', o.publicKey);
-  write('audit-verification.json', `${JSON.stringify(audit, null, 2)}\n`);
+  write('audit-verification.json', auditJson);
   write('takedown-notice-DRAFT.md', takedown);
   write('VERIFY.md', verify);
   return { dir, evidence };
@@ -107,14 +108,17 @@ export function verifyEvidence(dir) {
   const d = path.resolve(dir);
   const sig = JSON.parse(fs.readFileSync(path.join(d, 'evidence.sig.json'), 'utf8'));
   const pub = fs.readFileSync(path.join(d, 'public-key.pem'), 'utf8');
-  return verifyFiles([{ path: 'evidence.json', content: fs.readFileSync(path.join(d, 'evidence.json')) }], sig, pub);
+  // every file the signature lists (older packs list only evidence.json); a missing file counts as changed
+  const files = Object.keys(sig.manifest || { 'evidence.json': 1 }).filter((p) => fs.existsSync(path.join(d, p))).map((p) => ({ path: p, content: fs.readFileSync(path.join(d, p)) }));
+  return verifyFiles(files, sig, pub);
 }
 
 export async function evidenceCmd(args, f) {
   if (args[0] === 'verify') {
     if (!args[1]) throw new Error('usage: skillhawk evidence verify <evidence-dir>');
     const r = verifyEvidence(args[1]);
-    console.log(r.ok ? 'ok   evidence.json signature valid' : `FAIL ${r.error || 'evidence.json differs from what was signed'}`);
+    const signed = Object.keys(JSON.parse(fs.readFileSync(path.join(path.resolve(args[1]), 'evidence.sig.json'), 'utf8')).manifest || {});
+    console.log(r.ok ? `ok   signature valid: ${signed.join(', ')}` : `FAIL ${r.error || `differs from what was signed: ${r.changed.join(', ')}`}`);
     if (!r.ok) process.exitCode = 1;
     return;
   }
