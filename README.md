@@ -253,7 +253,7 @@ and a CI check. No server needed: `skillhawk install ./skills/* --agent all` ins
 
 The company vault, offboarding (`revoke`, `offboard`), `exit-interview`, team knowledge (`knowledge risk`,
 `knowledge share`), leak tracing (`mark`, `trace`), `governance`, `evidence` and streaming need a Teams license key:
-[skillhawk.ai/#/teams](https://skillhawk.ai/#/teams).
+[skillhawk.ai/teams](https://skillhawk.ai/teams/).
 Everything else in Skillhawk is free. `revoke` and `offboard` keep working on an expired key.
 
 **Team knowledge, so context is not lost when someone leaves.** `skillhawk knowledge risk <repo>` reads your git

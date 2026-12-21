@@ -129,7 +129,9 @@
 .hr-home [data-ui] .rc-total { margin-top: 16px; padding-top: 12px; border-top: 2px dashed #b9b9b5; display: grid; gap: 4px; }
 .hr-home [data-ui] .rc-row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
 .hr-home [data-ui] .rc-row.big { font-size: 21px; font-weight: 600; }
-.hr-home [data-ui] .rc-count::after { content: counter(due) " of 5"; }
+.hr-home [data-ui] .rc-sum { color: var(--accent); font-variant-numeric: tabular-nums; }
+.hr-home [data-ui] .rc-total .rc-row:not(.big) { color: #2a2a28; }
+.hr-home [data-ui] .rc-src { color: #111; font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; white-space: nowrap; }
 .hr-home [data-ui] .rc-foot { margin-top: 14px; text-align: center; font-size: 12.5px; color: #55554f; }
 @keyframes hm-rc-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 

@@ -27,9 +27,15 @@ after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 test('landing text is in index.html without JavaScript, and the SPA scripts are still there', () => {
   const html = read('index.html');
   assert.match(textOf(html), /Catch the bill before it lands/);
-  // the home receipt is in the static page too: plain checkboxes and a CSS counter, no script needed
-  assert.match(html, /<input type="checkbox" id="i-cron" checked>/);
-  assert.match(textOf(html), /Tick what you do\. The bill updates\./);
+  // the home receipt is in the static page too: plain checkboxes, and the default total printed for no-JS readers
+  assert.match(html, /<input type="checkbox" id="i-cron" checked data-usd="1800">/);
+  assert.match(textOf(html), /Tick what you do\. The bill adds up\./);
+  assert.match(textOf(html), /What these cost real people \$84,114/, 'the printed total is the sum of the lines ticked by default');
+  // every dollar line on the receipt links to the case it comes from
+  const rc = html.slice(html.indexOf('class="rc-lines"'), html.indexOf('data-bill'));
+  const lines = rc.split('<li class="rc-line">').slice(1);
+  assert.ok(lines.length >= 3);
+  for (const l of lines) { assert.match(l, /data-usd="\d+"/); assert.match(l, /class="rc-src" href="https:\/\//, 'each cost has a source link'); }
   assert.match(textOf(html), /skillhawk review skills\//);
   assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/base\/">/);
   assert.match(html, /src="app\.js/);
@@ -38,7 +44,7 @@ test('landing text is in index.html without JavaScript, and the SPA scripts are 
 });
 
 test('static pages exist with title, description, canonical and real text', () => {
-  const pages = ['skills/index.html', 'tools/index.html', 'tools/review/index.html', 'proof/index.html', 'proof/scan/index.html', 'proof/lift/index.html', 'proof/reviewer-accuracy/index.html', 'proof/library/index.html', 'learn/index.html'];
+  const pages = ['teams/index.html', 'skills/index.html', 'tools/index.html', 'tools/review/index.html', 'proof/index.html', 'proof/scan/index.html', 'proof/lift/index.html', 'proof/reviewer-accuracy/index.html', 'proof/library/index.html', 'learn/index.html'];
   const lib = JSON.parse(read('media/library.json'));
   const s = lib.skills[0];
   pages.push(`skills/${s.id.split('/')[0].slice(1)}/${s.name}/index.html`);
