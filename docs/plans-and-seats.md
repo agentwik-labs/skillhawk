@@ -15,7 +15,7 @@ Code: `src/plans.js` (price list, gates), `src/store.js` (seats, plan state, wri
 | Team | $150 / month | 5 included, $30 per extra seat | Pro plus streaming over MCP, marked copies, trace, evidence, governance, offboarding and exit interviews. Self-hosting the vault (`serve`, `org`, `token`) needs a Teams license key (`skillhawk license activate <key>` or `SKILLHAWK_LICENSE`), checked offline by the CLI (src/license.js). |
 | Enterprise | Custom | negotiated | Support for running it on your own servers, security review, SSO (roadmap) |
 
-The price for an extra seat is $20. The owner set the base and Team prices but not this one, so it is open to change.
+The hosted Team plan matches the public Teams price: $30 a developer a month, so 5 included seats are $150 and each extra seat is $30. Public prices (2026-12-21): Autopilot $9 a month founding for the first 100, then $19 a month or $190 a year; Teams $30 a developer a month or $25 billed yearly, 5 developers minimum, with a 30-day pilot at the team's monthly price credited to the first year (`teamsPilotUsd` in `src/plans.js`).
 
 ## Enforcement
 
