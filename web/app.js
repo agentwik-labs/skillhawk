@@ -702,11 +702,21 @@ async function proofCharts(el) {
 
 function launchVideo() {
   return `<figure class="vid">
-      <video id="launch-video" controls muted playsinline preload="metadata" poster="media/skillyard-launch-poster.jpg" aria-describedby="vid-cap">
-        <source src="media/skillyard-launch.mp4" type="video/mp4">
-        <a href="media/skillyard-launch.mp4">Download the 48-second tour (MP4)</a>
+      <video id="launch-video" controls muted playsinline preload="metadata" poster="media/launch-solo-poster.jpg" aria-describedby="vid-cap">
+        <source src="media/launch-solo.mp4" type="video/mp4">
+        <a href="media/launch-solo.mp4">Download the launch video (MP4)</a>
       </video>
-      <figcaption id="vid-cap">The 48-second tour, no sound: a skill reviewed, a project secured, and a leaked copy traced back to the person it was issued to.</figcaption>
+      <figcaption id="vid-cap">49 seconds, no sound: skillhawk catching the agents billing your API key, finding keys that leaked into your logs, and grading a codebase. Real output, on a sandboxed machine with made-up data.</figcaption>
+    </figure>`;
+}
+
+function launchVideoTeams() {
+  return `<figure class="vid">
+      <video id="teams-video" controls muted playsinline preload="metadata" poster="media/launch-teams-poster.jpg" aria-describedby="tvid-cap">
+        <source src="media/launch-teams.mp4" type="video/mp4">
+        <a href="media/launch-teams.mp4">Download the Teams video (MP4)</a>
+      </video>
+      <figcaption id="tvid-cap">54 seconds, no sound: one policy compiled to four coding agents, drift caught on a laptop, knowledge risk from git history, and an offboarding report that keeps the leaver's context. Real output, on a made-up company.</figcaption>
     </figure>`;
 }
 
@@ -893,6 +903,10 @@ async function viewShowcase() {
 
 ${HOME_HERO}
 
+<section class="sec wrap" id="watch" aria-label="Watch skillhawk run">
+  <div class="hm-grid"><div class="vid-wrap">${launchVideo()}</div></div>
+</section>
+
 <section class="sec wrap" id="cost" aria-labelledby="cost-h">
   <div class="tiles">
     <div class="tile lead-tile w2" data-reveal style="--i:0">
@@ -954,6 +968,7 @@ function viewTeams() {
     <section class="lp-hero v-hero">
       <h1 class="lp-sentence v-h1">One policy for every agent. Knowledge that outlasts people.</h1>
       <p class="lp-lede">Skillhawk Teams keeps one set of rules across Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine and shows it held, and keeps a team's context when someone leaves &mdash; from git history and opt-in sharing, never from agent sessions. $30 per developer a month; waitlist while we wire payment. The company vault, offboarding, team knowledge and exit interviews work today with a Teams license.</p>
+      ${launchVideoTeams()}
     </section>
     ${protectSection('vault')}
     ${pricingSection('pricing-teams')}
