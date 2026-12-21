@@ -17,22 +17,23 @@ export function pricingBody({ b, links, blocks = '', arrow = '' }) {
   const per = (m) => `${((m * 100) / CHECKS_A_MONTH).toFixed(2)}¢`;
   const money = (m) => `$${m.toFixed(2)}`;
   const f = plans[0];
+  const teams = links.teamsMonthly ? { monthly: links.teamsMonthly, yearly: links.teamsYearly } : null;
   const rows = [
     ['Every check, when you run it', 'Yes', 'Yes'],
     ['Runs by itself, every 10 minutes', 'No', 'Yes'],
-    ['Alert when an agent starts billing an API key', 'Run <code>agents</code>', 'Desktop, Slack or phone'],
+    ['Alert when an agent starts billing an API key', 'Run <code>agents</code>', 'Desktop; Slack or phone if you connect them'],
     ['Cost of each headless job; stop a runaway one', 'No', 'Yes (stopping is opt-in)'],
     ['Morning brief: what it did, what needs you', 'Run <code>brief</code>', 'Every morning'],
-    ['Unsaved agent work snapshotted', 'Run <code>snapshot</code>', 'Every night'],
-    ['Sessions stuck on a question, pushed to your phone', 'Run <code>stuck</code>', 'Yes'],
+    ['Unsaved agent work snapshotted', 'Run <code>snapshot</code>', 'Every night, once you allow it'],
+    ['Sessions stuck on a question', 'Run <code>stuck</code>', 'Alert; on your phone with ntfy'],
     ['Weekly report', 'No', 'Yes'],
     ['Keeps itself up to date', 'Yes, with npx', 'Yes, a day after each release'],
     ['Your code and chats stay on your machine', 'Yes', 'Yes'],
   ];
   const faq = [
-    ['Does my code or my chats leave my machine?', 'No. Every check runs locally. Autopilot sends one thing over the network: your license key, to renew it. It also asks npm whether a new version is out.'],
-    ['How do I get my license key?', 'It is on the screen as soon as you pay, with the three commands to set it up. Keep the page; its link works for 30 days.'],
-    ['What do I have to run after setup?', 'Nothing. <code>skillhawk-watch install</code> puts it in your Mac\'s launchd or Linux\'s systemd. It runs every 10 minutes, survives restarts and updates itself.'],
+    ['Does my code or my chats leave my machine?', 'No. Every check runs locally. Autopilot sends one thing over the network: your license key, to renew it. It also asks npm whether a new version is out. If you connect Slack, ntfy, a sync repo or the CI fixer, those get what you point them at.'],
+    ['How do I get my license key?', 'It is on the screen as soon as you pay, with the commands to set it up. Keep the page; its link works for 30 days.'],
+    ['What do I have to run after setup?', 'Nothing. During setup, <code>skillhawk-watch setup</code> asks what it may do for you; until you choose, it only tells you and changes nothing. Add the repos you want graded daily with <code>skillhawk-watch repos add</code>. <code>skillhawk-watch install</code> puts it in your Mac\'s launchd or Linux\'s systemd. It runs every 10 minutes, survives restarts and updates itself.'],
     ['Which agents does it watch?', 'Cost and session checks read Claude Code. The process and billing checks also see Codex, Cursor, Gemini CLI, Aider and others, plus cron, launchd, systemd and GitHub Actions schedules.'],
     ['How do I cancel?', 'Any time, from the "change your card or cancel" link on your key page. Your key keeps working until the end of the period you paid for.'],
     ['Can I get my money back?', 'Yes. The 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back. Write to help@skillhawk.ai.'],
@@ -65,7 +66,7 @@ ${siteNav(b, 'pricing')}
         <ul class="pp-items">
           <li><span>Checks, every 10 minutes</span><span>${CHECKS_A_MONTH.toLocaleString('en-US')}</span></li>
           <li><span>Morning briefs</span><span>30</span></li>
-          <li><span>Nightly snapshots of unsaved work</span><span>30</span></li>
+          <li><span>Nightly snapshots, if you allow them</span><span>30</span></li>
           <li><span>Weekly reports</span><span>4</span></li>
           <li><span>Updates</span><span>automatic</span></li>
         </ul>
@@ -104,10 +105,10 @@ ${siteNav(b, 'pricing')}
     <div class="tm-price-say">
       <h2 id="tp-h" data-reveal>Teams: $${PREORDERS.teams.perSeatUsd} a developer.</h2>
       <p data-reveal style="--i:1">One policy for every coding agent, team knowledge that survives people leaving, and proof it held. $${PREORDERS.teams.annualPerSeatUsd} a developer billed yearly, ${PREORDERS.teams.minSeats} developers minimum. Add developers and the bill shows what your team pays.</p>
-      <p data-reveal style="--i:2">Start with a ${PREORDERS.teams.pilotDays}-day pilot at your team's monthly price, from $${PREORDERS.teams.minSeats * PREORDERS.teams.perSeatUsd} for ${PREORDERS.teams.minSeats} developers, invoiced by email and credited to your first year. Self-serve checkout is a free waitlist.</p>
+      <p data-reveal style="--i:2">Start with a ${PREORDERS.teams.pilotDays}-day pilot at your team's monthly price, from $${PREORDERS.teams.minSeats * PREORDERS.teams.perSeatUsd} for ${PREORDERS.teams.minSeats} developers, invoiced by email and credited to your first year.${teams ? '' : ' Self-serve checkout is a free waitlist.'}</p>
       <p class="tm-links" data-reveal style="--i:3"><a class="hm-btn" href="${b}teams/">See Teams</a><a class="link" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20pilot">Start a pilot</a></p>
     </div>
-    <div class="tm-field">${teamsCalc('tc-p')}</div>
+    <div class="tm-field">${teamsCalc('tc-p', 10, teams)}</div>
   </div>
 </section>
 

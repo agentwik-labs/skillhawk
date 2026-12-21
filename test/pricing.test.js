@@ -7,7 +7,8 @@ import { loadJourney } from '../src/prerender.js';
 import { PLANS, PREORDERS } from '../src/plans.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { PRICING } = loadJourney(path.join(ROOT, 'web'));
+const { PRICING } = loadJourney(path.join(ROOT, 'web'), { preorder: {} }); // before the Teams Stripe links are set
+const SALE = loadJourney(path.join(ROOT, 'web'), { preorder: { teamsMonthly: 'https://buy.stripe.com/x' } });
 
 test('site shows Free, Autopilot and a Teams inquiry card, in that order', () => {
   assert.deepEqual(PRICING.plans.map((p) => p.id), ['free', 'watch', 'team']);
@@ -58,4 +59,14 @@ test('web/app.js parses (the tests above only read its data block)', async () =>
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, ['--check', path.join(ROOT, 'web', 'app.js')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
+});
+
+test('once the Teams Stripe link is set, nothing on the site calls Teams a waitlist', () => {
+  const t = SALE.PRICING.plans.find((p) => p.id === 'team');
+  assert.equal(t.onSale, true); assert.equal(t.cta.href, 'teams/');
+  assert.doesNotMatch(JSON.stringify(SALE.PRICING) + JSON.stringify(SALE.PROTECT), /waitlist|not on sale/i);
+});
+
+test('Autopilot copy does not promise what is off until setup', () => {
+  assert.doesNotMatch(JSON.stringify(PRICING), /snapshotted every night'|pushed to your phone|can be undone/);
 });

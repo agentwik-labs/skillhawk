@@ -272,7 +272,9 @@ MEDIUM .mcp.json:3  MCP server "files" runs @example/server-filesystem unpinned
 // every output line comes from a real run on registry/public, examples/, test/fixtures or the seeded demo data
 // (long output shortened, not edited).
 const FREE = 'Free and open source. Runs on your machine.';
-const PILOT = 'Teams ($30 a developer a month, waitlist): the company vault, offboarding, team knowledge and exit interviews need a Teams license.';
+// Teams can be bought once web/config.js holds its Stripe link; until then every line below says waitlist.
+const TEAMS_SALE = Boolean(window.SKILLYARD_CONFIG?.preorder?.teamsMonthly);
+const PILOT = 'Teams ($30 a developer a month): the company vault, offboarding, team knowledge and exit interviews need a Teams license.';
 // Watch is built (private repo skillhawk-watch) and not on sale yet. Each row states what the free command does today and what Watch adds.
 const WATCH = { id: 'watch', step: 'Autopilot', h: 'Autopilot: the checks, run for you.', tier: 'Autopilot: $9 a month for the first 100 buyers, then $19. The commands below are free and work today.',
   promise: 'Unattended agents are where surprise bills come from: a scheduled run that picks up an API key, or a loop nobody stops. Today the free command shows which agents run without you and which account each bills. Autopilot ($9 a month for the first 100) runs in the background: it warns when a job starts billing an API key, tracks cost per headless job, can stop one that runs away, and every day checks your codebase health, which lessons stick and what work you keep repeating.',
@@ -350,20 +352,20 @@ const ROADMAP = ['Leak-watch crawler', 'Stronger collusion resistance (merged co
 // Free and Pro prices mirror src/plans.js PLANS; test/pricing.test.js keeps them equal. Teams are by inquiry for now.
 const PRICING = {
   heading: 'Free now. Autopilot $9, Teams $30.',
-  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. Teams is not on sale yet as self-serve checkout: the waitlist is free and no payment is collected. Teams: $30 per developer a month, or $25 billed yearly; 5 seats minimum. Want it now? A 30-day pilot at your team\'s monthly price (from $150 for 5 developers), arranged by email and credited toward your first year. Larger teams and enterprise (SSO, custom terms): talk to sales.',
+  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. ' + (TEAMS_SALE ? 'Teams is on sale too.' : 'Teams is not on sale yet as self-serve checkout: the waitlist is free and no payment is collected.') + ' Teams: $30 per developer a month, or $25 billed yearly; 5 seats minimum. Want it now? A 30-day pilot at your team\'s monthly price (from $150 for 5 developers), arranged by email and credited toward your first year. Larger teams and enterprise (SSO, custom terms): talk to sales.',
   plans: [
     { id: 'free', name: 'Free', monthlyUsd: 0, seats: 1, extraSeatUsd: null, price: '$0', per: 'MIT licensed',
       blurb: 'Open source (MIT). Runs on your machine when you run it. No account, no key.',
       items: ['brief, usage, stuck, agents', 'snapshot and restore, tidy, logs-secrets', 'done (and its Stop hook), permissions', 'health, setup, brain, factory', 'Skills: review, secure, compile to 5 agents', 'MCP server and Claude Code plugin'],
       cta: { label: 'npx skillhawk brief', href: 'https://github.com/agentwik-labs/skillhawk', code: true } },
     { id: 'watch', name: 'Autopilot', onSale: true, monthlyUsd: 19, yearlyUsd: 190, foundingUsd: 9, seats: 1, extraSeatUsd: null, price: '$9', per: 'a month, founding price for the first 100, kept while you stay subscribed. Then $19 a month or $190 a year', featured: true,
-      blurb: 'The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; everything is logged and can be undone.',
-      items: ['Morning brief: what it did, what needs you', 'Warning when a scheduled agent starts billing an API key; stop a runaway job (opt-in)', 'Usage paced against your limits; jobs wait for the reset', 'Unsaved agent work snapshotted every night', 'Stuck sessions pushed to your phone', 'Daily codebase health, with an alert when it drops', '30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back'],
+      blurb: 'The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; every action is logged, with an undo where one is possible.',
+      items: ['Morning brief: what it did, what needs you', 'Warning when a scheduled agent starts billing an API key; stop a runaway job (opt-in)', 'Usage paced against your limits; jobs wait for the reset', 'Unsaved agent work snapshotted every night, once you allow it in setup', 'Stuck sessions flagged, on your phone if you connect ntfy', 'Daily codebase health, with an alert when it drops', '30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back'],
       cta: { label: 'Get Autopilot, $9 a month', preorder: 'watch' } },
-    { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 30, monthlyUsd: null, seats: 5, extraSeatUsd: null, price: '$30', per: 'per developer a month, $25 billed yearly. 5 seats minimum; a 30-day pilot at your monthly price (from $150), credited to your first year',
-      blurb: 'Waitlist. One policy for every coding agent, team knowledge that survives people leaving, and proof it held. Mostly built; we email you when payment is wired.',
+    { id: 'team', name: 'Teams', ...(TEAMS_SALE ? { onSale: true } : { preorder: true }), perSeatUsd: 30, monthlyUsd: null, seats: 5, extraSeatUsd: null, price: '$30', per: 'per developer a month, $25 billed yearly. 5 seats minimum; a 30-day pilot at your monthly price (from $150), credited to your first year',
+      blurb: `${TEAMS_SALE ? '' : 'Waitlist. '}One policy for every coding agent, team knowledge that survives people leaving, and proof it held.${TEAMS_SALE ? ' Your key appears as soon as you pay.' : ' Mostly built; we email you when payment is wired.'}`,
       items: ['Built: one policy for Claude Code, Codex, Gemini CLI and GitHub Copilot, checked for drift on each developer\'s machine', 'Built: team knowledge from git history and opt-in sharing, so context is not lost when someone leaves (never from agent sessions)', 'Built: company skill vault with roles, versions and audit log', 'Built: offboarding, exit interviews and leak tracing', 'Building: alerts when an installed MCP server or skill changes', 'Building: an audit trail of agent actions, exported as evidence (metadata only, never session content)'],
-      cta: { label: 'Join the Teams waitlist', href: 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20' } },
+      cta: TEAMS_SALE ? { label: 'Get Teams', href: 'teams/' } : { label: 'Join the Teams waitlist', href: 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20' } },
   ],
 };
 // Home hero: the receipt. Kept in this block so src/prerender.js puts the same markup in index.html for visitors
@@ -858,8 +860,8 @@ ${homeBand(paid)}
     <div class="foot-links">
       <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="teams/">Teams</a><a href="pricing/">Pricing</a><a href="#/browse">Library</a></div>
       <div class="col"><b>Proof</b><a href="proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
-      <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="https://github.com/agentwik-labs/skillhawk#readme">MCP server and plugin</a></div>
-      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><span>Runs locally. No account, no key.</span></div>
+      <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="install/">MCP server and plugin</a></div>
+      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="terms/">Terms and refunds</a><a href="privacy/">Privacy</a></div>
     </div>
     <div class="foot-end">
       <span>© 2026 skillhawk · MIT licence · ${location.hostname === 'skillhawk.ai' ? 'No cookies. Anonymous visit counts (Cloudflare Web Analytics).' : 'No cookies, no analytics.'}</span>

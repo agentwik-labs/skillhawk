@@ -44,7 +44,7 @@ test('landing text is in index.html without JavaScript, and the SPA scripts are 
 });
 
 test('static pages exist with title, description, canonical and real text', () => {
-  const pages = ['teams/index.html', 'skills/index.html', 'tools/index.html', 'tools/review/index.html', 'proof/index.html', 'proof/scan/index.html', 'proof/lift/index.html', 'proof/reviewer-accuracy/index.html', 'proof/library/index.html', 'learn/index.html'];
+  const pages = ['terms/index.html', 'privacy/index.html', 'teams/index.html', 'skills/index.html', 'tools/index.html', 'tools/review/index.html', 'proof/index.html', 'proof/scan/index.html', 'proof/lift/index.html', 'proof/reviewer-accuracy/index.html', 'proof/library/index.html', 'learn/index.html'];
   const lib = JSON.parse(read('media/library.json'));
   const s = lib.skills[0];
   pages.push(`skills/${s.id.split('/')[0].slice(1)}/${s.name}/index.html`);
@@ -127,4 +127,10 @@ test('install page: every MCP client, the directory listings and the contact add
   assert.match(read('tools/index.html'), /href="\.\.\/install\/"/);
   assert.match(read('llms.txt'), /\/install\/\)/);
   assert.match(read('sitemap.xml'), /\/install\/<\/loc>/);
+});
+
+test('terms and privacy are linked from the pages where people buy, with no draft text left in them', () => {
+  for (const p of ['pricing/index.html', 'teams/index.html', 'install/index.html', 'index.html']) { const h = read(p); assert.match(h, /href="[./]*terms\/"/, p); assert.match(h, /href="[./]*privacy\/"/, p); }
+  for (const p of ['terms/index.html', 'privacy/index.html']) assert.doesNotMatch(textOf(read(p)), /DRAFT|counsel|\[[^\]]+\]/, p);
+  assert.match(read('sitemap.xml'), /\/terms\//);
 });
