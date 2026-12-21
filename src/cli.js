@@ -106,10 +106,20 @@ Teams (paid: needs a license key; skillhawk license activate <key>, or SKILLHAWK
 
 Offboarding (Teams)
   revoke --user <member> [--org o]               Disable a member's tokens now; their next call is refused
-  offboard <member> [--org o] [--out report.md]  Revoke, then list every skill/version they ever pulled
+  offboard <member> [--org o] [--out report.md] [--repo path ...]
+                                                 Revoke, list every skill they pulled, and (with --repo) the areas
+                                                 only they ever committed to, so their context is captured, not lost
   exit-interview <member> [--answers a.json] [--from-logs dir] [--out skills/]
                                                  Capture what only they know as checked, private draft skills
   (installed copies of private skills carry a lease, default 7 days; sync removes expired ones)
+
+Team knowledge (Teams; from git history and opt-in sharing, never from agent sessions)
+  knowledge risk [repo] [--since days] [--member name] [--json] [--out f.md]
+                                                 Which areas have a single owner, so a manager sees where knowledge is
+                                                 at risk BEFORE anyone leaves. From git history (already the company's)
+  knowledge share [repo] --org <org> [--approve] [--out dir]
+                                                 A developer turns their sole-owned areas and the repo's decisions into
+                                                 a team-knowledge skill they review; --approve publishes it to the vault
 
 Studio (learns from your agent logs, with your consent)
   studio [--port 7430]                           Open Studio: correction rate, themes, proposed skill fixes to approve
@@ -286,6 +296,7 @@ export async function main(argv) {
     governance: (a, f) => import('./governance.js').then((m) => m.governanceCmd(a, f)),
     alerts: (a, f) => import('./beacon.js').then((m) => m.alertsCmd(a, f)),
     offboard: (a, f) => import('./offboard.js').then((m) => m.offboardCmd(a, f)),
+    knowledge: (a, f) => import('./knowledge.js').then((m) => m.knowledgeCmd(a, f)),
     'exit-interview': (a, f) => import('./exit-interview.js').then((m) => m.exitInterviewCmd(a, f)),
     clean: (a, f) => import('./clean.js').then((m) => m.run(a, f)),
     mark: (a, f) => import('./mark.js').then((m) => m.run(a, f)),

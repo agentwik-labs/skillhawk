@@ -32,13 +32,33 @@ export function formatReport(h) {
   return `${L.join('\n')}\n`;
 }
 
+/** Append "knowledge only this person held" from local git repos (--repo path, repeatable). Reads git, not sessions. */
+async function knowledgeSection(member, repos) {
+  const { soleOwned } = await import('./knowledge.js');
+  const L = ['', `## Knowledge only ${member} held (from git history)`, ''];
+  let any = false;
+  for (const repo of repos) {
+    let areas = []; try { areas = soleOwned(repo, member); } catch { /* not a repo */ }
+    if (!areas.length) continue;
+    any = true;
+    L.push(`**${repo}** — ${areas.length} area(s) only they ever committed to. Capture this before access ends:`, '', '| Area | Files | Last change |', '| --- | --- | --- |');
+    for (const a of areas.slice(0, 30)) L.push(`| ${a.area} | ${a.soleFiles} | ${a.last?.slice(0, 10) || ''} |`);
+    L.push('');
+  }
+  if (!any) { L.push('No sole-owned areas found in the repo(s) given (good — nothing was single-owner), or the name did not match the git author. Match the git author name, or pass --as.', ''); }
+  L.push('Next: run `skillhawk exit-interview ' + member + '` on these areas while they still have time.', '');
+  return L.join('\n');
+}
+
 export async function offboardCmd(args, f) {
   const member = args[0];
-  if (!member) throw new Error('usage: skillhawk offboard <member> [--org o] [--out report.md]');
+  if (!member) throw new Error('usage: skillhawk offboard <member> [--org o] [--out report.md] [--repo path ...]');
   const reg = new RemoteRegistry(loadConfig());
   const org = await orgOf(reg, f);
   await reg.request('POST', `/api/orgs/${org}/revoke`, { member });
-  const md = formatReport(await reg.request('GET', `/api/orgs/${org}/members/${encodeURIComponent(member)}/holdings`));
+  let md = formatReport(await reg.request('GET', `/api/orgs/${org}/members/${encodeURIComponent(member)}/holdings`));
+  const repos = [].concat(f.repo && f.repo !== true ? f.repo : []).flatMap((x) => String(x).split(','));
+  if (repos.length) md += await knowledgeSection((f.as && f.as !== true) ? f.as : member, repos);
   if (f.out && f.out !== true) { fs.writeFileSync(f.out, md); console.log(`revoked ${member}; report written to ${f.out}`); } else process.stdout.write(md);
   return md;
 }
