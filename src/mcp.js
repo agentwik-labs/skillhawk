@@ -6,22 +6,16 @@
 import { parseSkillRef } from './skill.js';
 import { loadMap, queryMap, formatHits, sectionOf, localSkillText } from './map.js';
 import { LOCAL_TOOLS, callLocalTool } from './localtools.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadConfig as loadBrainConfig } from './brain-config.js';
 
 const PKG_VERSION = (() => { try { return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; } catch { return '0.0.0'; } })();
 
 export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'skillhawk', title: 'Skillhawk', version: PKG_VERSION };
-const LOCAL_INSTRUCTIONS = [
-  'Skillhawk checks agent setup and AI agent skills on this machine. Nothing leaves the machine.',
-  'Call check_agents when the user asks what their agents cost, which account a scheduled or headless agent bills',
-  '(subscription or pay-per-token API key), or what is still running; report each bills: line and how to fix an API-key bill.',
-  'Call review_skill before installing or publishing a skill, secure_scan on a repo, skill or MCP config before trusting it,',
-  'compile_skill to convert a skill for another agent, and health_check for a codebase review (structure, tests, clean code,',
-  'system design, cloud cost); treat its findings as evidence and add your own judgement for the design review.',
-  'Call brain_search for the user\'s own past decisions, definitions and notes before guessing (only if they set up a brain).',
-  'The user can also run these as slash commands: the billing, review-skills, secure and health prompts.',
-].join(' ');
+// One line: Claude Code puts this in every request, so every word is paid on every turn. Tool descriptions carry the rest.
+const LOCAL_INSTRUCTIONS = 'Local checks. Nothing leaves the machine. check_agents: what agents cost and which account each bills (subscription or API key). review_skill, secure_scan, health_check, compile_skill do what they say.';
 
 // Prompts that show up as slash commands in MCP clients (Claude Code: /mcp__skillhawk__<name>).
 const LOCAL_PROMPTS = [
@@ -113,7 +107,11 @@ const SECTION_TOOL = {
  * registry null: no registry tools, prompts or resources (local checks only).
  */
 export function createMcpHandler(registry, opts = {}) {
-  const tools = [...(registry ? TOOLS : []), ...(opts.root ? [MAP_TOOL, SECTION_TOOL] : []), ...(opts.local ? LOCAL_TOOLS : [])];
+  // List only tools that can work here: every listed tool costs tokens on every request, used or not.
+  const hasMap = !!opts.root && existsSync(join(opts.root, '.skillyard', 'map', 'map.json'));
+  const brainOn = (() => { try { return !!loadBrainConfig(opts.root || process.cwd())?.agents; } catch { return false; } })();
+  const local = opts.local ? LOCAL_TOOLS.filter((t) => t.name !== 'brain_search' || brainOn) : [];
+  const tools = [...(registry ? TOOLS : []), ...(opts.root ? [...(hasMap ? [MAP_TOOL] : []), SECTION_TOOL] : []), ...local];
   const instructions = registry ? (opts.local ? `${INSTRUCTIONS} ${LOCAL_INSTRUCTIONS}` : INSTRUCTIONS) : LOCAL_INSTRUCTIONS;
   const handlers = {
     initialize: (params = {}) => ({

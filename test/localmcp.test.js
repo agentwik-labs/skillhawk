@@ -103,3 +103,18 @@ test('connect without a registry prints the local stdio setup under the skillhaw
   assert.match(r.stdout, /review_skill, secure_scan, compile_skill, check_agents/);
   assert.doesNotMatch(r.stdout, /localhost:7420/);
 });
+
+test('every listed tool costs tokens on every request, so only tools that can work here are listed', async () => {
+  const os = await import('node:os'); const fsm = await import('node:fs'); const pathm = await import('node:path');
+  const empty = fsm.mkdtempSync(pathm.join(os.tmpdir(), 'sh-lean-'));
+  const h = createMcpHandler(null, { root: empty, local: true });
+  const init = await h({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } });
+  assert.ok(init.result.instructions.length <= 240, `instructions are one short line (${init.result.instructions.length} chars)`);
+  const names = (await h({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).result.tools.map((t) => t.name);
+  assert.ok(!names.includes('map_query'), 'no map here, so no map tool');
+  assert.ok(!names.includes('brain_search'), 'no brain set up, so no brain tool');
+  fsm.mkdirSync(pathm.join(empty, '.skillyard', 'map'), { recursive: true });
+  fsm.writeFileSync(pathm.join(empty, '.skillyard', 'map', 'map.json'), '{"v":2,"files":{}}');
+  const h2 = createMcpHandler(null, { root: empty, local: true });
+  assert.ok((await h2({ jsonrpc: '2.0', id: 3, method: 'tools/list' })).result.tools.some((t) => t.name === 'map_query'), 'with a map, the map tool is listed');
+});
