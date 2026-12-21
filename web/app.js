@@ -276,13 +276,13 @@ const FREE = 'Free and open source. Runs on your machine.';
 const TEAMS_SALE = Boolean(window.SKILLYARD_CONFIG?.preorder?.teamsMonthly);
 const PILOT = 'Teams ($30 a developer a month): the company vault, offboarding, team knowledge and exit interviews need a Teams license.';
 // Watch is built (private repo skillhawk-watch) and not on sale yet. Each row states what the free command does today and what Watch adds.
-const WATCH = { id: 'watch', step: 'Autopilot', h: 'Autopilot: the checks, run for you.', tier: 'Autopilot: $9 a month for the first 100 buyers, then $19. The commands below are free and work today.',
+const WATCH = { id: 'watch', step: 'Autopilot', h: 'The checks, run for you.', tier: 'Autopilot: $9 a month for the first 100 buyers, then $19. The commands below are free and work today.',
   promise: 'Unattended agents are where surprise bills come from: a scheduled run that picks up an API key, or a loop nobody stops. Today the free command shows which agents run without you and which account each bills. Autopilot ($9 a month for the first 100) runs in the background: it warns when a job starts billing an API key, tracks cost per headless job, can stop one that runs away, and every day checks your codebase health, which lessons stick and what work you keep repeating.',
   tools: [
     { name: 'Agent alerts', cmd: 'skillhawk agents --notify desktop', what: 'Today: run it yourself or on a schedule you set up; --notify sends a desktop or Slack alert with counts only. Autopilot ($9 a month for the first 100) does this in the background: warnings when a job starts billing an API key, cost per headless job, and a stop for runaway jobs.', out: '! claude  up 3d 4h  no terminal  1 child process\n! node    up 26d 1h  port 4400  server.cjs', note: 'Output from example data.' },
     { name: 'New-model check', cmd: 'skillhawk watch run skills/ --model <new> --allow-model', what: 'Today: re-run your skills\' evals on a new model yourself, with your own API key. Planned for Autopilot: run them when a model ships and open a pull request with the drafted fixes.', out: null, noOut: 'Needs a model API key, so no sample output here.' },
-    { name: 'Supply-chain check', cmd: 'skillhawk secure . --gate high', what: 'Today: scan the skills, MCP servers, hooks and scripts you use. Planned for Watch: re-scan them when they change upstream.', out: null, noOut: 'Full output in the Check section.' },
-    { name: 'Agent format check', cmd: 'skillhawk compile release-notes --to all', what: 'Today: compile to five agents and check each file against its limits. Planned for Watch: re-check when an agent changes its format or limits, and open a pull request.', out: 'copilot: FAIL size (4301/4000 chars read by code review)\ngemini: GEMINI.md  ok size (4385/20000 bytes)' },
+    { name: 'Supply-chain check', cmd: 'skillhawk secure . --gate high', what: 'Today: scan the skills, MCP servers, hooks and scripts you use. Planned for Autopilot: re-scan them when they change upstream.', out: null, noOut: 'Full output in the Check section.' },
+    { name: 'Agent format check', cmd: 'skillhawk compile release-notes --to all', what: 'Today: compile to five agents and check each file against its limits. Planned for Autopilot: re-check when an agent changes its format or limits, and open a pull request.', out: 'copilot: FAIL size (4301/4000 chars read by code review)\ngemini: GEMINI.md  ok size (4385/20000 bytes)' },
   ] };
 const JOURNEY = [
   { id: 'build', step: 'Build', h: 'Write a skill once. Run it in five agents.', tier: FREE,
@@ -332,7 +332,7 @@ const PROTECT = { id: 'protect', step: 'Protect', h: 'Your skills are an asset. 
       { name: 'Signed skills', cmd: 'skillhawk verify deploy-safely --pub org.pem', what: '`skillhawk verify` fails if the files differ from what the org signed.', out: 'FAIL deploy-safely: files differ from what was signed\n  changed: SKILL.md' },
     ] },
     { name: 'Trace (teams)', tools: [
-      { name: 'Marked copies', cmd: 'skillhawk trace leaked.md --marks marks.json --secret $SKILLYARD_SECRET', what: 'Every SKILL.md copy is marked for the token holder it is issued to, so a leaked fragment can often be traced to who it was issued to.', out: 'alice          v1.0.0   confidence 1.0000  (111 bits)' },
+      { name: 'Marked copies', cmd: 'skillhawk trace leaked.md --marks marks.json --secret $SKILLHAWK_SECRET', what: 'Every SKILL.md copy is marked for the token holder it is issued to, so a leaked fragment can often be traced to who it was issued to.', out: 'alice          v1.0.0   confidence 1.0000  (111 bits)' },
       { name: 'Evidence pack', cmd: 'skillhawk evidence leaked.md --org acme', what: 'Signed report with the trace, pull history, audit chain and a drafted takedown notice.', out: 'most likely recipient: alice (code-review v1.0.0, confidence 100.00%)\naudit log chain: verified\nwrote evidence pack to /home/you/evidence' },
       { name: 'Call-home link', cmd: 'skillhawk org settings acme --beacon on --i-have-legal-review', what: 'A per-copy link that records when a leaked copy is opened: time, IP address and browser.', out: null, note: 'Built, off by default. Not offered until a lawyer has reviewed it.', noOut: 'Off by default. Read docs/beacon.md and get legal review before turning it on.' },
     ] },
@@ -412,10 +412,10 @@ const HOME_HERO = `<section class="hm-hero" aria-labelledby="hero-h">
             </div>
           </li>
           <li class="rc-line">
-            <input type="checkbox" id="i-keys" checked data-usd="82314">
-            <label for="i-keys"><span class="rc-box"></span><span>Pasting keys into chat</span><span class="rc-amt"><span class="on">$82,314</span><span class="off">$0</span></span></label>
+            <input type="checkbox" id="i-keys" checked data-key>
+            <label for="i-keys"><span class="rc-box"></span><span>Pasting keys into chat</span><span class="rc-amt"><span class="on">1 key</span><span class="off">none</span></span></label>
             <div class="rc-detail">
-              <p class="rc-risk">The key stays in plain text in the session log. One stolen API key cost a three-person startup $82,314 in 48 hours. <a class="rc-src" href="https://www.theregister.com/2026/03/03/gemini_api_key_82314_dollar_charge/">The Register</a></p>
+              <p class="rc-risk">The key stays in plain text in the session log, long after the chat is closed.</p>
               <p class="rc-out"><code>1 secret in 1 session log(s): 1 anthropic
   anthropic  sk-a…(64 chars)</code></p>
               <p class="rc-by">caught by <code>npx skillhawk logs-secrets</code> (redacts in place)</p>
@@ -423,7 +423,8 @@ const HOME_HERO = `<section class="hm-hero" aria-labelledby="hero-h">
           </li>
         </ul>
         <div class="rc-total" data-bill>
-          <p class="rc-row big"><span>What these cost real people</span><span class="rc-sum" data-sum>$84,114</span></p>
+          <p class="rc-row big"><span>What these cost real people</span><span class="rc-sum" data-sum>$1,800</span></p>
+          <p class="rc-row"><span>Keys left in your logs</span><span class="rc-keys" data-keys>1</span></p>
           <p class="rc-row"><span>skillhawk checks for all three</span><span>$0.00</span></p>
           <p class="rc-row"><span>Autopilot, every 10 minutes</span><span>$9 a month</span></p>
         </div>
@@ -879,8 +880,11 @@ ${homeBand(paid)}
 // The receipt's total: the sum of the real, linked costs of the lines you ticked.
 function bindBill(root) {
   root.querySelectorAll('.receipt').forEach((rc) => {
-    const out = rc.querySelector('[data-sum]'); if (!out) return;
-    const sum = () => { out.textContent = '$' + [...rc.querySelectorAll('input[data-usd]:checked')].reduce((t, i) => t + Number(i.dataset.usd), 0).toLocaleString('en-US'); };
+    const out = rc.querySelector('[data-sum]'); const keys = rc.querySelector('[data-keys]'); if (!out) return;
+    const sum = () => {
+      out.textContent = '$' + [...rc.querySelectorAll('input[data-usd]:checked')].reduce((t, i) => t + Number(i.dataset.usd), 0).toLocaleString('en-US');
+      if (keys) keys.textContent = String(rc.querySelectorAll('input[data-key]:checked').length);
+    };
     rc.addEventListener('change', sum); sum();
   });
 }

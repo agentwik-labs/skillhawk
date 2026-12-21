@@ -342,3 +342,4 @@
 @media (max-width: 640px) {
   .hr-home .see-vid { margin-inline: calc(var(--m) * -1); padding: 6px; }
 }
+.hr-home [data-ui] .rc-keys { font-weight: 600; font-variant-numeric: tabular-nums; }
