@@ -47,10 +47,10 @@ before(async () => {
 });
 after(() => { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
-test('price list: $20 Pro, $100 Team with 5 seats, $20 per extra seat', () => {
+test('price list: $20 Pro, $150 Team with 5 seats, $30 per extra seat', () => {
   assert.equal(monthlyPrice('pro'), 20);
-  assert.equal(monthlyPrice('team'), 100);
-  assert.equal(monthlyPrice('team', 7), 140);
+  assert.equal(monthlyPrice('team'), 150);
+  assert.equal(monthlyPrice('team', 7), 210);
   assert.equal(monthlyPrice('enterprise'), null);
   assert.throws(() => validatePlan('team', 3), /starts at 5/);
   assert.throws(() => validatePlan('pro', 2), /at most 1/);

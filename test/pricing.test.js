@@ -40,7 +40,8 @@ test('Teams card matches src/plans.js PREORDERS.teams and says what is built and
   const t = PRICING.plans.find((p) => p.id === 'team'), P = PREORDERS.teams;
   assert.equal(t.price, `$${P.perSeatUsd}`);
   assert.match(t.per, new RegExp(`\\$${P.annualPerSeatUsd} billed yearly`));
-  assert.match(t.per, new RegExp(`${P.minSeats} seats minimum; \\$${P.capUsd} a month covers up to ${P.capSeats}`));
+  assert.match(t.per, new RegExp(`${P.minSeats} seats minimum`));
+  assert.match(PRICING.note, new RegExp(`\\$${P.pilotUsd.toLocaleString('en-US')} .*${P.pilotDays}-day pilot`), 'the pilot is stated');
   assert.ok(t.items.every((i) => /^(Built|Building): /.test(i)), 'every Teams item says Built or Building');
   assert.match(t.cta.href, /^mailto:hello@skillhawk\.ai\?subject=Skillhawk%20Teams%20waitlist/);
 });

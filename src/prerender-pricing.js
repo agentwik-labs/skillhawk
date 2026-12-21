@@ -104,7 +104,7 @@ export function pricingBody({ b, links, blocks = '', arrow = '' }) {
       <tbody>${rows.map(([what, free, auto], r) => `<tr data-reveal style="--i:${Math.min(r, 6)}"><th scope="row">${what}</th><td${free === 'No' ? ' class="no"' : ''}>${free}</td><td class="on">${auto}</td></tr>`).join('')}</tbody>
     </table>
   </div>
-  <p class="pp-teams"><strong>Teams, $10 per developer a month:</strong> one set of rules for every agent on the team, and proof it held. It is a waitlist; write to <a class="link" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
+  <p class="pp-teams"><strong>Teams, $30 per developer a month:</strong> one set of rules for every coding agent, team knowledge that survives people leaving, and proof it held. It is a waitlist; write to <a class="link" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
 </section>
 
 <section class="sec pp-why" aria-labelledby="why-h">
