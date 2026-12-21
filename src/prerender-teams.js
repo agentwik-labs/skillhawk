@@ -7,7 +7,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const T = PREORDERS.teams;
 const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const MAX_SEATS = 500;
-const PILOT_MAIL = 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20pilot&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Gemini%20CLI%2C%20Copilot%2C%20other)%3A%20%0AWhat%20we%20want%20the%20pilot%20to%20prove%3A%20';
+// A pilot starts with a message through the contact form, with the topic already chosen.
+const pilotLink = (b) => `${b}contact/?topic=pilot`;
 const WAIT_MAIL = 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%3A%20';
 
 export const TEAM_SOURCES = {
@@ -101,6 +102,7 @@ function nav(b, current) {
     ${li(`${b}pricing/`, 'Pricing', 'pricing')}
     ${li(`${b}proof/`, 'Proof', 'proof', true)}
     ${li(`${b}skills/`, 'Library', 'library', true)}
+    ${li(`${b}contact/`, 'Contact', 'contact', true)}
     <li><a class="hm-btn" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a></li>
   </ul></nav>
 </header>`;
@@ -115,7 +117,7 @@ export function siteFooter(b, blocks) {
       <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}teams/">Teams</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a></div>
       <div class="col"><b>Proof</b><a href="${b}proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${b}install/">Install</a></div>
-      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="${b}terms/">Terms and refunds</a><a href="${b}privacy/">Privacy</a></div>
+      <div class="contact"><b>Contact</b><a href="${b}contact/">Contact form</a><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="${b}terms/">Terms and refunds</a><a href="${b}privacy/">Privacy</a></div>
     </div>
   </div>
 </footer>`;
@@ -148,8 +150,8 @@ ${nav(b, 'teams')}
       <p class="tm-kicker" data-load style="--d:0ms">Skillhawk Teams</p>
       <h1 id="tm-h" class="lines"><span class="line"><span data-load style="--d:40ms">One policy.</span></span><span class="line"><span data-load style="--d:100ms">Every agent.</span></span><span class="line"><span data-load style="--d:160ms">Knowledge that stays.</span></span></h1>
       <p class="lead" data-load style="--d:300ms">One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine, with proof it held. When someone leaves, what only they knew stays, from git history and opt-in sharing, never from their agent sessions.</p>
-      <p class="pp-act" data-load style="--d:380ms">${buy ? `<a class="hm-btn pp-buy" href="#tc-t">Price and buy Teams${arrow}</a>` : `<a class="hm-btn pp-buy" href="${PILOT_MAIL}">Start a ${T.pilotDays}-day pilot${arrow}</a>`}</p>
-      <p class="cmd-note" data-load style="--d:440ms">${buy ? `Or <a class="link" href="${PILOT_MAIL}">start with a ${T.pilotDays}-day pilot</a>: one` : 'One'} month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, invoiced by email and credited to your first year.${buy ? '' : ` Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.`}</p>
+      <p class="pp-act" data-load style="--d:380ms">${buy ? `<a class="hm-btn pp-buy" href="#tc-t">Price and buy Teams${arrow}</a>` : `<a class="hm-btn pp-buy" href="${pilotLink(b)}">Start a ${T.pilotDays}-day pilot${arrow}</a>`}</p>
+      <p class="cmd-note" data-load style="--d:440ms">${buy ? `Or <a class="link" href="${pilotLink(b)}">start with a ${T.pilotDays}-day pilot</a>: one` : 'One'} month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, invoiced by email and credited to your first year.${buy ? '' : ` Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.`}</p>
     </div>
     <div class="hero-receipt" data-load style="--d:200ms">
       ${teamsCalc('tc-t', 10, buy)}
@@ -209,7 +211,7 @@ ${nav(b, 'teams')}
       <h2 id="band-h" class="h-sub">Start a ${T.pilotDays}-day pilot</h2>
       <p>One month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))}, credited to your first year. Tell us your team size and what the pilot should prove.</p>
     </div></div>
-    <a class="join" href="${PILOT_MAIL}" aria-label="Start a ${T.pilotDays}-day pilot by email"><span>Start${arrow}</span></a>
+    <a class="join" href="${pilotLink(b)}" aria-label="Start a ${T.pilotDays}-day pilot"><span>Start${arrow}</span></a>
   </div>
 </section>
 </main>

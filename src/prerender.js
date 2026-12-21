@@ -10,6 +10,7 @@ import { combine, renderHtml } from './checkup.js';
 import { LEARN } from './prerender-content.js';
 import { pricingBody } from './prerender-pricing.js';
 import { teamsBody } from './prerender-teams.js';
+import { contactBody } from './prerender-contact.js';
 import { LEGAL, LEGAL_UPDATED } from './legal.js';
 
 export const DEFAULT_SITE_URL = 'https://skillhawk.ai';
@@ -304,6 +305,26 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     html = html.replace(/<link rel="stylesheet" href="\.\.\/style\.css">\n  <link rel="stylesheet" href="\.\.\/landing\.css">\n  <link rel="stylesheet" href="\.\.\/static\.css">/, '<link rel="preconnect" href="https://fonts.googleapis.com">\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="../home.css">\n  <link rel="stylesheet" href="../pricing.css">')
       .replace(/<body class="sp">[\s\S]*<\/body>/, () => `<body class="hp">\n${teamsBody({ b: '../', buy: teamsLinks(webDir), blocks: grab('BLOCKS', ';\n'), arrow: grab('ARROW', '\nconst BLOCKS'), built, building, groups })}\n</body>`);
     fs.writeFileSync(f, html);
+  }
+
+  // ---- contact: a form that reaches the support inbox. The site names the business, never a person. ---------------
+  {
+    const api = loadConfig(webDir).contactApi;
+    if (api) {
+      page({ p: '/contact/', title: 'Contact Skillhawk', description: 'Ask a question, start a Teams pilot or get help with a license key. A person reads every message and answers by email.',
+        ld: [crumbs([['Skillhawk', '/'], ['Contact', '/contact/']])],
+        body: (b) => `${trail(b, [['Skillhawk', ''], ['Contact']])}
+    <h1>Contact Skillhawk</h1>
+    <p class="sp-answer">Ask a question, start a Teams pilot or get help with a license key. A person reads every message and answers by email. You can also write to help@skillhawk.ai.</p>` });
+      texts['/contact/'] = 'Contact\nAsk a question, start a Teams pilot or get help with a license key through the form at /contact/, or write to help@skillhawk.ai. A person reads every message and answers by email.';
+      const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
+      const grab = (name, until) => { const a = src.indexOf(`const ${name}`); const z = src.indexOf(until, a); return a < 0 || z < 0 ? '' : new Function(`${src.slice(a, z)}\nreturn ${name};`)(); };
+      const f = path.join(out, 'contact', 'index.html');
+      let html = fs.readFileSync(f, 'utf8');
+      html = html.replace(/<link rel="stylesheet" href="\.\.\/style\.css">\n  <link rel="stylesheet" href="\.\.\/landing\.css">\n  <link rel="stylesheet" href="\.\.\/static\.css">/, '<link rel="preconnect" href="https://fonts.googleapis.com">\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="../home.css">\n  <link rel="stylesheet" href="../pricing.css">')
+        .replace(/<body class="sp">[\s\S]*<\/body>/, () => `<body class="hp">\n${contactBody({ b: '../', api, blocks: grab('BLOCKS', ';\n'), arrow: grab('ARROW', '\nconst BLOCKS') })}\n</body>`);
+      fs.writeFileSync(f, html);
+    }
   }
 
   // ---- audit: the checkup, run with a team ------------------------------------------------------------------------
