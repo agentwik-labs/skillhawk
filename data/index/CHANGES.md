@@ -2,6 +2,66 @@
 
 Newest first. Data: one JSON file per week in this folder; `latest.json` is the newest.
 
+## 2026-12-21
+
+349 skills from 14 repositories; grades A=100 B=57 C=143 D=33 F=16; 6 with a high security finding.
+
+Since 2026-12-15: 4 added, 2 removed, 48 changed.
+- `anthropics/skills/skills/academy-guide`: grade B -> A
+- `anthropics/skills/skills/frontend-design`: grade D -> B
+- `anthropics/skills/skills/mcp-builder`: grade D -> B
+- `anthropics/skills/skills/pptx`: grade F -> C
+- `emilkowalski/skills/skills/improve-animations`: security low 2 -> 1
+- `leonxlnx/taste-skill/skills/taste-skill`: security medium 20 -> 15; security low 1 -> 5
+- `microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-app-onboard-prereq`: security medium 1 -> 0; security low 0 -> 1
+- `microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-compute`: grade C -> F; security high 0 -> 3; security medium 0 -> 2; security low 0 -> 10; new security findings: credential-read
+- `microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-deploy`: security high 0 -> 1; new security findings: pipe-to-shell
+- `microsoft/azure-skills/.github/plugins/azure-skills/skills/azure-prepare`: grade C -> F; security high 0 -> 1; new security findings: pipe-to-shell
+- `microsoft/azure-skills/.github/plugins/azure-support/skills/azure-support`: grade C -> B
+- `microsoft/azure-skills/skills/azure-app-onboard-prereq`: security medium 1 -> 0; security low 0 -> 1
+- `microsoft/azure-skills/skills/azure-compute`: grade C -> F; security high 0 -> 3; security medium 0 -> 2; security low 0 -> 10; new security findings: credential-read
+- `microsoft/azure-skills/skills/azure-deploy`: security high 0 -> 1; new security findings: pipe-to-shell
+- `microsoft/azure-skills/skills/azure-prepare`: grade C -> F; security high 0 -> 1; new security findings: pipe-to-shell
+- `neondatabase/agent-skills/plugins/antigravity/skills/neon-functions`: grade F -> B
+- `neondatabase/agent-skills/plugins/antigravity/skills/neon-postgres`: grade F -> D
+- `neondatabase/agent-skills/plugins/minimax/skills/neon-functions`: grade F -> B
+- `neondatabase/agent-skills/plugins/minimax/skills/neon-postgres`: grade F -> D
+- `neondatabase/agent-skills/plugins/neon-postgres/skills/neon-functions`: grade F -> B
+- `neondatabase/agent-skills/plugins/neon-postgres/skills/neon-postgres`: grade F -> D
+- `neondatabase/agent-skills/skills/neon-functions`: grade F -> B
+- `neondatabase/agent-skills/skills/neon-postgres`: grade F -> D
+- `pbakaus/impeccable/.agent/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.agents/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.claude/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.cursor/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.devin/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.dsh/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.gemini/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.github/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.hermes/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.kiro/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.omp/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.opencode/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.pi/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.qoder/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.rovodev/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.trae-cn/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.trae/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.veto/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/.vibe/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/cursor-plugin/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/plugin/skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `pbakaus/impeccable/workspace/custom-skills/impeccable`: security medium 2 -> 1; security low 2 -> 3
+- `prisma/skills/prisma-compute`: grade B -> D
+- `remotion-dev/skills/skills/remotion-interactivity`: grade F -> D
+- `vercel-labs/agent-skills/skills/vercel-optimize`: security medium 4 -> 3
+- added `emilkowalski/skills/skills/ui-research`
+- added `leonxlnx/taste-skill/skills/taste-copywriting`
+- added `mattpocock/skills/skills/in-progress/ea`
+- added `microsoft/azure-skills/.github/plugins/azure-device-provisioning/skills/azure-device-provisioning-onboarding`
+- removed `mattpocock/skills/skills/in-progress/chief-of-staff`
+- removed `pbakaus/impeccable/.grok/skills/impeccable`
+
 ## 2026-12-15
 
 347 skills from 14 repositories; grades A=97 B=52 C=147 D=29 F=22; 0 with a high security finding.
