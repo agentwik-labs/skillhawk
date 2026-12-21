@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4 (2026-12-21)
+
+- **New: `skillhawk context`.** Shows what your setup (plugins, skills, MCP servers, CLAUDE.md) adds to every Claude Code request and which parts your logs show you never use. `--measure` splits it exactly with one-word requests; `--fix` turns off plugins you never use (a plugin you use is never touched); `--undo` puts it back. Measured on our own machine: 675 fewer tokens on every request after `--fix`, 13.9M tokens a month.
+- **Leaner MCP server:** connecting Skillhawk to Claude Code now adds 256 tokens per request instead of 483. Instructions are one line, and only tools that work in the current folder are listed.
+- Teams pricing on skillhawk.ai: a 30-day pilot at your team's monthly price, credited to the first year.
+
 ## 0.9.3 (2026-12-18)
 
 - **Security doctrine** for `secure` (docs/security-doctrine.md): every finding shows its line and a confidence (confirmed, likely, possible); illustrations, placeholder secrets, warned-against commands and relative fetches are dismissed and counted; test, example and docs folders never fail `--gate`; `.skillhawkignore` remembers your triage with reasons.
