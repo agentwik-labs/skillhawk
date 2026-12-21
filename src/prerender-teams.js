@@ -1,7 +1,7 @@
 // The Teams page and the Teams bill, in the home page's language (home.css + pricing.css, scoped .hr-home).
 // The bill grows with the team: developers x price, a month and a year, the pilot credit and what is left after it.
 // Every cost figure on the page links to its source. Works without JS: the 10-developer bill is printed.
-import { PREORDERS } from './plans.js';
+import { PREORDERS, teamsPilotUsd } from './plans.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = PREORDERS.teams;
@@ -23,8 +23,8 @@ export function teamsBill(seats, yearly = false) {
   const per = yearly ? T.annualPerSeatUsd : T.perSeatUsd;
   const month = n * per;
   const year = month * 12;
-  const afterPilot = Math.max(0, year - T.pilotUsd);
-  return { seats: n, per, month, year, afterPilot, pilotCovers: year <= T.pilotUsd, yearlySaves: n * (T.perSeatUsd - T.annualPerSeatUsd) * 12 };
+  const pilot = teamsPilotUsd(n);
+  return { seats: n, per, month, year, pilot, afterPilot: year - pilot, yearlySaves: n * (T.perSeatUsd - T.annualPerSeatUsd) * 12 };
 }
 
 export function teamsCalc(id = 'tc', seats = 10) {
@@ -49,9 +49,8 @@ export function teamsCalc(id = 'tc', seats = 10) {
           <p class="rc-row"><span data-o="line">${b.seats} developers &times; $${b.per}</span><span data-o="month">${usd(b.month)} a month</span></p>
           <p class="rc-row big"><span>A year</span><span data-o="year">${usd(b.year)}</span></p>
           <p class="rc-row" data-o="saves-row"><span>Pay yearly and save</span><span data-o="saves">${usd(b.yearlySaves)}</span></p>
-          <p class="rc-row tc-pilot"><span>${T.pilotDays}-day pilot, credited to that year</span><span>${usd(T.pilotUsd)}</span></p>
+          <p class="rc-row tc-pilot"><span>${T.pilotDays}-day pilot, credited to that year</span><span data-o="pilot">${usd(b.pilot)}</span></p>
           <p class="rc-row" data-o="after-row"><span>Rest of the first year</span><span data-o="after">${usd(b.afterPilot)}</span></p>
-          <p class="tc-note" data-o="note"${b.pilotCovers ? '' : ' hidden'}>A year for this team costs less than the pilot, so skip the pilot: join the waitlist and start monthly when checkout opens.</p>
         </div>
         <p class="rc-foot">Compare: replacing one employee costs half to two times their salary (<a class="rc-src" href="${TEAM_SOURCES.turnover.url}">${TEAM_SOURCES.turnover.label}</a>).</p>
       </form>`;
@@ -60,7 +59,7 @@ export function teamsCalc(id = 'tc', seats = 10) {
 // The same arithmetic as teamsBill, in the browser. Kept small and dependency-free.
 export const TEAMS_CALC_SCRIPT = `<script>
 (() => {
-  const T = ${JSON.stringify({ per: T.perSeatUsd, year: T.annualPerSeatUsd, min: T.minSeats, max: MAX_SEATS, pilot: T.pilotUsd })};
+  const T = ${JSON.stringify({ per: T.perSeatUsd, year: T.annualPerSeatUsd, min: T.minSeats, max: MAX_SEATS, })};
   const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
   document.querySelectorAll('[data-tc]').forEach((f) => {
     const n = f.querySelector('input[name=seats]'); const o = (k) => f.querySelector('[data-o="' + k + '"]');
@@ -72,8 +71,8 @@ export const TEAMS_CALC_SCRIPT = `<script>
       o('month').textContent = usd(month) + ' a month';
       o('year').textContent = usd(year);
       o('saves-row').hidden = yearly; o('saves').textContent = usd(seats * (T.per - T.year) * 12);
-      o('after').textContent = usd(Math.max(0, year - T.pilot));
-      o('note').hidden = year > T.pilot; o('after-row').hidden = year <= T.pilot;
+      const pilot = seats * T.per; o('pilot').textContent = usd(pilot);
+      o('after').textContent = usd(year - pilot);
       f.querySelectorAll('[data-set]').forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.set) === seats)));
     };
     f.addEventListener('click', (e) => {
@@ -127,7 +126,7 @@ export function teamsBody({ b, blocks = '', arrow = '', built = [], building = [
   const S = TEAM_SOURCES;
   const faq = [
     ['Does it read our developers\' agent sessions?', 'No. Team knowledge comes from git history you already have and from what a developer chooses to share, after they review it. Nothing is captured silently, and the manager view never reads a session.'],
-    ['How does the pilot work?', `${T.pilotDays} days on your team with a full Teams license, ${usd(T.pilotUsd)}, invoiced by email and credited to your first year if you stay. Below about ${Math.ceil(T.pilotUsd / (T.annualPerSeatUsd * 12))} developers a year of Teams costs less than the pilot, so smaller teams should join the waitlist and start monthly.`],
+    ['How does the pilot work?', `${T.pilotDays} days on your team with a full Teams license, at your team's own monthly price: ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, ${usd(teamsPilotUsd(10))} for 10. Invoiced by email and credited to your first year if you stay, so the pilot never costs more than Teams itself.`],
     ['Can we buy it today without a pilot?', 'Not yet. Self-serve checkout is a waitlist while we wire payment; joining is free and no payment is collected.'],
     ['Where do our skills live?', 'In a vault with roles and a hash-chained audit log. You can run it on your own server with <code>skillhawk serve</code>.'],
     ['What is not built yet?', 'Single sign-on, an admin web app, and policy for Cursor and Amp. Alerts when an installed MCP server or skill changes, and an exported audit trail of agent actions, are in progress.'],
@@ -145,7 +144,7 @@ ${nav(b, 'teams')}
       <h1 id="tm-h" class="lines"><span class="line"><span data-load style="--d:40ms">One policy.</span></span><span class="line"><span data-load style="--d:100ms">Every agent.</span></span><span class="line"><span data-load style="--d:160ms">Knowledge that stays.</span></span></h1>
       <p class="lead" data-load style="--d:300ms">One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine, with proof it held. When someone leaves, what only they knew stays, from git history and opt-in sharing, never from their agent sessions.</p>
       <p class="pp-act" data-load style="--d:380ms"><a class="hm-btn pp-buy" href="${PILOT_MAIL}">Start a ${T.pilotDays}-day pilot${arrow}</a></p>
-      <p class="cmd-note" data-load style="--d:440ms">${usd(T.pilotUsd)}, invoiced by email and credited to your first year. Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.</p>
+      <p class="cmd-note" data-load style="--d:440ms">One month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, invoiced by email and credited to your first year. Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.</p>
     </div>
     <div class="hero-receipt" data-load style="--d:200ms">
       ${teamsCalc('tc-t')}
@@ -203,7 +202,7 @@ ${nav(b, 'teams')}
   <div class="wrap">
     <div class="band-top"><div class="say">
       <h2 id="band-h" class="h-sub">Start a ${T.pilotDays}-day pilot</h2>
-      <p>${usd(T.pilotUsd)}, credited to your first year. Tell us your team size and what the pilot should prove.</p>
+      <p>One month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))}, credited to your first year. Tell us your team size and what the pilot should prove.</p>
     </div></div>
     <a class="join" href="${PILOT_MAIL}" aria-label="Start a ${T.pilotDays}-day pilot by email"><span>Start${arrow}</span></a>
   </div>

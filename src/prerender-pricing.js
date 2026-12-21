@@ -104,7 +104,7 @@ ${siteNav(b, 'pricing')}
     <div class="tm-price-say">
       <h2 id="tp-h" data-reveal>Teams: $${PREORDERS.teams.perSeatUsd} a developer.</h2>
       <p data-reveal style="--i:1">One policy for every coding agent, team knowledge that survives people leaving, and proof it held. $${PREORDERS.teams.annualPerSeatUsd} a developer billed yearly, ${PREORDERS.teams.minSeats} developers minimum. Add developers and the bill shows what your team pays.</p>
-      <p data-reveal style="--i:2">Start with a ${PREORDERS.teams.pilotDays}-day pilot for $${PREORDERS.teams.pilotUsd.toLocaleString('en-US')}, invoiced by email and credited to your first year. Self-serve checkout is a free waitlist.</p>
+      <p data-reveal style="--i:2">Start with a ${PREORDERS.teams.pilotDays}-day pilot at your team's monthly price, from $${PREORDERS.teams.minSeats * PREORDERS.teams.perSeatUsd} for ${PREORDERS.teams.minSeats} developers, invoiced by email and credited to your first year. Self-serve checkout is a free waitlist.</p>
       <p class="tm-links" data-reveal style="--i:3"><a class="hm-btn" href="${b}teams/">See Teams</a><a class="link" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20pilot">Start a pilot</a></p>
     </div>
     <div class="tm-field">${teamsCalc('tc-p')}</div>

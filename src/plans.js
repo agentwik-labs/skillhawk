@@ -16,8 +16,16 @@ export const PREORDERS = {
   watch: { id: 'watch', name: 'Autopilot', monthlyUsd: 19, yearlyUsd: 190, foundingUsd: 9, foundingLimit: 100 },
   // Teams on the site (2026-12-21): per developer; a waitlist while payment is wired. Priced next to GitHub/Snyk/Semgrep
   // security tools (they charge $19-40 a committer), since Teams covers four agents, the skill vault and offboarding.
-  teams: { id: 'teams', name: 'Teams', perSeatUsd: 30, annualPerSeatUsd: 25, minSeats: 5, pilotUsd: 2500, pilotDays: 30 },
+  // Pilot (2026-12-21): 30 days at the team's own monthly price, credited to the first year, so it never costs more
+  // than a year of Teams (a flat $2,500 did for teams under about 9 developers).
+  teams: { id: 'teams', name: 'Teams', perSeatUsd: 30, annualPerSeatUsd: 25, minSeats: 5, pilotDays: 30 },
 };
+
+/** The Teams pilot price: one month of the team's seats at the monthly price, at least the minimum seats. */
+export function teamsPilotUsd(seats) {
+  const t = PREORDERS.teams;
+  return Math.max(t.minSeats, Math.round(Number(seats) || t.minSeats)) * t.perSeatUsd;
+}
 
 /**
  * Server-side features and the lowest plan that includes each. Local CLI commands are never gated, and neither is

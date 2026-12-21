@@ -350,7 +350,7 @@ const ROADMAP = ['Leak-watch crawler', 'Stronger collusion resistance (merged co
 // Free and Pro prices mirror src/plans.js PLANS; test/pricing.test.js keeps them equal. Teams are by inquiry for now.
 const PRICING = {
   heading: 'Free now. Autopilot $9, Teams $30.',
-  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. Teams is not on sale yet as self-serve checkout: the waitlist is free and no payment is collected. Teams: $30 per developer a month, or $25 billed yearly; 5 seats minimum. Want it now? A $2,500 30-day pilot, arranged by email and credited toward your first year. Larger teams and enterprise (SSO, custom terms): talk to sales.',
+  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. Teams is not on sale yet as self-serve checkout: the waitlist is free and no payment is collected. Teams: $30 per developer a month, or $25 billed yearly; 5 seats minimum. Want it now? A 30-day pilot at your team\'s monthly price (from $150 for 5 developers), arranged by email and credited toward your first year. Larger teams and enterprise (SSO, custom terms): talk to sales.',
   plans: [
     { id: 'free', name: 'Free', monthlyUsd: 0, seats: 1, extraSeatUsd: null, price: '$0', per: 'MIT licensed',
       blurb: 'Open source (MIT). Runs on your machine when you run it. No account, no key.',
@@ -360,7 +360,7 @@ const PRICING = {
       blurb: 'The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; everything is logged and can be undone.',
       items: ['Morning brief: what it did, what needs you', 'Warning when a scheduled agent starts billing an API key; stop a runaway job (opt-in)', 'Usage paced against your limits; jobs wait for the reset', 'Unsaved agent work snapshotted every night', 'Stuck sessions pushed to your phone', 'Daily codebase health, with an alert when it drops', '30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back'],
       cta: { label: 'Get Autopilot, $9 a month', preorder: 'watch' } },
-    { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 30, monthlyUsd: null, seats: 5, extraSeatUsd: null, price: '$30', per: 'per developer a month, $25 billed yearly. 5 seats minimum; a $2,500 30-day pilot credited to your first year',
+    { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 30, monthlyUsd: null, seats: 5, extraSeatUsd: null, price: '$30', per: 'per developer a month, $25 billed yearly. 5 seats minimum; a 30-day pilot at your monthly price (from $150), credited to your first year',
       blurb: 'Waitlist. One policy for every coding agent, team knowledge that survives people leaving, and proof it held. Mostly built; we email you when payment is wired.',
       items: ['Built: one policy for Claude Code, Codex, Gemini CLI and GitHub Copilot, checked for drift on each developer\'s machine', 'Built: team knowledge from git history and opt-in sharing, so context is not lost when someone leaves (never from agent sessions)', 'Built: company skill vault with roles, versions and audit log', 'Built: offboarding, exit interviews and leak tracing', 'Building: alerts when an installed MCP server or skill changes', 'Building: an audit trail of agent actions, exported as evidence (metadata only, never session content)'],
       cta: { label: 'Join the Teams waitlist', href: 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20' } },
@@ -853,7 +853,7 @@ ${homeBand(paid)}
 
 <footer class="hm-foot">
   <div class="wrap">
-    <p class="teams"><strong>Teams:</strong> $30 per developer a month ($25 yearly), five seats minimum; a $2,500 30-day pilot credited to your first year. <a class="link" href="teams/">See Teams and price your team</a>.</p>
+    <p class="teams"><strong>Teams:</strong> $30 per developer a month ($25 yearly), five seats minimum; a 30-day pilot at your team's monthly price (from $150), credited to your first year. <a class="link" href="teams/">See Teams and price your team</a>.</p>
     <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS}</svg>
     <div class="foot-links">
       <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="teams/">Teams</a><a href="pricing/">Pricing</a><a href="#/browse">Library</a></div>

@@ -42,7 +42,8 @@ test('Teams card matches src/plans.js PREORDERS.teams and says what is built and
   assert.equal(t.price, `$${P.perSeatUsd}`);
   assert.match(t.per, new RegExp(`\\$${P.annualPerSeatUsd} billed yearly`));
   assert.match(t.per, new RegExp(`${P.minSeats} seats minimum`));
-  assert.match(PRICING.note, new RegExp(`\\$${P.pilotUsd.toLocaleString('en-US')} .*${P.pilotDays}-day pilot`), 'the pilot is stated');
+  assert.match(PRICING.note, new RegExp(`${P.pilotDays}-day pilot at your team's monthly price \\(from \\$${P.minSeats * P.perSeatUsd} for ${P.minSeats} developers\\)`), 'the pilot is stated, at the plans.js price');
+  assert.doesNotMatch(JSON.stringify(PRICING), /2,500/, 'the old flat pilot price is gone');
   assert.ok(t.items.every((i) => /^(Built|Building): /.test(i)), 'every Teams item says Built or Building');
   assert.match(t.cta.href, /^mailto:hello@skillhawk\.ai\?subject=Skillhawk%20Teams%20waitlist/);
 });

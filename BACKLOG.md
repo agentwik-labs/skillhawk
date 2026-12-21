@@ -68,5 +68,5 @@ Shipped since this list was written: offboarding report (`skillhawk offboard`, s
 | X8 | Governance pack: SOC 2 / ISO 42001 / EU AI Act evidence export (`skillhawk governance export`) | govern | [x] |
 | X9 | Skillhawk Verified badge: SVG badge with grade, lift and security for READMEs (`skillhawk badge`) | portable | [x] |
 | X10 | Write once, run everywhere: compile a skill to Claude, Codex AGENTS.md, Cursor rules, Copilot, Gemini with per-target checks (`skillhawk compile`) | portable | [x] |
-| X11 | Plans and seats: Free, Pro $20 (1 seat), Team $100 (5 seats, +$20 each), Enterprise; feature gates and pilot billing (src/plans.js, [docs/plans-and-seats.md](docs/plans-and-seats.md)) | govern | [x] |
+| X11 | Plans and seats: Free, Pro $20 (1 seat), Team (5 seats, prices as of 2026-12-21: $150, +$30 each, matching public Teams at $30 a developer), Enterprise; feature gates and pilot billing (src/plans.js, [docs/plans-and-seats.md](docs/plans-and-seats.md)) | govern | [x] |
 | X12 | Launch readiness (2026-11-17 review): Docker serves only; plan/billing hidden from outsiders; export + delete on any status; Stripe portal; trusted-proxy client IP; rate limit; SIGTERM; Teams by inquiry, Pro-only checkout | govern | [x] |
