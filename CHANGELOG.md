@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.5 (2026-12-21)
+
+- **Teams can be bought online** once the Stripe links are in `web/config.js`; until then the site still says waitlist and pilot.
+- Teams subscription keys renew themselves near their end date (`skillhawk license renew` does it now). The request sends the license key and nothing else; keys issued by hand never call the server.
+- README: setup for Claude Code, Codex, Gemini CLI, Cursor, VS Code, Copilot CLI, Claude Desktop and any other MCP client.
+- skillhawk.ai: terms, refunds and privacy pages; the Autopilot page says which features you turn on in setup.
+
 ## 0.9.4 (2026-12-21)
 
 - **New: `skillhawk context`.** Shows what your setup (plugins, skills, MCP servers, CLAUDE.md) adds to every Claude Code request and which parts your logs show you never use. `--measure` splits it exactly with one-word requests; `--fix` turns off plugins you never use (a plugin you use is never touched); `--undo` puts it back. Measured on our own machine: 675 fewer tokens on every request after `--fix`, 13.9M tokens a month.

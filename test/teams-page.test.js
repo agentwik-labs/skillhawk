@@ -39,3 +39,10 @@ test('Teams page: calculator, honest status, every cost figure sourced, Teams in
   for (const s of Object.values(TEAM_SOURCES)) assert.ok(html.includes(s.url), `${s.label} is linked`);
   assert.doesNotMatch(html, /\$\d[\d,]*\s*value/i, 'no invented "value" prices');
 });
+
+test('Teams page sells when it has Stripe links: the button follows the billing choice, and no waitlist is left', () => {
+  const html = teamsBody({ b: '../', buy: { monthly: 'https://buy.stripe.com/m', yearly: 'https://buy.stripe.com/y' }, built: ['x'], building: [], groups: [] });
+  assert.match(html, /data-buy data-monthly="https:\/\/buy\.stripe\.com\/m" data-yearly="https:\/\/buy\.stripe\.com\/y"/);
+  assert.doesNotMatch(html, /waitlist/i);
+  assert.match(html, /start with a 30-day pilot/);
+});

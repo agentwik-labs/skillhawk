@@ -100,7 +100,7 @@ Connecting agents over MCP
                                                  each response marked and audit-logged, revocable mid-session
 
 Teams (paid: needs a license key; skillhawk license activate <key>, or SKILLHAWK_LICENSE)
-  license [status | activate <key> | remove]     Show or set this machine's Teams license
+  license [status | activate <key> | renew | remove]  Show or set this machine's Teams license
   The company vault (serve, org, token, audit), streaming, offboarding, leak tracing and governance are Teams.
   revoke and offboard keep working on an expired key, so you can always cut a leaver's access.
 
@@ -318,7 +318,7 @@ export async function main(argv) {
   if (!cmds[cmd]) throw new Error(`unknown command "${cmd}". Run skillhawk help.`);
   const gate = (cmd === 'connect' || cmd === 'mcp') && flags.stream ? 'stream' : cmd === 'evidence' && args[0] === 'verify' ? null : cmd;
   const lic = await import('./license.js');
-  if (gate && lic.GATED[gate]) lic.requireTeams(gate);
+  if (gate && lic.GATED[gate]) { await lic.renewIfDue(); lic.requireTeams(gate); }
   await cmds[cmd](args, flags);
   connectHint(cmd, flags);
 }

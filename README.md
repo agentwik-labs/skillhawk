@@ -33,6 +33,110 @@ launchd and systemd jobs, scheduled GitHub workflows and sessions still working 
 variable names, never values.
 </details>
 
+## Add Skillhawk to your AI tool
+
+Run one command, restart the tool, then ask it: *"Use skillhawk to check which agents bill an API key."*
+You need Node.js 20 or newer. There is no account and no key, and the server runs on your machine.
+
+| Tool | Run this | Where it goes |
+|---|---|---|
+| [Claude Code](#claude-code) | `npx skillhawk connect claude --write` | your user settings, all projects |
+| [Codex](#codex) (CLI and IDE extension) | `npx skillhawk connect codex --write` | `~/.codex/config.toml` |
+| [Gemini CLI](#gemini-cli) | `npx skillhawk connect gemini --write` | `~/.gemini/settings.json` |
+| [Cursor](#cursor) | `npx skillhawk connect cursor --write` | `.cursor/mcp.json` in this project |
+| [VS Code with GitHub Copilot](#vs-code-with-github-copilot) | `npx skillhawk connect vscode --write` | `.vscode/mcp.json` in this project |
+| [GitHub Copilot CLI](#github-copilot-cli) | `copilot mcp add skillhawk -- npx -y skillhawk mcp` | `~/.copilot/mcp-config.json` |
+| [Claude Desktop](#claude-desktop) | `npx skillhawk connect claude-desktop --write` | `claude_desktop_config.json` |
+| [Anything else that speaks MCP](#any-other-mcp-client) | start `npx -y skillhawk mcp` | its MCP settings |
+
+Leave out `--write` to see the change without making it.
+
+### Claude Code
+
+The plugin is the fullest setup: the MCP server, the commands `/skillhawk:billing`, `/skillhawk:review-skills` and
+`/skillhawk:secure`, and a line at session start only when a scheduled agent or your shell is set to bill an API key.
+Type this in Claude Code:
+
+```
+/plugin install skillhawk --marketplace agentwik-labs/skillhawk
+```
+
+For the MCP server alone:
+
+```sh
+claude mcp add --scope user skillhawk -- npx -y skillhawk mcp
+```
+
+Use the plugin or the server, not both. Check it with `/mcp`.
+
+### Codex
+
+```sh
+codex mcp add skillhawk -- npx -y skillhawk mcp
+```
+
+Or add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.skillhawk]
+command = "npx"
+args = ["-y", "skillhawk", "mcp"]
+```
+
+Check it with `/mcp` in Codex.
+
+### Gemini CLI
+
+Add this to `~/.gemini/settings.json`, or to `.gemini/settings.json` for one project:
+
+```json
+{ "mcpServers": { "skillhawk": { "command": "npx", "args": ["-y", "skillhawk", "mcp"] } } }
+```
+
+Check it with `/mcp` in Gemini CLI.
+
+### Cursor
+
+Add this to `.cursor/mcp.json` in your project:
+
+```json
+{ "mcpServers": { "skillhawk": { "command": "npx", "args": ["-y", "skillhawk", "mcp"] } } }
+```
+
+### VS Code with GitHub Copilot
+
+Add this to `.vscode/mcp.json`. The top key is `servers`, not `mcpServers`:
+
+```json
+{ "servers": { "skillhawk": { "type": "stdio", "command": "npx", "args": ["-y", "skillhawk", "mcp"] } } }
+```
+
+### GitHub Copilot CLI
+
+It does not read `.vscode/mcp.json`, so add it separately:
+
+```sh
+copilot mcp add skillhawk -- npx -y skillhawk mcp
+```
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (on a Mac, in `~/Library/Application Support/Claude/`), then restart the app:
+
+```json
+{ "mcpServers": { "skillhawk": { "command": "npx", "args": ["-y", "skillhawk", "mcp"] } } }
+```
+
+### Any other MCP client
+
+Add a local (stdio) server with the command `npx` and the arguments `-y skillhawk mcp`.
+
+**What your agent gets:** `check_agents`, `review_skill`, `secure_scan`, `compile_skill`, `map_query` and
+`skill_section`. Only the ones that work in the current folder are listed.
+
+**If it does not show up:** restart the tool, check `node --version` is 20 or newer, and run `npx -y skillhawk mcp` in a
+terminal. It should wait silently for input; anything it prints is the problem.
+
 ## More checks
 
 The same CLI also checks agent skills: grades every `SKILL.md` A-F, scans skills and MCP configs for security problems,
@@ -72,7 +176,7 @@ Turn on the done gate for a project in `.claude/settings.json` (it runs the test
 { "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "npx -y skillhawk done --hook" } ] } ] } }
 ```
 Skillhawk Autopilot (paid) runs all of it for you: per problem you choose once whether it tells you, prepares the fix
-or does it, and every action is logged with an undo.
+or does it, and every action is logged, with an undo where one is possible.
 
 **Learn over time:** `npx skillhawk brain init` sets up a Second Brain by asking you, not by guessing: what goes in
 (your agent sessions, this repo's docs, git history, any folders of notes, an Obsidian vault, meeting notes,
@@ -89,12 +193,7 @@ pay-per-token key without your say-so), and installs it only after it passes gra
 and nothing is uploaded. Only the commands that call a model, a registry or an import source use the network.
 Node.js 20 or newer.
 
-**In Claude Code, as a plugin:** `/plugin install skillhawk --marketplace agentwik-labs/skillhawk` adds the MCP server,
-the `/skillhawk:billing`, `/skillhawk:review-skills` and `/skillhawk:secure` commands, and a session-start line that
-speaks only when a scheduled agent or your shell is set to bill an API key.
-
-**Use it where you work:** `npx skillhawk connect <claude|codex|cursor|vscode|gemini|claude-desktop> --write` adds the
-MCP server to your agent ([setup for each tool](https://skillhawk.ai/install/)). Listed on
+**Use it inside your AI tool:** see [Add Skillhawk to your AI tool](#add-skillhawk-to-your-ai-tool). Listed on
 [npm](https://www.npmjs.com/package/skillhawk), the
 [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.agentwik-labs/skillhawk)
 (`io.github.agentwik-labs/skillhawk`) and [Glama](https://glama.ai/mcp/servers/agentwik-labs/skillhawk).
@@ -221,9 +320,10 @@ commands: `/mcp__skillhawk__billing`, `/mcp__skillhawk__review-skills` and `/mcp
 machine over stdio; nothing is sent anywhere.
 
 ```sh
-claude mcp add --scope user skillhawk -- npx -y skillhawk mcp   # or: npx skillhawk connect claude --write
-npx skillhawk connect codex|cursor|vscode|gemini|claude-desktop  # prints the config for that agent
+npx skillhawk connect <claude|codex|gemini|cursor|vscode|claude-desktop> --write
 ```
+
+Steps for each tool: [Add Skillhawk to your AI tool](#add-skillhawk-to-your-ai-tool).
 
 **MCP, with a registry:** once a registry is configured (`skillhawk login`), the same server also lets the agent
 search everything your token can see and pull in a skill when a task calls for it:
@@ -254,7 +354,7 @@ and a CI check. No server needed: `skillhawk install ./skills/* --agent all` ins
 The company vault, offboarding (`revoke`, `offboard`), `exit-interview`, team knowledge (`knowledge risk`,
 `knowledge share`), leak tracing (`mark`, `trace`), `governance`, `evidence` and streaming need a Teams license key:
 [skillhawk.ai/teams](https://skillhawk.ai/teams/).
-Everything else in Skillhawk is free. `revoke` and `offboard` keep working on an expired key.
+Everything else in Skillhawk is free. A subscription key renews itself; that request sends the key and nothing else. `revoke` and `offboard` keep working on an expired key.
 
 **Team knowledge, so context is not lost when someone leaves.** `skillhawk knowledge risk <repo>` reads your git
 history (which you already own) and reports the areas only one person has ever touched, so a manager sees where

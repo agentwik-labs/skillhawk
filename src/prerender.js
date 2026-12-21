@@ -10,6 +10,7 @@ import { combine, renderHtml } from './checkup.js';
 import { LEARN } from './prerender-content.js';
 import { pricingBody } from './prerender-pricing.js';
 import { teamsBody } from './prerender-teams.js';
+import { LEGAL, LEGAL_UPDATED } from './legal.js';
 
 export const DEFAULT_SITE_URL = 'https://skillhawk.ai';
 // Cloudflare Web Analytics (cookieless, anonymous counts) for the public skillhawk.ai build only. Self-hosted exports
@@ -37,13 +38,23 @@ const CONTENT_SIGNAL = 'Content-Signal: search=yes, ai-input=yes, ai-train=yes';
 const AGENT_SKILLS = [{ name: 'skillhawk', dir: fileURLToPath(new URL('../skills/skillhawk/', import.meta.url)) }];
 
 /** Read the landing's journey data out of web/app.js so the static text and the app never disagree. */
-export function loadJourney(webDir) {
+export function loadJourney(webDir, config = loadConfig(webDir)) {
   const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
   const a = src.indexOf('const FREE');
   const b = src.indexOf('\n// ---- end of landing data');
   if (a < 0 || b < 0) throw new Error('prerender: cannot find the landing data in web/app.js');
-  return new Function(`${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH, HOME_HERO: typeof HOME_HERO === 'undefined' ? '' : HOME_HERO };`)();
+  return new Function('window', `${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH, HOME_HERO: typeof HOME_HERO === 'undefined' ? '' : HOME_HERO };`)({ SKILLYARD_CONFIG: config });
 }
+
+/** web/config.js as data. */
+export function loadConfig(webDir) {
+  const win = {};
+  new Function('window', fs.readFileSync(path.join(webDir, 'config.js'), 'utf8'))(win);
+  return win.SKILLYARD_CONFIG || {};
+}
+
+/** The Teams Payment Links, or null while Teams cannot be bought. */
+const teamsLinks = (webDir) => { const p = loadConfig(webDir).preorder || {}; return p.teamsMonthly ? { monthly: p.teamsMonthly, yearly: p.teamsYearly } : null; };
 
 function allTools({ JOURNEY, PROTECT }) {
   const list = [];
@@ -93,11 +104,11 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
       <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a><a href="${b}audit/">Team checkup</a></div>
       <div class="col"><b>Learn</b><a href="${b}learn/">Answers</a><a href="${b}proof/">Proof</a><a href="${b}install/">Install</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${LISTINGS.npm}">npm</a><a href="${LISTINGS.glama}">Glama</a></div>
-      <div class="contact"><b>Contact</b><a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a><span>Runs locally. No account needed for the free checks.</span></div>
+      <div class="contact"><b>Contact</b><a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a><a href="${b}terms/">Terms and refunds</a><a href="${b}privacy/">Privacy</a></div>
     </div>
   </div>
 </footer></div>`;
-  const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">All commands</a> · <a href="${b}pricing/">Pricing</a> · <a href="${b}audit/">Team checkup</a> · <a href="${b}skills/">Library</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
+  const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">All commands</a> · <a href="${b}pricing/">Pricing</a> · <a href="${b}audit/">Team checkup</a> · <a href="${b}skills/">Library</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}terms/">Terms</a> · <a href="${b}privacy/">Privacy</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
 
   const page = ({ p, title, description, body, ld = [], lastmod = today, type = 'article' }) => {
     // Search results show about 60 characters of a title and 155 of a description; cut at a word, never mid-word.
@@ -220,7 +231,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   page({ p: '/tools/', title: 'Skillhawk commands: what your coding agents left behind, and the skills they run', description: 'Every Skillhawk command with what it does, how to run it and real example output.', ld: [crumbs([['Skillhawk', '/'], ['Tools', '/tools/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Tools']])}
     <h1>All Skillhawk commands</h1>
-    <p class="sp-answer">Every command is free, open source and runs on your machine. Autopilot runs the checks for you in the background. The Protect commands (company vault, offboarding, leak tracing) need a Teams license; Teams is a waitlist.</p>
+    <p class="sp-answer">Every command is free, open source and runs on your machine. Autopilot runs the checks for you in the background. The Protect commands (company vault, offboarding, leak tracing) need a <a href="${b}teams/">Teams</a> license.</p>
     <h2>Checks: what your agents left behind</h2><p>Run them one at a time, or all at once with <code>npx skillhawk brief</code>.</p><ul class="sp-grid">${homeChecks.map(([name, what, cmd]) => `<li><b>${esc(name)}</b><p>${esc(what)}</p><p><code>${esc(cmd)}</code></p></li>`).join('')}</ul>
     <h2>Skills: build, check, improve</h2>
     ${[...journey.JOURNEY, journey.PROTECT].map((s) => `<h2>${esc(s.step)}: ${esc(s.h)}</h2><p>${esc(s.promise)}</p><ul class="sp-grid">${tools.filter((t) => t.stepId === s.id).map((t) => `<li><a href="${b}tools/${t.slug}/">${esc(t.name)}</a><p>${esc(t.what)}</p></li>`).join('')}</ul>`).join('\n')}` });
@@ -234,15 +245,15 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     // Listed prices only: nothing is sold through this page (no checkout), so the offers carry no url or availability.
     const offers = P.plans.filter((x) => typeof x.monthlyUsd === 'number').map((x) => ({ '@type': 'Offer', name: x.name, price: String(x.monthlyUsd), priceCurrency: 'USD', description: `${x.price}${perOf(x)}. ${x.blurb} ${P.note}` }));
     const watch = plan('watch');
-    const summary = `Free open-source developer tools.${watch ? ` Autopilot ${watch.price}${perOf(watch)} (on sale; founding price $9 a month for the first 100).` : ''}${team ? ` Teams ${team.price} ${team.per} (waitlist).` : ''}`;
+    const summary = `Free open-source developer tools.${watch ? ` Autopilot ${watch.price}${perOf(watch)} (on sale; founding price $9 a month for the first 100).` : ''}${team ? ` Teams ${team.price} ${team.per} ${team.onSale ? '(on sale)' : '(waitlist)'}.` : ''}`;
     page({ p: '/pricing/', title: 'Skillhawk pricing: free checks today, Autopilot from $9 a month', description: `${summary} ${P.note}`,
       ld: [crumbs([['Skillhawk', '/'], ['Pricing', '/pricing/']]), { '@context': 'https://schema.org', '@type': 'Product', name: 'Skillhawk', description: 'Build, check and protect your company\'s AI agent skills.', offers }],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Pricing']])}
     <h1>${esc(P.heading || 'Skillhawk pricing')}</h1>
-    <p class="sp-answer">The checks are free and open source, and run on your machine. Autopilot runs them for you in the background: $9 a month for the first 100 buyers, kept while you stay subscribed, then $19 a month or $190 a year. Cancel any time. Teams is a waitlist: $30 per developer a month.</p>
+    <p class="sp-answer">The checks are free and open source, and run on your machine. Autopilot runs them for you in the background: $9 a month for the first 100 buyers, kept while you stay subscribed, then $19 a month or $190 a year. Cancel any time. Teams${team?.onSale ? ' is' : ' is a waitlist:'} $30 per developer a month.</p>
     <p><a class="sp-cta" href="${b}#/?s=pilot">Get Autopilot, $9 a month</a></p>
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
-    <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}teams/">Teams: start a pilot or join the waitlist</a></p>` });
+    <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}teams/">Teams: ${team?.onSale ? 'buy it or start a pilot' : 'start a pilot or join the waitlist'}</a></p>` });
     texts['/pricing/'] = `Pricing\n${P.plans.map((x) => `${x.name}: ${x.price}${perOf(x)}. ${x.blurb} ${x.items.join('; ')}.`).join('\n')}\n${P.note}`;
     // The pricing page is drawn in the home page's language (home.css + pricing.css), not the plain text-page shell.
     {
@@ -251,7 +262,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
       const ARROW_SVG = grab('ARROW', '\nconst BLOCKS'); const BLOCKS_SVG = grab('BLOCKS', ';\n') ;
       const cfgSrc = fs.readFileSync(path.join(webDir, 'config.js'), 'utf8');
       const link = (k) => (new RegExp(`${k}: '([^']+)'`).exec(cfgSrc) || [])[1];
-      const links = { founding: link('watch'), monthly: link('watchMonthly'), yearly: link('watchYearly') };
+      const links = { founding: link('watch'), monthly: link('watchMonthly'), yearly: link('watchYearly'), teamsMonthly: link('teamsMonthly'), teamsYearly: link('teamsYearly') };
       if (links.founding) {
         const f = path.join(out, 'pricing', 'index.html');
         let html = fs.readFileSync(f, 'utf8');
@@ -262,6 +273,16 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     }
   }
 
+  // ---- terms and privacy -----------------------------------------------------------------------------------------
+  for (const d of LEGAL) {
+    page({ p: d.path, title: `${d.title} | Skillhawk`, description: d.description, lastmod: LEGAL_UPDATED,
+      ld: [crumbs([['Skillhawk', '/'], [d.title, d.path]])],
+      body: (b) => `${trail(b, [['Skillhawk', ''], [d.title]])}
+    <h1>${esc(d.title)}</h1>
+    <p class="sp-meta">Last updated ${LEGAL_UPDATED}</p>
+    ${d.sections.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((x) => (Array.isArray(x) ? `<ul>${x.map((i) => `<li>${i}</li>`).join('')}</ul>` : `<p>${x}</p>`)).join('')}`).join('\n')}` });
+  }
+
   // ---- teams: the Teams page, in the home page's language, with the seat calculator ------------------------------
   if (P && journey.PROTECT) {
     const team = P.plans.find((x) => x.id === 'team');
@@ -269,7 +290,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const built = (team?.items || []).filter((x) => x.startsWith('Built: ')).map((x) => strip(x, 'Built'));
     const building = (team?.items || []).filter((x) => x.startsWith('Building: ')).map((x) => strip(x, 'Building'));
     const groups = journey.PROTECT.groups.map((g) => ({ name: g.name, tools: g.tools.filter((t) => !/Not offered/.test(t.note || '')) }));
-    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent, knowledge that stays', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, with proof it held, and team knowledge that stays when someone leaves. 30-day pilot or free waitlist.`,
+    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent, knowledge that stays', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, with proof it held, and team knowledge that stays when someone leaves. ${team?.onSale ? 'Buy it online or start with a 30-day pilot.' : '30-day pilot or free waitlist.'}`,
       ld: [crumbs([['Skillhawk', '/'], ['Teams', '/teams/']])],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Teams']])}
     <h1>Skillhawk Teams</h1>
@@ -281,7 +302,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const f = path.join(out, 'teams', 'index.html');
     let html = fs.readFileSync(f, 'utf8');
     html = html.replace(/<link rel="stylesheet" href="\.\.\/style\.css">\n  <link rel="stylesheet" href="\.\.\/landing\.css">\n  <link rel="stylesheet" href="\.\.\/static\.css">/, '<link rel="preconnect" href="https://fonts.googleapis.com">\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="../home.css">\n  <link rel="stylesheet" href="../pricing.css">')
-      .replace(/<body class="sp">[\s\S]*<\/body>/, () => `<body class="hp">\n${teamsBody({ b: '../', blocks: grab('BLOCKS', ';\n'), arrow: grab('ARROW', '\nconst BLOCKS'), built, building, groups })}\n</body>`);
+      .replace(/<body class="sp">[\s\S]*<\/body>/, () => `<body class="hp">\n${teamsBody({ b: '../', buy: teamsLinks(webDir), blocks: grab('BLOCKS', ';\n'), arrow: grab('ARROW', '\nconst BLOCKS'), built, building, groups })}\n</body>`);
     fs.writeFileSync(f, html);
   }
 

@@ -27,7 +27,7 @@ export function teamsBill(seats, yearly = false) {
   return { seats: n, per, month, year, pilot, afterPilot: year - pilot, yearlySaves: n * (T.perSeatUsd - T.annualPerSeatUsd) * 12 };
 }
 
-export function teamsCalc(id = 'tc', seats = 10) {
+export function teamsCalc(id = 'tc', seats = 10, buy = null) {
   const b = teamsBill(seats);
   return `<form class="receipt tc" data-ui data-tc id="${id}" aria-labelledby="${id}-t">
         <div class="rc-head">
@@ -52,7 +52,9 @@ export function teamsCalc(id = 'tc', seats = 10) {
           <p class="rc-row tc-pilot"><span>${T.pilotDays}-day pilot, credited to that year</span><span data-o="pilot">${usd(b.pilot)}</span></p>
           <p class="rc-row" data-o="after-row"><span>Rest of the first year</span><span data-o="after">${usd(b.afterPilot)}</span></p>
         </div>
-        <p class="rc-foot">Compare: replacing one employee costs half to two times their salary (<a class="rc-src" href="${TEAM_SOURCES.turnover.url}">${TEAM_SOURCES.turnover.label}</a>).</p>
+        <p class="rc-foot">Compare: replacing one employee costs half to two times their salary (<a class="rc-src" href="${TEAM_SOURCES.turnover.url}">${TEAM_SOURCES.turnover.label}</a>).</p>${buy ? `
+        <p class="pp-act"><a class="hm-btn" data-buy data-monthly="${esc(buy.monthly)}" data-yearly="${esc(buy.yearly || buy.monthly)}" href="${esc(buy.monthly)}">Get Teams</a></p>
+        <p class="rc-foot">You set the number of developers on the Stripe page. Cancel any time.</p>` : ''}
       </form>`;
 }
 
@@ -67,6 +69,7 @@ export const TEAMS_CALC_SCRIPT = `<script>
       const seats = Math.min(T.max, Math.max(T.min, Math.round(Number(n.value) || T.min)));
       const yearly = f.querySelector('input[name=billing]:checked')?.value === 'yearly';
       const per = yearly ? T.year : T.per; const month = seats * per; const year = month * 12;
+      const buy = f.querySelector('[data-buy]'); if (buy) buy.href = yearly ? buy.dataset.yearly : buy.dataset.monthly;
       o('line').textContent = seats + ' developers \\u00d7 $' + per;
       o('month').textContent = usd(month) + ' a month';
       o('year').textContent = usd(year);
@@ -112,7 +115,7 @@ export function siteFooter(b, blocks) {
       <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}teams/">Teams</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a></div>
       <div class="col"><b>Proof</b><a href="${b}proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${b}install/">Install</a></div>
-      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><span>Runs locally. No account needed for the free checks.</span></div>
+      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="${b}terms/">Terms and refunds</a><a href="${b}privacy/">Privacy</a></div>
     </div>
   </div>
 </footer>`;
@@ -121,13 +124,15 @@ export function siteFooter(b, blocks) {
 /**
  * @param {{ b: string, blocks: string, arrow: string, built: string[], building: string[], groups: {name: string, tools: {name: string, cmd: string, what: string}[]}[] }} o
  */
-export function teamsBody({ b, blocks = '', arrow = '', built = [], building = [], groups = [] }) {
+export function teamsBody({ b, buy = null, blocks = '', arrow = '', built = [], building = [], groups = [] }) {
   const ten = teamsBill(10);
   const S = TEAM_SOURCES;
   const faq = [
     ['Does it read our developers\' agent sessions?', 'No. Team knowledge comes from git history you already have and from what a developer chooses to share, after they review it. Nothing is captured silently, and the manager view never reads a session.'],
     ['How does the pilot work?', `${T.pilotDays} days on your team with a full Teams license, at your team's own monthly price: ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, ${usd(teamsPilotUsd(10))} for 10. Invoiced by email and credited to your first year if you stay, so the pilot never costs more than Teams itself.`],
-    ['Can we buy it today without a pilot?', 'Not yet. Self-serve checkout is a waitlist while we wire payment; joining is free and no payment is collected.'],
+    buy ? ['How do we get our key?', 'It is on the screen as soon as you pay, and we email a copy. Run <code>skillhawk license activate &lt;key&gt;</code>, or set <code>SKILLHAWK_LICENSE</code> on a server. It renews itself while you stay subscribed: near its end date it sends the key, and nothing else, to our license server.']
+      : ['Can we buy it today without a pilot?', 'Not yet. Self-serve checkout is a waitlist while we wire payment; joining is free and no payment is collected.'],
+    ...(buy ? [['Can we add or remove developers later?', 'Yes. Write to <a class="link" href="mailto:help@skillhawk.ai">help@skillhawk.ai</a>. Your key picks up the new number the next time it renews.']] : []),
     ['Where do our skills live?', 'In a vault with roles and a hash-chained audit log. You can run it on your own server with <code>skillhawk serve</code>.'],
     ['What is not built yet?', 'Single sign-on, an admin web app, and policy for Cursor and Amp. Alerts when an installed MCP server or skill changes, and an exported audit trail of agent actions, are in progress.'],
     ['Does it make us compliant?', 'No. The governance export labels your evidence with the SOC 2, ISO 42001 and EU AI Act controls it supports, for your auditor. Skillhawk itself is not certified.'],
@@ -143,11 +148,11 @@ ${nav(b, 'teams')}
       <p class="tm-kicker" data-load style="--d:0ms">Skillhawk Teams</p>
       <h1 id="tm-h" class="lines"><span class="line"><span data-load style="--d:40ms">One policy.</span></span><span class="line"><span data-load style="--d:100ms">Every agent.</span></span><span class="line"><span data-load style="--d:160ms">Knowledge that stays.</span></span></h1>
       <p class="lead" data-load style="--d:300ms">One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine, with proof it held. When someone leaves, what only they knew stays, from git history and opt-in sharing, never from their agent sessions.</p>
-      <p class="pp-act" data-load style="--d:380ms"><a class="hm-btn pp-buy" href="${PILOT_MAIL}">Start a ${T.pilotDays}-day pilot${arrow}</a></p>
-      <p class="cmd-note" data-load style="--d:440ms">One month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, invoiced by email and credited to your first year. Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.</p>
+      <p class="pp-act" data-load style="--d:380ms">${buy ? `<a class="hm-btn pp-buy" href="#tc-t">Price and buy Teams${arrow}</a>` : `<a class="hm-btn pp-buy" href="${PILOT_MAIL}">Start a ${T.pilotDays}-day pilot${arrow}</a>`}</p>
+      <p class="cmd-note" data-load style="--d:440ms">${buy ? `Or <a class="link" href="${PILOT_MAIL}">start with a ${T.pilotDays}-day pilot</a>: one` : 'One'} month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, invoiced by email and credited to your first year.${buy ? '' : ` Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.`}</p>
     </div>
     <div class="hero-receipt" data-load style="--d:200ms">
-      ${teamsCalc('tc-t')}
+      ${teamsCalc('tc-t', 10, buy)}
     </div>
   </div>
 </section>
