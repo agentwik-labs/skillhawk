@@ -238,7 +238,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
       ld: [crumbs([['Skillhawk', '/'], ['Pricing', '/pricing/']]), { '@context': 'https://schema.org', '@type': 'Product', name: 'Skillhawk', description: 'Build, check and protect your company\'s AI agent skills.', offers }],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Pricing']])}
     <h1>${esc(P.heading || 'Skillhawk pricing')}</h1>
-    <p class="sp-answer">The checks are free and open source, and run on your machine. Autopilot runs them for you in the background: $9 a month for the first 100 buyers, kept while you stay subscribed, then $19 a month or $190 a year. Cancel any time. Teams is a waitlist: $10 per developer a month.</p>
+    <p class="sp-answer">The checks are free and open source, and run on your machine. Autopilot runs them for you in the background: $9 a month for the first 100 buyers, kept while you stay subscribed, then $19 a month or $190 a year. Cancel any time. Teams is a waitlist: $30 per developer a month.</p>
     <p><a class="sp-cta" href="${b}#/?s=pilot">Get Autopilot, $9 a month</a></p>
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
     <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });

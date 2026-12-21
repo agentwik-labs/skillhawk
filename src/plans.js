@@ -7,15 +7,16 @@ export const PLANS = {
   free: { id: 'free', name: 'Free', monthlyUsd: 0, includedSeats: 1, extraSeatUsd: null, maxSeats: 1 },
   pro: { id: 'pro', name: 'Pro', monthlyUsd: 20, includedSeats: 1, extraSeatUsd: null, maxSeats: 1 },
   // team: the hosted-vault plan the operator sets with `org plan`; not sold yet. The public Teams price is PREORDERS.teams.
-  team: { id: 'team', name: 'Team', monthlyUsd: 100, includedSeats: 5, extraSeatUsd: 20, maxSeats: 500 },
+  team: { id: 'team', name: 'Team', monthlyUsd: 150, includedSeats: 5, extraSeatUsd: 30, maxSeats: 500 },
   enterprise: { id: 'enterprise', name: 'Enterprise', monthlyUsd: null, includedSeats: null, extraSeatUsd: null, maxSeats: Infinity },
 };
 
 /** Offers on pre-order: priced on the site, not sold or gated by the server yet. */
 export const PREORDERS = {
   watch: { id: 'watch', name: 'Autopilot', monthlyUsd: 19, yearlyUsd: 190, foundingUsd: 9, foundingLimit: 100 },
-  // Teams on the site (2026-11-30): per developer, capped; a waitlist while the cross-agent policy features are built.
-  teams: { id: 'teams', name: 'Teams', perSeatUsd: 10, annualPerSeatUsd: 8, minSeats: 3, capUsd: 99, capSeats: 15 },
+  // Teams on the site (2026-12-21): per developer; a waitlist while payment is wired. Priced next to GitHub/Snyk/Semgrep
+  // security tools (they charge $19-40 a committer), since Teams covers four agents, the skill vault and offboarding.
+  teams: { id: 'teams', name: 'Teams', perSeatUsd: 30, annualPerSeatUsd: 25, minSeats: 5, pilotUsd: 2500, pilotDays: 30 },
 };
 
 /**

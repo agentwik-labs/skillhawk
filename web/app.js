@@ -272,7 +272,7 @@ MEDIUM .mcp.json:3  MCP server "files" runs @example/server-filesystem unpinned
 // every output line comes from a real run on registry/public, examples/, test/fixtures or the seeded demo data
 // (long output shortened, not edited).
 const FREE = 'Free and open source. Runs on your machine.';
-const PILOT = 'Teams ($10 a developer a month, waitlist): the company vault, offboarding and exit interviews need a Teams license.';
+const PILOT = 'Teams ($30 a developer a month, waitlist): the company vault, offboarding, team knowledge and exit interviews need a Teams license.';
 // Watch is built (private repo skillhawk-watch) and not on sale yet. Each row states what the free command does today and what Watch adds.
 const WATCH = { id: 'watch', step: 'Autopilot', h: 'Autopilot: the checks, run for you.', tier: 'Autopilot: $9 a month for the first 100 buyers, then $19. The commands below are free and work today.',
   promise: 'Unattended agents are where surprise bills come from: a scheduled run that picks up an API key, or a loop nobody stops. Today the free command shows which agents run without you and which account each bills. Autopilot ($9 a month for the first 100) runs in the background: it warns when a job starts billing an API key, tracks cost per headless job, can stop one that runs away, and every day checks your codebase health, which lessons stick and what work you keep repeating.',
@@ -349,8 +349,8 @@ const ROADMAP = ['Leak-watch crawler', 'Stronger collusion resistance (merged co
 
 // Free and Pro prices mirror src/plans.js PLANS; test/pricing.test.js keeps them equal. Teams are by inquiry for now.
 const PRICING = {
-  heading: 'Free now. Autopilot $9, Teams $10.',
-  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. Teams is not on sale yet: it is a waitlist and no payment is collected. Teams: $10 per developer a month, or $8 billed yearly; 3 seats minimum; $99 a month covers up to 15 developers; larger teams, talk to us.',
+  heading: 'Free now. Autopilot $9, Teams $30.',
+  note: 'Prices in USD. Autopilot is on sale: founding price $9 a month for the first 100 buyers, kept for as long as you stay subscribed; then $19 a month or $190 a year. Payment is taken by Stripe; cancel any time. Teams is not on sale yet: it is a waitlist and no payment is collected. Teams: $30 per developer a month, or $25 billed yearly; 5 seats minimum. Want to try it first? A $2,500 30-day pilot, credited toward your first year. Larger teams and enterprise (SSO, custom terms): talk to sales.',
   plans: [
     { id: 'free', name: 'Free', monthlyUsd: 0, seats: 1, extraSeatUsd: null, price: '$0', per: 'MIT licensed',
       blurb: 'Open source (MIT). Runs on your machine when you run it. No account, no key.',
@@ -360,9 +360,9 @@ const PRICING = {
       blurb: 'The free checks, run for you in the background on your machine. You choose per problem: tell me, prepare it, or do it; everything is logged and can be undone.',
       items: ['Morning brief: what it did, what needs you', 'Warning when a scheduled agent starts billing an API key; stop a runaway job (opt-in)', 'Usage paced against your limits; jobs wait for the reset', 'Unsaved agent work snapshotted every night', 'Stuck sessions pushed to your phone', 'Daily codebase health, with an alert when it drops', '30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back'],
       cta: { label: 'Get Autopilot, $9 a month', preorder: 'watch' } },
-    { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 10, monthlyUsd: null, seats: 3, extraSeatUsd: null, price: '$10', per: 'per developer a month, $8 billed yearly. 3 seats minimum; $99 a month covers up to 15',
-      blurb: 'Waitlist. One policy for every agent on the team, and proof it held. Part built, part being built; we email you when it is ready.',
-      items: ['Building: one policy for Claude Code and Codex, checked for drift on every machine', 'Building: alerts when an installed MCP server or skill changes', 'Building: an audit trail of agent actions, exported as evidence (metadata only, never session content)', 'Building: done checks in CI for every agent pull request', 'Built: company skill vault with roles, versions and audit log', 'Built: offboarding, exit interviews and leak tracing'],
+    { id: 'team', name: 'Teams', preorder: true, perSeatUsd: 30, monthlyUsd: null, seats: 5, extraSeatUsd: null, price: '$30', per: 'per developer a month, $25 billed yearly. 5 seats minimum; a $2,500 30-day pilot credited to your first year',
+      blurb: 'Waitlist. One policy for every coding agent, team knowledge that survives people leaving, and proof it held. Mostly built; we email you when payment is wired.',
+      items: ['Built: one policy for Claude Code, Codex, Gemini CLI and GitHub Copilot, checked for drift on every machine', 'Built: team knowledge from git history and opt-in sharing, so context is not lost when someone leaves (never from agent sessions)', 'Built: company skill vault with roles, versions and audit log', 'Built: offboarding, exit interviews and leak tracing', 'Building: alerts when an installed MCP server or skill changes', 'Building: an audit trail of agent actions, exported as evidence (metadata only, never session content)'],
       cta: { label: 'Join the Teams waitlist', href: 'mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20' } },
   ],
 };
@@ -927,7 +927,7 @@ ${homeBand(paid)}
 
 <footer class="hm-foot">
   <div class="wrap">
-    <p class="teams"><strong>Teams:</strong> $10 per developer a month ($8 yearly), three seats minimum, $99 a month covers up to 15. Waitlist by email at <a class="link" href="mailto:hello@skillhawk.ai?subject=skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
+    <p class="teams"><strong>Teams:</strong> $30 per developer a month ($25 yearly), five seats minimum; a $2,500 30-day pilot credited to your first year. Waitlist by email at <a class="link" href="mailto:hello@skillhawk.ai?subject=skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
     <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS}</svg>
     <div class="foot-links">
       <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="#/?s=pricing">Pricing</a><a href="#/browse">Library</a></div>
@@ -952,8 +952,8 @@ function viewTeams() {
   <div class="lp" data-landing>
     ${lpNav()}
     <section class="lp-hero v-hero">
-      <h1 class="lp-sentence v-h1">One policy for every agent.</h1>
-      <p class="lp-lede">Skillhawk Teams keeps one set of rules, permissions and skills across Claude Code and Codex on every developer's machine, and shows it held. $10 per developer a month; waitlist while we build it. The company vault, offboarding and exit interviews work today with a Teams license.</p>
+      <h1 class="lp-sentence v-h1">One policy for every agent. Knowledge that outlasts people.</h1>
+      <p class="lp-lede">Skillhawk Teams keeps one set of rules across Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine and shows it held, and keeps a team's context when someone leaves &mdash; from git history and opt-in sharing, never from agent sessions. $30 per developer a month; waitlist while we wire payment. The company vault, offboarding, team knowledge and exit interviews work today with a Teams license.</p>
     </section>
     ${protectSection('vault')}
     ${pricingSection('pricing-teams')}

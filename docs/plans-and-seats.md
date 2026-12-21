@@ -12,7 +12,7 @@ Code: `src/plans.js` (price list, gates), `src/store.js` (seats, plan state, wri
 |---|---|---|---|
 | Free | $0 | local CLI | Every developer tool, on your machine. Hosted orgs on Free get public skills only. |
 | Pro | $20 / month | 1 | Private vault: versions, diffs, rollback, publish checks, signed copies, audit log, lockfile |
-| Team | $100 / month | 5 included, $20 per extra seat | Pro plus streaming over MCP, marked copies, trace, evidence, governance, offboarding and exit interviews. Self-hosting the vault (`serve`, `org`, `token`) needs a Teams license key (`skillhawk license activate <key>` or `SKILLHAWK_LICENSE`), checked offline by the CLI (src/license.js). |
+| Team | $150 / month | 5 included, $30 per extra seat | Pro plus streaming over MCP, marked copies, trace, evidence, governance, offboarding and exit interviews. Self-hosting the vault (`serve`, `org`, `token`) needs a Teams license key (`skillhawk license activate <key>` or `SKILLHAWK_LICENSE`), checked offline by the CLI (src/license.js). |
 | Enterprise | Custom | negotiated | Support for running it on your own servers, security review, SSO (roadmap) |
 
 The price for an extra seat is $20. The owner set the base and Team prices but not this one, so it is open to change.
