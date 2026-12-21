@@ -128,9 +128,9 @@ export function teamsBody({ b, buy = null, blocks = '', arrow = '', built = [], 
   const ten = teamsBill(10);
   const S = TEAM_SOURCES;
   const faq = [
-    ['Does it read our developers\' agent sessions?', 'No. Team knowledge comes from git history you already have and from what a developer chooses to share, after they review it. Nothing is captured silently, and the manager view never reads a session.'],
+    ['Does it read our developers\' agent sessions?', 'No. Team knowledge comes from git history you already have and from what a developer chooses to share, after they review it. Nothing is captured silently, and the manager view never reads a session. The separate radar check reads only the log folders you hand it.'],
     ['How does the pilot work?', `${T.pilotDays} days on your team with a full Teams license, at your team's own monthly price: ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, ${usd(teamsPilotUsd(10))} for 10. Invoiced by email and credited to your first year if you stay, so the pilot never costs more than Teams itself.`],
-    buy ? ['How do we get our key?', 'It is on the screen as soon as you pay, and we email a copy. Run <code>skillhawk license activate &lt;key&gt;</code>, or set <code>SKILLHAWK_LICENSE</code> on a server. It renews itself while you stay subscribed: near its end date it sends the key, and nothing else, to our license server.']
+    buy ? ['How do we get our key?', 'It is on the screen as soon as you pay. Copy it then; if you lose it, write to help@skillhawk.ai and we send it again. Run <code>skillhawk license activate &lt;key&gt;</code>, or set <code>SKILLHAWK_LICENSE</code> on a server. It renews itself while you stay subscribed: near its end date it sends the key, and nothing else, to our license server.']
       : ['Can we buy it today without a pilot?', 'Not yet. Self-serve checkout is a waitlist while we wire payment; joining is free and no payment is collected.'],
     ...(buy ? [['Can we add or remove developers later?', 'Yes. Write to <a class="link" href="mailto:help@skillhawk.ai">help@skillhawk.ai</a>. Your key picks up the new number the next time it renews.']] : []),
     ['Where do our skills live?', 'In a vault with roles and a hash-chained audit log. You can run it on your own server with <code>skillhawk serve</code>.'],
@@ -160,8 +160,8 @@ ${nav(b, 'teams')}
 <section class="sec wrap tm-cost" aria-labelledby="cost-h">
   <h2 id="cost-h" data-reveal>What it costs when nobody is watching.</h2>
   <div class="tiles tm-tiles">
-    <div class="tile lead-tile" data-reveal style="--i:1"><p class="num">$82,314</p><p>one stolen API key, in 48 hours, at a three-person startup. <a class="link" href="${S.stolenKey.url}">${S.stolenKey.label}</a></p></div>
-    <div class="tile" data-reveal style="--i:2"><p class="num">$1,800+</p><p>billed in two days when scheduled jobs picked up an API key. <a class="link" href="${S.scheduled.url}">${S.scheduled.label}</a></p></div>
+    <div class="tile lead-tile" data-reveal style="--i:1"><p class="num">$1,800+</p><p>billed in two days when scheduled coding-agent jobs picked up an API key. <a class="link" href="${S.scheduled.url}">${S.scheduled.label}</a></p></div>
+    <div class="tile" data-reveal style="--i:2"><p class="num">$82,314</p><p>what one stolen API key cost a three-person startup in 48 hours. <a class="link" href="${S.stolenKey.url}">${S.stolenKey.label}</a></p></div>
     <div class="tile" data-reveal style="--i:3"><p class="num">&frac12;&ndash;2&times;</p><p>a year's salary to replace one employee who leaves. <a class="link" href="${S.turnover.url}">${S.turnover.label}</a></p></div>
     <div class="tile dark" data-reveal style="--i:4"><p class="num">9 s</p><p>for an agent with a broad token to delete a production database and its backups. <a class="link" href="${S.deletedDb.url}">${S.deletedDb.label}</a></p></div>
   </div>

@@ -30,12 +30,16 @@ test('landing text is in index.html without JavaScript, and the SPA scripts are 
   // the home receipt is in the static page too: plain checkboxes, and the default total printed for no-JS readers
   assert.match(html, /<input type="checkbox" id="i-cron" checked data-usd="1800">/);
   assert.match(textOf(html), /Tick what you do\. The bill adds up\./);
-  assert.match(textOf(html), /What these cost real people \$84,114/, 'the printed total is the sum of the lines ticked by default');
-  // every dollar line on the receipt links to the case it comes from
+  assert.match(textOf(html), /What these cost real people \$1,800 Keys left in your logs 1/, 'the printed totals match the lines ticked by default');
+  // every dollar figure on the receipt links to the case it comes from, and is a case about coding agents
   const rc = html.slice(html.indexOf('class="rc-lines"'), html.indexOf('data-bill'));
   const lines = rc.split('<li class="rc-line">').slice(1);
   assert.ok(lines.length >= 3);
-  for (const l of lines) { assert.match(l, /data-usd="\d+"/); assert.match(l, /class="rc-src" href="https:\/\//, 'each cost has a source link'); }
+  const priced = lines.filter((l) => /data-usd="\d+"/.test(l));
+  assert.ok(priced.length >= 2);
+  for (const l of priced) assert.match(l, /class="rc-src" href="https:\/\/github\.com\/anthropics\/claude-code\/issues\/\d+"/, 'each dollar figure links to its Claude Code billing report');
+  for (const l of lines.filter((x) => !priced.includes(x))) assert.doesNotMatch(l, /\$\d/, 'a line with no sourced case shows no dollar figure');
+  assert.doesNotMatch(html, /82,314|84,114/, 'the stolen-key figure is not about chats, so it is not on the home bill');
   assert.match(textOf(html), /skillhawk review skills\//);
   assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/base\/">/);
   assert.match(html, /src="app\.js/);

@@ -465,8 +465,8 @@ function copyDir(src, dst) {
   }
 }
 const secretOf = (f) => {
-  const s = f.secret && f.secret !== true ? f.secret : process.env.SKILLYARD_SECRET;
-  if (!s) throw new Error('give --secret <org secret> (or set SKILLYARD_SECRET)');
+  const s = f.secret && f.secret !== true ? f.secret : (process.env.SKILLHAWK_SECRET || process.env.SKILLYARD_SECRET); // the old name still works
+  if (!s) throw new Error('give --secret <org secret> (or set SKILLHAWK_SECRET)');
   return s;
 };
 
