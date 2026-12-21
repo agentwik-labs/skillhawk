@@ -323,3 +323,20 @@
 @media (prefers-reduced-motion: reduce) {
   .hr-home *, .hr-home *::before, .hr-home *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* Watch it run: the launch film on an ink band. Copy takes 4 columns, the film 8; stacked below 1080px. */
+.hr-home .hm-see { background: var(--ink); color: #fff; }
+.hr-home .hm-see .hm-grid { align-items: center; row-gap: 40px; }
+.hr-home .see-copy { grid-column: 1 / span 4; }
+.hr-home .see-copy h2 { max-width: 9ch; }
+.hr-home .see-copy p { margin-top: 24px; max-width: 38ch; color: #fff; }
+.hr-home .see-copy .see-note { margin-top: 16px; font-size: var(--s-small); color: #b9b9b6; }
+.hr-home .see-vid { grid-column: 5 / -1; background: #262626; padding: clamp(8px, 1vw, 14px); }
+.hr-home .see-vid video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fafaf8; }
+@media (max-width: 1080px) {
+  .hr-home .see-copy, .hr-home .see-vid { grid-column: 1 / -1; }
+  .hr-home .see-copy h2 { max-width: none; }
+}
+@media (max-width: 640px) {
+  .hr-home .see-vid { margin-inline: calc(var(--m) * -1); padding: 6px; }
+}

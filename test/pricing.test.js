@@ -17,8 +17,9 @@ test('waitlist cards say so, Autopilot is on sale, and it matches src/plans.js P
   const w = PRICING.plans.find((p) => p.id === 'watch');
   assert.equal(w.monthlyUsd, PREORDERS.watch.monthlyUsd);
   assert.equal(w.yearlyUsd, PREORDERS.watch.yearlyUsd);
-  assert.equal(w.price, `$${PREORDERS.watch.monthlyUsd}`);
-  assert.match(w.per, new RegExp(`\\$${PREORDERS.watch.yearlyUsd} a year`));
+  // The card leads with what a buyer pays today (the founding price) and states the regular price after it.
+  assert.equal(w.price, `$${PREORDERS.watch.foundingUsd}`);
+  assert.match(w.per, new RegExp(`\\$${PREORDERS.watch.monthlyUsd} a month or \\$${PREORDERS.watch.yearlyUsd} a year`));
   for (const p of PRICING.plans.filter((x) => x.preorder)) assert.match(p.blurb, /^Waitlist\./, `${p.id} says waitlist`);
   assert.match(PRICING.note, /Teams is not on sale yet/);
   assert.equal(w.onSale, true);
