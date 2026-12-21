@@ -8,5 +8,5 @@ window.SKILLYARD_CONFIG = {
   preorder: { watch: 'https://buy.stripe.com/dRm5kD0Yn4vzaew7MFcV202', watchMonthly: 'https://buy.stripe.com/dRm3cv22r2nrbiAc2VcV200', watchYearly: 'https://buy.stripe.com/eVq4gz0Yn0fjeuM4AtcV201', pro: '',
     // Teams links (per developer; the buyer sets the number at checkout). Printed by stripe-setup.mjs in skillhawk-watch.
     // While teamsMonthly is empty the whole site says waitlist and pilot; once it is set, the site sells Teams.
-    teamsMonthly: '', teamsYearly: '' },
+    teamsMonthly: 'https://buy.stripe.com/3cIdR99uT8LPbiA1ohcV203', teamsYearly: 'https://buy.stripe.com/aFa7sL0YnaTXaew3wpcV204' },
 };
