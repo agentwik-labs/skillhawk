@@ -28,6 +28,7 @@ export const LEGAL = [
       'If you connect Slack or ntfy, your alerts go there. Alerts can include project names, and an agent that is stuck includes the command it is asking to run. A sync repository or the CI fixer sends to the repository you choose.',
       'A Teams vault runs on your own server. We have no access to it.']]],
     ['When you buy', ['Stripe handles your payment, and we never see your full card number. We store your email address, Stripe customer and subscription numbers, plan, and paid-through date and, for Teams, your company name and number of developers. This is kept on Amazon Web Services in the United States, which also sends the license email.']],
+    ['When you write to us', ['The contact form sends your name (if you give one), your email address and your message to our inbox, through Amazon Web Services. We use them only to answer you. To limit spam we keep a count against a hashed form of your network address for up to two days.']],
     ['When you visit the site', [[
       'No cookies. Cloudflare Web Analytics counts visits without identifying you.',
       'GitHub Pages hosts the site, and fonts load from Google Fonts and Fontshare, so those companies see your IP address as any website you visit would.',

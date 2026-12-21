@@ -48,7 +48,7 @@ test('landing text is in index.html without JavaScript, and the SPA scripts are 
 });
 
 test('static pages exist with title, description, canonical and real text', () => {
-  const pages = ['terms/index.html', 'privacy/index.html', 'teams/index.html', 'skills/index.html', 'tools/index.html', 'tools/review/index.html', 'proof/index.html', 'proof/scan/index.html', 'proof/lift/index.html', 'proof/reviewer-accuracy/index.html', 'proof/library/index.html', 'learn/index.html'];
+  const pages = ['terms/index.html', 'privacy/index.html', 'teams/index.html', 'contact/index.html', 'skills/index.html', 'tools/index.html', 'tools/review/index.html', 'proof/index.html', 'proof/scan/index.html', 'proof/lift/index.html', 'proof/reviewer-accuracy/index.html', 'proof/library/index.html', 'learn/index.html'];
   const lib = JSON.parse(read('media/library.json'));
   const s = lib.skills[0];
   pages.push(`skills/${s.id.split('/')[0].slice(1)}/${s.name}/index.html`);

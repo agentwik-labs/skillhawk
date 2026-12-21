@@ -813,6 +813,7 @@ async function viewShowcase() {
     <li class="wide"><a href="proof/">Proof</a></li>
     <li><a href="pricing/">Pricing</a></li>
     <li class="wide"><a href="#/browse">Library</a></li>
+    <li class="wide"><a href="contact/">Contact</a></li>
     <li><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub</a></li>
     <li><a class="hm-btn" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a></li>
   </ul></nav>
@@ -862,7 +863,7 @@ ${homeBand(paid)}
       <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="teams/">Teams</a><a href="pricing/">Pricing</a><a href="#/browse">Library</a></div>
       <div class="col"><b>Proof</b><a href="proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="install/">MCP server and plugin</a></div>
-      <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="terms/">Terms and refunds</a><a href="privacy/">Privacy</a></div>
+      <div class="contact"><b>Contact</b><a href="contact/">Contact form</a><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="terms/">Terms and refunds</a><a href="privacy/">Privacy</a></div>
     </div>
     <div class="foot-end">
       <span>© 2026 skillhawk · MIT licence · ${location.hostname === 'skillhawk.ai' ? 'No cookies. Anonymous visit counts (Cloudflare Web Analytics).' : 'No cookies, no analytics.'}</span>

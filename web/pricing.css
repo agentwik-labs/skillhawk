@@ -142,3 +142,29 @@
   .hr-home .tm-tiles .tile.dark { grid-column: 1/3; }
   .hr-home .tm-field { margin-inline: calc(var(--m) * -1); }
 }
+
+/* ---- Contact: the form as a receipt (/contact/) ---- */
+.hr-home.ct h1 { font-size: clamp(52px, 6.6vw, 100px); }
+.hr-home .ct-tips { margin-top: 28px; display: grid; gap: 12px; }
+.hr-home .ct-tips li { font-size: var(--s-body); line-height: 1.45; padding-left: 118px; position: relative; max-width: 30em; }
+.hr-home .ct-tips li b { position: absolute; left: 0; top: 2px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; background: var(--ink); color: #fff; padding: 3px 8px; }
+.hr-home [data-ui].ct-form label { display: block; margin: 14px 0 6px; font: 600 15px/1.3 var(--f-text); color: #111; }
+.hr-home [data-ui].ct-form label span { font-weight: 400; color: #55554f; }
+.hr-home [data-ui].ct-form input[type=text], .hr-home [data-ui].ct-form input[type=email], .hr-home [data-ui].ct-form select, .hr-home [data-ui].ct-form textarea {
+  display: block; width: 100%; font: 400 16px/1.4 var(--f-text); color: #111; background: #fff; border: 2px solid #111; border-radius: 0; padding: 10px 12px; }
+.hr-home [data-ui].ct-form select { appearance: none; -webkit-appearance: none; padding-right: 36px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.hr-home [data-ui].ct-form textarea { min-height: 150px; resize: vertical; }
+.hr-home [data-ui].ct-form input:focus-visible, .hr-home [data-ui].ct-form select:focus-visible, .hr-home [data-ui].ct-form textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hr-home [data-ui] .ct-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.hr-home [data-ui] .ct-send { margin-top: 18px; width: 100%; justify-content: center; font-size: 17px; padding: 16px 20px; }
+.hr-home [data-ui] .ct-send[disabled] { opacity: 0.6; cursor: default; }
+.hr-home [data-ui] .ct-send .arrow { width: 18px; height: 18px; }
+.hr-home [data-ui] .ct-status { min-height: 1.4em; margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--accent-strong); }
+.hr-home [data-ui] .ct-ok, .hr-home [data-ui] .ct-err { display: none; margin-top: 16px; padding: 14px 16px; font-size: 16px; line-height: 1.45; }
+.hr-home [data-ui] .ct-ok { background: #111; color: #fff; }
+.hr-home [data-ui] .ct-err { background: #fbe9e7; color: #111; box-shadow: inset 4px 0 0 var(--accent); }
+.hr-home [data-ui] .ct-ok:target, .hr-home [data-ui] .ct-err:target, .hr-home [data-ui].is-sent .ct-ok { display: block; }
+.hr-home [data-ui].is-sent .ct-fields, .hr-home [data-ui].is-sent .ct-err { display: none; }
+@media (max-width: 1080px) { .hr-home.ct .hero-field { top: var(--field-top, 500px); } }
+@media (max-width: 640px) { .hr-home .ct-tips li { padding-left: 0; } .hr-home .ct-tips li b { position: static; display: inline-block; margin-right: 8px; } }
