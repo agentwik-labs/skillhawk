@@ -6,11 +6,13 @@ name: release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch: {}   # by hand: send the current version to the MCP registry again, without publishing to npm
 permissions:
   contents: read
   id-token: write
 jobs:
   publish:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,3 +28,56 @@ jobs:
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm test
       - run: npm publish --loglevel verbose
+
+  # The official MCP registry listing (server.json), kept at the same version as npm. Steps follow
+  # https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/github-actions.mdx
+  registry:
+    needs: publish
+    if: always() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Wait for the npm version in server.json
+        timeout-minutes: 10
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          import { setTimeout as sleep } from 'node:timers/promises'
+          const { packages = [] } = JSON.parse(readFileSync('server.json', 'utf8'))
+          for (const { registryType, identifier, version } of packages) {
+            if (registryType !== 'npm') continue
+            const url = 'https://registry.npmjs.org/' + encodeURIComponent(identifier) + '/' + encodeURIComponent(version)
+            console.log('Checking', url)
+            while (true) {
+              const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(10000) })
+              if (res.status === 404) { await res.body.cancel(); await sleep(15000); continue }
+              if (!res.ok) throw Error('npm returned HTTP ' + res.status)
+              break
+            }
+          }
+          JS
+      - name: Sign in to the MCP registry
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server.json
+        run: ./mcp-publisher publish
