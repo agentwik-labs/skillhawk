@@ -319,6 +319,11 @@ const JOURNEY = [
 const PROTECT = { id: 'protect', step: 'Protect', h: 'Your skills are an asset. Keep them.', tier: PILOT,
   promise: 'A private vault with roles and an audit trail, copies that name the person they were issued to, and access you can take back.',
   groups: [
+    { name: 'Keep context', tools: [
+      { name: 'Knowledge risk', note: 'Teams license.', cmd: 'skillhawk knowledge risk ./storefront', what: 'From git history (already yours), which areas only one person has ever touched — so you see where knowledge is concentrated before anyone leaves. It reads no agent sessions and captures nothing silently.', out: '## 2 areas with a single owner\n| Area | Owner | Files | Sole-owned |\n| billing | Priya Rao | 3 | 3 |\n| infra | Dana Fox | 2 | 2 |' },
+      { name: 'Share context (opt-in)', note: 'Teams license.', cmd: 'skillhawk knowledge share ./storefront --org acme --approve', what: 'A developer turns their sole-owned areas and the repo’s decisions into a team-knowledge skill they review, then publishes it to the vault. Nothing is sent until they approve.', out: 'shared @acme/team-knowledge@1.0.0 to @acme (private)' },
+      { name: 'Leaver report', note: 'Teams license.', cmd: 'skillhawk offboard "Dana Fox" --org acme --repo ./storefront', what: 'Offboarding revokes access and lists the areas only the leaver ever committed to, so their context is captured, not lost.', out: 'revoked Dana Fox; report lists: infra (only Dana) — run exit-interview on it' },
+    ] },
     { name: 'Keep', tools: [
       { name: 'Vault and roles', cmd: 'skillhawk token create --org acme --role editor', what: 'Versions, diffs and rollback; publishing must pass review and security (an org admin can override; it is logged).', out: 'token d840e76f297e (read,publish for @acme), shown once' },
       { name: 'Audit log', cmd: 'skillhawk audit verify', what: 'Pulls, publishes, rollbacks and access changes, hash-chained.', out: 'ok   audit log: 291 entries (291 chained, 0 legacy)' },

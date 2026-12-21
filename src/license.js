@@ -19,6 +19,7 @@ export const GATED = {
   token: 'vault member tokens',
   revoke: 'revoking a member',
   offboard: 'offboarding',
+  knowledge: 'the team knowledge report and sharing',
   'exit-interview': 'exit interviews',
   mark: 'per-person marked copies',
   trace: 'leak tracing',

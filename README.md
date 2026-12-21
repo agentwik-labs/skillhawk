@@ -251,9 +251,18 @@ and a CI check. No server needed: `skillhawk install ./skills/* --agent all` ins
 
 ## Run it for a company (Teams license)
 
-The company vault, offboarding (`revoke`, `offboard`), `exit-interview`, leak tracing (`mark`, `trace`),
-`governance`, `evidence` and streaming need a Teams license key: [skillhawk.ai/#/teams](https://skillhawk.ai/#/teams).
+The company vault, offboarding (`revoke`, `offboard`), `exit-interview`, team knowledge (`knowledge risk`,
+`knowledge share`), leak tracing (`mark`, `trace`), `governance`, `evidence` and streaming need a Teams license key:
+[skillhawk.ai/#/teams](https://skillhawk.ai/#/teams).
 Everything else in Skillhawk is free. `revoke` and `offboard` keep working on an expired key.
+
+**Team knowledge, so context is not lost when someone leaves.** `skillhawk knowledge risk <repo>` reads your git
+history (which you already own) and reports the areas only one person has ever touched, so a manager sees where
+knowledge is concentrated *before* that person leaves. A developer can run `skillhawk knowledge share <repo> --org
+<org> --approve` to turn their sole-owned areas and the repo's recorded decisions into a team-knowledge skill they
+review and publish to the vault. And `skillhawk offboard <member> --repo <path>` adds the leaver's sole-owned areas to
+the offboarding report, so the right things get captured in the exit interview. By design this reads git history and
+only what a developer chooses to share — **never agent sessions, and nothing is captured silently.**
 
 ```sh
 skillhawk license activate <key>                         # or set SKILLHAWK_LICENSE (servers, Docker, CI)
