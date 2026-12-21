@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { combine, renderHtml } from './checkup.js';
 import { LEARN } from './prerender-content.js';
 import { pricingBody } from './prerender-pricing.js';
+import { teamsBody } from './prerender-teams.js';
 
 export const DEFAULT_SITE_URL = 'https://skillhawk.ai';
 // Cloudflare Web Analytics (cookieless, anonymous counts) for the public skillhawk.ai build only. Self-hosted exports
@@ -39,7 +40,7 @@ const AGENT_SKILLS = [{ name: 'skillhawk', dir: fileURLToPath(new URL('../skills
 export function loadJourney(webDir) {
   const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
   const a = src.indexOf('const FREE');
-  const b = src.indexOf('\nfunction lpNav');
+  const b = src.indexOf('\n// ---- end of landing data');
   if (a < 0 || b < 0) throw new Error('prerender: cannot find the landing data in web/app.js');
   return new Function(`${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH, HOME_HERO: typeof HOME_HERO === 'undefined' ? '' : HOME_HERO };`)();
 }
@@ -241,7 +242,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <p class="sp-answer">The checks are free and open source, and run on your machine. Autopilot runs them for you in the background: $9 a month for the first 100 buyers, kept while you stay subscribed, then $19 a month or $190 a year. Cancel any time. Teams is a waitlist: $30 per developer a month.</p>
     <p><a class="sp-cta" href="${b}#/?s=pilot">Get Autopilot, $9 a month</a></p>
     ${P.plans.map((x) => `<h2>${esc(x.name)}: ${esc(x.price)}${esc(perOf(x))}</h2><p>${esc(x.blurb)}</p><ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('\n')}
-    <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}#/teams">Join the Teams waitlist</a></p>` });
+    <p><a href="${b}#/?s=pilot">Get Autopilot</a> · <a href="${b}teams/">Teams: start a pilot or join the waitlist</a></p>` });
     texts['/pricing/'] = `Pricing\n${P.plans.map((x) => `${x.name}: ${x.price}${perOf(x)}. ${x.blurb} ${x.items.join('; ')}.`).join('\n')}\n${P.note}`;
     // The pricing page is drawn in the home page's language (home.css + pricing.css), not the plain text-page shell.
     {
@@ -259,6 +260,29 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
         fs.writeFileSync(f, html);
       }
     }
+  }
+
+  // ---- teams: the Teams page, in the home page's language, with the seat calculator ------------------------------
+  if (P && journey.PROTECT) {
+    const team = P.plans.find((x) => x.id === 'team');
+    const strip = (x, w) => x.replace(new RegExp(`^${w}: `), '');
+    const built = (team?.items || []).filter((x) => x.startsWith('Built: ')).map((x) => strip(x, 'Built'));
+    const building = (team?.items || []).filter((x) => x.startsWith('Building: ')).map((x) => strip(x, 'Building'));
+    const groups = journey.PROTECT.groups.map((g) => ({ name: g.name, tools: g.tools.filter((t) => !/Not offered/.test(t.note || '')) }));
+    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent, knowledge that stays', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, with proof it held, and team knowledge that stays when someone leaves. 30-day pilot or free waitlist.`,
+      ld: [crumbs([['Skillhawk', '/'], ['Teams', '/teams/']])],
+      body: (b) => `${trail(b, [['Skillhawk', ''], ['Teams']])}
+    <h1>Skillhawk Teams</h1>
+    <p class="sp-answer">${esc(team ? `${team.price} ${team.per}.` : '')} ${esc(team?.blurb || '')}</p>
+    <ul>${built.map((x) => `<li>Built: ${esc(x)}</li>`).join('')}${building.map((x) => `<li>Building: ${esc(x)}</li>`).join('')}</ul>` });
+    texts['/teams/'] = `Teams\n${team ? `${team.price} ${team.per}. ${team.blurb}` : ''}\n${[...built.map((x) => `Built: ${x}`), ...building.map((x) => `Building: ${x}`)].join('\n')}`;
+    const src = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
+    const grab = (name, until) => { const a = src.indexOf(`const ${name}`); const z = src.indexOf(until, a); return a < 0 || z < 0 ? '' : new Function(`${src.slice(a, z)}\nreturn ${name};`)(); };
+    const f = path.join(out, 'teams', 'index.html');
+    let html = fs.readFileSync(f, 'utf8');
+    html = html.replace(/<link rel="stylesheet" href="\.\.\/style\.css">\n  <link rel="stylesheet" href="\.\.\/landing\.css">\n  <link rel="stylesheet" href="\.\.\/static\.css">/, '<link rel="preconnect" href="https://fonts.googleapis.com">\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="../home.css">\n  <link rel="stylesheet" href="../pricing.css">')
+      .replace(/<body class="sp">[\s\S]*<\/body>/, () => `<body class="hp">\n${teamsBody({ b: '../', blocks: grab('BLOCKS', ';\n'), arrow: grab('ARROW', '\nconst BLOCKS'), built, building, groups })}\n</body>`);
+    fs.writeFileSync(f, html);
   }
 
   // ---- audit: the checkup, run with a team ------------------------------------------------------------------------

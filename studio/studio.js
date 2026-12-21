@@ -710,7 +710,7 @@ async function viewCreate(params) {
 
 function demoBar() {
   if (!STATIC || document.querySelector('.demo-bar')) return;
-  app.insertAdjacentHTML('afterbegin', '<div class="demo-bar">Read-only demo of a fictional team. Run it on your own logs with <code>npx skillhawk studio</code>, or <a href="../#/teams?ask=waitlist">join the waitlist for Studio for teams</a>.</div>');
+  app.insertAdjacentHTML('afterbegin', '<div class="demo-bar">Read-only demo of a fictional team. Run it on your own logs with <code>npx skillhawk studio</code>, or <a href="../teams/">join the waitlist for Studio for teams</a>.</div>');
 }
 
 function setCrumb(t) {

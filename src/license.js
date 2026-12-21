@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 export const GRACE_DAYS = 7;
 export const TEAM_PLANS = ['team', 'enterprise'];
-export const BUY_URL = 'https://skillhawk.ai/#/teams';
+export const BUY_URL = 'https://skillhawk.ai/teams/';
 
 /** Commands that need a Teams license, and what each one is, for the refusal message. */
 export const GATED = {

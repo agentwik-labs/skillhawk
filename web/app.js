@@ -388,146 +388,59 @@ const HOME_HERO = `<section class="hm-hero" aria-labelledby="hero-h">
           <p class="rc-title" id="rc-title"><code>skillhawk brief</code></p>
           <p class="rc-sub">dana-mbp · example machine · real sample output</p>
         </div>
-        <p class="rc-ask">Tick what you do. The bill updates.</p>
+        <p class="rc-ask">Tick what you do. The bill adds up.</p>
         <ul class="rc-lines">
           <li class="rc-line">
-            <input type="checkbox" id="i-cron" checked>
-            <label for="i-cron"><span class="rc-box"></span><span>Agents on cron or launchd</span><span class="rc-amt"><span class="on">API key</span><span class="off">none</span></span></label>
+            <input type="checkbox" id="i-cron" checked data-usd="1800">
+            <label for="i-cron"><span class="rc-box"></span><span>Agents on cron or launchd</span><span class="rc-amt"><span class="on">$1,800</span><span class="off">$0</span></span></label>
             <div class="rc-detail">
-              <p class="rc-risk">A scheduled run can bill an API key per token instead of your subscription.</p>
+              <p class="rc-risk">Scheduled jobs picked up an API key and billed a Max subscriber $1,800+ in two days. <a class="rc-src" href="https://github.com/anthropics/claude-code/issues/37686">GitHub #37686</a></p>
               <p class="rc-out"><code><span class="hi">!</span> cron claude */30 * * * *  bills: API key, pay per token</code></p>
               <p class="rc-by">caught by <code>npx skillhawk agents</code></p>
             </div>
           </li>
           <li class="rc-line">
-            <input type="checkbox" id="i-wt">
-            <label for="i-wt"><span class="rc-box"></span><span>Agents in worktrees</span><span class="rc-amt"><span class="on">4 files</span><span class="off">none</span></span></label>
+            <input type="checkbox" id="i-sub" data-usd="152">
+            <label for="i-sub"><span class="rc-box"></span><span>A key exported in your shell</span><span class="rc-amt"><span class="on">$152</span><span class="off">$0</span></span></label>
             <div class="rc-detail">
-              <p class="rc-risk">Work an agent finished but nobody committed.</p>
-              <p class="rc-out"><code>Uncommitted agent work: 4 files in 2 worktrees
-saved   3 file(s)  ~/dev/shop (main) -&gt; 398af29996</code></p>
-              <p class="rc-by">caught by <code>npx skillhawk snapshot</code></p>
+              <p class="rc-risk">Subagents found the key in the shell and billed it instead of the Max plan: $152.04. <a class="rc-src" href="https://github.com/anthropics/claude-code/issues/39903">GitHub #39903</a></p>
+              <p class="rc-out"><code><span class="hi">!</span> ~/.zshrc: ANTHROPIC_API_KEY
+  agents started from this shell bill it per token</code></p>
+              <p class="rc-by">caught by <code>npx skillhawk agents</code></p>
             </div>
           </li>
           <li class="rc-line">
-            <input type="checkbox" id="i-keys" checked>
-            <label for="i-keys"><span class="rc-box"></span><span>Pasting keys into chat</span><span class="rc-amt"><span class="on">1 secret</span><span class="off">none</span></span></label>
+            <input type="checkbox" id="i-keys" checked data-usd="82314">
+            <label for="i-keys"><span class="rc-box"></span><span>Pasting keys into chat</span><span class="rc-amt"><span class="on">$82,314</span><span class="off">$0</span></span></label>
             <div class="rc-detail">
-              <p class="rc-risk">The key stays in plain text in the session log.</p>
+              <p class="rc-risk">The key stays in plain text in the session log. One stolen API key cost a three-person startup $82,314 in 48 hours. <a class="rc-src" href="https://www.theregister.com/2026/03/03/gemini_api_key_82314_dollar_charge/">The Register</a></p>
               <p class="rc-out"><code>1 secret in 1 session log(s): 1 anthropic
   anthropic  sk-a…(64 chars)</code></p>
               <p class="rc-by">caught by <code>npx skillhawk logs-secrets</code> (redacts in place)</p>
             </div>
           </li>
-          <li class="rc-line">
-            <input type="checkbox" id="i-perm">
-            <label for="i-perm"><span class="rc-box"></span><span>Auto-approving permissions</span><span class="rc-amt"><span class="on">HIGH</span><span class="off">none</span></span></label>
-            <div class="rc-detail">
-              <p class="rc-risk">One allow rule can reach your cloud or database accounts.</p>
-              <p class="rc-out"><code><span class="hi">HIGH</span> "Bash(aws:*)" reaches cloud or database accounts</code></p>
-              <p class="rc-by">caught by <code>npx skillhawk permissions</code></p>
-            </div>
-          </li>
-          <li class="rc-line">
-            <input type="checkbox" id="i-done">
-            <label for="i-done"><span class="rc-box"></span><span>Letting agents say “done”</span><span class="rc-amt"><span class="on">HIGH</span><span class="off">none</span></span></label>
-            <div class="rc-detail">
-              <p class="rc-risk">“Done” can mean a test was quietly skipped.</p>
-              <p class="rc-out"><code><span class="hi">HIGH</span> test/cart.test.js: 1 test(s) newly skipped</code></p>
-              <p class="rc-by">caught by <code>npx skillhawk done --run</code></p>
-            </div>
-          </li>
         </ul>
-        <div class="rc-total">
-          <p class="rc-row"><span>Lines on your bill</span><span class="rc-count"></span></p>
-          <p class="rc-row big"><span>skillhawk costs</span><span>$0.00</span></p>
+        <div class="rc-total" data-bill>
+          <p class="rc-row big"><span>What these cost real people</span><span class="rc-sum" data-sum>$84,114</span></p>
+          <p class="rc-row"><span>skillhawk checks for all three</span><span>$0.00</span></p>
+          <p class="rc-row"><span>Autopilot, every 10 minutes</span><span>$9 a month</span></p>
         </div>
-        <p class="rc-foot">MIT · runs locally · <code>npx skillhawk brief</code></p>
+        <p class="rc-foot">Real cases, linked · MIT · runs locally</p>
       </div>
       </div>
     </div>
   </div>
 </section>`;
-function lpNav() {
-  return `<header class="lp-nav">
-    <a class="lp-word" href="#/">skillhawk</a>
-    <nav aria-label="Site"><a href="#/?s=checks">Checks</a><a href="#/?s=proof">Proof</a><a href="#/?s=pricing">Pricing</a><a href="#/browse">Library</a><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></nav>
-    <a class="lp-action" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a>
-  </header>`;
-}
+// ---- end of landing data (src/prerender.js reads everything above this line) ----
 
-function lpFooter() {
-  return `<footer class="lp-foot">
-    <div class="lp-foot-top">
-      <div><h2 class="lp-h">See what your agents left behind.</h2><p class="lp-install"><code>npx skillhawk brief</code> · <a href="https://github.com/agentwik-labs/skillhawk#readme">Install guide on GitHub →</a></p></div>
-      <ul class="jf"><li><a href="tools/">All commands</a></li><li><a href="proof/">Proof</a></li><li><a href="#/browse">Library</a></li><li><a href="#/?s=pricing">Pricing</a></li><li><a href="audit/">Team checkup</a></li><li><a href="#/teams">For teams</a></li><li><a href="learn/">Answers</a></li></ul>
-      <ul><li><a href="#/browse">Browse all skills</a></li><li><a href="#/examples">Good vs bad</a></li><li><a href="#/create">Create a skill</a></li><li><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></li><li><a href="${esc(CFG.contact.url)}">${esc(CFG.contact.label)}</a></li></ul>
-    </div>
-    ${LEGAL_LIVE ? `<nav class="lp-legal-links" aria-label="Legal"><a href="legal/privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="legal/terms.html">Terms</a><span aria-hidden="true">·</span><a href="legal/security.html">Security</a><span aria-hidden="true">·</span><a href="legal/contact.html">Contact</a></nav>` : ''}
-    <div class="lp-legal"><span>MIT licensed. Imported skills keep their own licences.</span><span>${location.hostname === 'skillhawk.ai' ? 'No cookies. Anonymous visit counts (Cloudflare Web Analytics).' : 'No cookies, no analytics.'}</span></div>
-  </footer>`;
-}
 
-function toolRow(t) {
-  return `<li><div class="jr-a"><b>${esc(t.name)}</b><span>${esc(t.what)}</span>${t.note ? `<em class="jr-note">${esc(t.note)}</em>` : ''}</div>
-    <code class="jr-cmd">${esc(t.cmd)}</code>
-    ${t.live ? `<pre class="jr-out" aria-label="Summary of one developer's measured week" data-live="${t.live}">Loading the measured week…</pre>` : t.out ? `<pre class="jr-out" aria-label="Example output">${esc(t.out)}</pre>` : `<span class="jr-out none">${esc(t.noOut || '')}</span>`}</li>`;
-}
 
-function stepHead(s, extra = '') {
-  return `<div class="x-head"><h2 id="${s.id}-h" class="lp-h"><span class="jn">${s.step}.</span> ${esc(s.h)}</h2>
-    <div class="j-side"><p class="v-lede">${esc(s.promise)}</p><p class="tier${s.tier === PILOT ? ' pilot' : ''}">${s.tier}</p>${extra}</div></div>`;
-}
 
-function stepSection(s, after = '') {
-  return `<section class="v-sec j-step" id="${s.id}" aria-labelledby="${s.id}-h">
-      ${stepHead(s)}
-      <ul class="jr">${s.tools.map(toolRow).join('')}</ul>
-      ${after}
-    </section>`;
-}
 
-function protectSection(id = 'protect') {
-  const s = PROTECT;
-  return `<section class="v-sec j-step j-dark" id="${id}" aria-labelledby="${s.id}-h">
-      ${stepHead(s)}
-      <div class="jgs">${s.groups.map((g) => `<div class="jg"><h3 class="jg-h">${esc(g.name)}</h3><ul class="jr">${g.tools.map(toolRow).join('')}</ul></div>`).join('')}</div>
-    </section>`;
-}
 
-function roadmapStrip() {
-  return `<section class="v-sec rm" aria-labelledby="rm-h">
-      <h2 id="rm-h" class="rm-h">Planned, not built</h2>
-      <ul class="rm-list">${ROADMAP.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
-    </section>`;
-}
 
-// A pre-order button goes to its Stripe Payment Link once web/config.js has one; until then, to the reserve form.
-const preorderHref = (id) => CFG.preorder?.[id] || `#/?s=reserve-${id}`;
 
-function pricingSection(id = 'pricing') {
-  const P = PRICING;
-  return `<section class="v-sec pr" id="${id}" aria-labelledby="${id}-h">
-      <h2 class="lp-h" id="${id}-h">${esc(P.heading)}</h2>
-      <ul class="pr-grid">${P.plans.map((p) => `<li class="pr-card${p.featured ? ' pr-featured' : ''}">
-        <h3>${esc(p.name)}</h3>
-        <p class="pr-price"><b>${esc(p.price)}</b>${p.per ? `<span>${esc(p.per)}</span>` : ''}</p>
-        <p class="pr-blurb">${esc(p.blurb)}</p>
-        <ul class="pr-items">${p.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <a class="${p.cta.code ? 'pr-code' : 'lp-action'}" href="${esc(p.cta.preorder ? preorderHref(p.cta.preorder) : p.cta.href)}">${p.cta.code ? `<code>${esc(p.cta.label)}</code>` : esc(p.cta.label)}</a>
-      </li>`).join('')}</ul>
-      <p class="pr-note">${esc(P.note)}</p>
-    </section>`;
-}
 
-function teamsCta(id) {
-  return `<section class="lp-cta" aria-labelledby="${id}-h" id="ask">
-      <h2 class="lp-h" id="${id}-h">Join the Teams waitlist.</h2>
-      <p class="v-lede">Tell us your team size, which agents you use and what you would want first. The first teams on the list shape what ships first.</p>
-      <p><a class="lp-action" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist&body=Team%20size%3A%20%0AAgents%20we%20use%20(Claude%20Code%2C%20Codex%2C%20Cursor%2C%20other)%3A%20%0AWhat%20we%20would%20want%20first%3A%20">Email us to join</a></p>
-      <p class="cta-note">Opens an email to hello@skillhawk.ai. No payment is collected.</p>
-    </section>`;
-}
 
 // ---- the library: Skillhawk's own grades for every public skill (web/media/library.json, built by tools/build-library.mjs)
 let libraryP;
@@ -719,15 +632,6 @@ function launchVideo() {
 </section>`;
 }
 
-function launchVideoTeams() {
-  return `<figure class="vid">
-      <video id="teams-video" controls muted playsinline preload="metadata" poster="media/launch-teams-poster.jpg" aria-describedby="tvid-cap">
-        <source src="media/launch-teams.mp4" type="video/mp4">
-        <a href="media/launch-teams.mp4">Download the Teams video (MP4)</a>
-      </video>
-      <figcaption id="tvid-cap">54 seconds, no sound: one policy compiled to four coding agents, drift caught on a laptop, knowledge risk from git history, and an offboarding report that keeps the leaver's context. Real output, on a made-up company.</figcaption>
-    </figure>`;
-}
 
 // Home: one story for conversion. Hook = the free check (works today); conversion = a Watch reservation (email).
 // Everything else lives on its own page: /tools/ (every command), /teams (vault), /#/browse (library).
@@ -901,9 +805,10 @@ async function viewShowcase() {
 <header class="nav">
   <a class="hm-mark" href="#/" aria-label="skillhawk home">skillhawk</a>
   <nav class="nav-r" aria-label="Main"><ul>
-    <li><a href="#/?s=checks">Checks</a></li>
+    <li class="wide"><a href="#/?s=checks">Checks</a></li>
+    <li><a href="teams/">Teams</a></li>
     <li class="wide"><a href="proof/">Proof</a></li>
-    <li><a href="#/?s=pricing">Pricing</a></li>
+    <li><a href="pricing/">Pricing</a></li>
     <li class="wide"><a href="#/browse">Library</a></li>
     <li><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub</a></li>
     <li><a class="hm-btn" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a></li>
@@ -948,10 +853,10 @@ ${homeBand(paid)}
 
 <footer class="hm-foot">
   <div class="wrap">
-    <p class="teams"><strong>Teams:</strong> $30 per developer a month ($25 yearly), five seats minimum; a $2,500 30-day pilot credited to your first year. Waitlist by email at <a class="link" href="mailto:hello@skillhawk.ai?subject=skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
+    <p class="teams"><strong>Teams:</strong> $30 per developer a month ($25 yearly), five seats minimum; a $2,500 30-day pilot credited to your first year. <a class="link" href="teams/">See Teams and price your team</a>.</p>
     <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS}</svg>
     <div class="foot-links">
-      <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="#/?s=pricing">Pricing</a><a href="#/browse">Library</a></div>
+      <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="teams/">Teams</a><a href="pricing/">Pricing</a><a href="#/browse">Library</a></div>
       <div class="col"><b>Proof</b><a href="proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="https://github.com/agentwik-labs/skillhawk#readme">MCP server and plugin</a></div>
       <div class="contact"><b>Contact</b><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><span>Runs locally. No account, no key.</span></div>
@@ -966,25 +871,18 @@ ${homeBand(paid)}
   bindSignups(app);
   copyButtons(app);
   homeMotion(app.querySelector('.hr-home'));
+  bindBill(app);
 }
 
-function viewTeams() {
-  app.innerHTML = `
-  <div class="lp" data-landing>
-    ${lpNav()}
-    <section class="lp-hero v-hero">
-      <h1 class="lp-sentence v-h1">One policy for every agent. Knowledge that outlasts people.</h1>
-      <p class="lp-lede">Skillhawk Teams keeps one set of rules across Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine and shows it held, and keeps a team's context when someone leaves &mdash; from git history and opt-in sharing, never from agent sessions. The company vault, offboarding, team knowledge and exit interviews are built and run today for pilot teams; self-serve checkout ($30 per developer a month) is a waitlist while we wire payment.</p>
-      ${launchVideoTeams()}
-    </section>
-    ${protectSection('vault')}
-    ${pricingSection('pricing-teams')}
-    ${teamsCta('su-teams')}
-    ${lpFooter()}
-  </div>`;
-  bindSignups(app);
-  copyButtons(app);
+// The receipt's total: the sum of the real, linked costs of the lines you ticked.
+function bindBill(root) {
+  root.querySelectorAll('.receipt').forEach((rc) => {
+    const out = rc.querySelector('[data-sum]'); if (!out) return;
+    const sum = () => { out.textContent = '$' + [...rc.querySelectorAll('input[data-usd]:checked')].reduce((t, i) => t + Number(i.dataset.usd), 0).toLocaleString('en-US'); };
+    rc.addEventListener('change', sum); sum();
+  });
 }
+
 
 async function viewBrowse(params) {
   const q = params.get('q') || '';
@@ -1456,9 +1354,9 @@ async function route() {
   const [pathPart, query = ''] = hash.split('?');
   const params = new URLSearchParams(query);
   const want = (pathPart === '/' || pathPart === '') && params.get('s');
-  if (want === 'teams') { location.hash = '#/teams'; return; } // old links: teams moved to its own inquiry page
+  if (want === 'teams' || pathPart === '/teams') { location.replace('teams/'); return; } // Teams is its own page: /teams/
   // Old section links from before the home page was shortened.
-  if (['protect', 'vault'].includes(want)) { location.hash = '#/teams'; return; }
+  if (['protect', 'vault'].includes(want)) { location.replace('teams/'); return; }
   if (want === 'library') { location.hash = '#/browse'; return; }
   // Typed or shared paths that are really pages or home sections.
   if (pathPart === '/pricing') { location.replace('pricing/'); return; }
@@ -1477,7 +1375,6 @@ async function route() {
     else if ((m = /^\/orgs\/([a-z0-9-]+)$/.exec(pathPart))) await viewOrg(m[1]);
     else if (pathPart === '/connect') viewConnect();
     else if (pathPart === '/publish') viewPublish();
-    else if (pathPart === '/teams') viewTeams(params);
     else if (pathPart === '/create') await viewCreate(params);
     else if (pathPart === '/examples') await viewExamples(params);
     else if (pathPart === '/browse') await viewBrowse(params);

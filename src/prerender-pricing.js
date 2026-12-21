@@ -1,6 +1,9 @@
 // The pricing page, in the home page's language (home.css, scoped .hr-home): the receipt is the bill for Autopilot
 // itself. Picking a plan updates the total, the cost per check and where the buy button goes. Works without JS:
 // the founding plan is selected and every plan has its own link below the receipt.
+import { siteNav, siteFooter, teamsCalc, TEAMS_CALC_SCRIPT } from './prerender-teams.js';
+import { PREORDERS } from './plans.js';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Every 10 minutes, all month: 6 an hour, 24 hours, 30 days.
 export const CHECKS_A_MONTH = 6 * 24 * 30;
@@ -35,17 +38,7 @@ export function pricingBody({ b, links, blocks = '', arrow = '' }) {
     ['Can I get my money back?', 'Yes. The 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back. Write to help@skillhawk.ai.'],
   ];
   return `<div class="hr-home pp" data-home>
-<header class="nav">
-  <a class="hm-mark" href="${b}" aria-label="skillhawk home">skillhawk</a>
-  <nav class="nav-r" aria-label="Main"><ul>
-    <li><a href="${b}#/?s=checks">Checks</a></li>
-    <li class="wide"><a href="${b}proof/">Proof</a></li>
-    <li><a href="${b}pricing/" aria-current="page">Pricing</a></li>
-    <li class="wide"><a href="${b}skills/">Library</a></li>
-    <li><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></li>
-    <li><a class="hm-btn" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a></li>
-  </ul></nav>
-</header>
+${siteNav(b, 'pricing')}
 
 <main>
 <section class="hm-hero" aria-labelledby="pp-h">
@@ -104,7 +97,18 @@ export function pricingBody({ b, links, blocks = '', arrow = '' }) {
       <tbody>${rows.map(([what, free, auto], r) => `<tr data-reveal style="--i:${Math.min(r, 6)}"><th scope="row">${what}</th><td${free === 'No' ? ' class="no"' : ''}>${free}</td><td class="on">${auto}</td></tr>`).join('')}</tbody>
     </table>
   </div>
-  <p class="pp-teams"><strong>Teams, $30 per developer a month:</strong> one set of rules for every coding agent, team knowledge that survives people leaving, and proof it held. It is a waitlist; write to <a class="link" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20waitlist">hello@skillhawk.ai</a>.</p>
+</section>
+
+<section class="sec wrap tm-price" id="teams" aria-labelledby="tp-h">
+  <div class="hm-grid">
+    <div class="tm-price-say">
+      <h2 id="tp-h" data-reveal>Teams: $${PREORDERS.teams.perSeatUsd} a developer.</h2>
+      <p data-reveal style="--i:1">One policy for every coding agent, team knowledge that survives people leaving, and proof it held. $${PREORDERS.teams.annualPerSeatUsd} a developer billed yearly, ${PREORDERS.teams.minSeats} developers minimum. Add developers and the bill shows what your team pays.</p>
+      <p data-reveal style="--i:2">Start with a ${PREORDERS.teams.pilotDays}-day pilot for $${PREORDERS.teams.pilotUsd.toLocaleString('en-US')}, invoiced by email and credited to your first year. Self-serve checkout is a free waitlist.</p>
+      <p class="tm-links" data-reveal style="--i:3"><a class="hm-btn" href="${b}teams/">See Teams</a><a class="link" href="mailto:hello@skillhawk.ai?subject=Skillhawk%20Teams%20pilot">Start a pilot</a></p>
+    </div>
+    <div class="tm-field">${teamsCalc('tc-p')}</div>
+  </div>
 </section>
 
 <section class="sec pp-why" aria-labelledby="why-h">
@@ -141,17 +145,7 @@ export function pricingBody({ b, links, blocks = '', arrow = '' }) {
 </section>
 </main>
 
-<footer class="hm-foot">
-  <div class="wrap">
-    <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${blocks}</svg>
-    <div class="foot-links">
-      <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a></div>
-      <div class="col"><b>Proof</b><a href="${b}proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
-      <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${b}install/">Install</a></div>
-      <div class="contact"><b>Contact</b><a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a><span>Runs locally. No account needed for the free checks.</span></div>
-    </div>
-  </div>
-</footer>
+${siteFooter(b, blocks)}
 </div>
 <script>
 (() => {
@@ -174,5 +168,6 @@ export function pricingBody({ b, links, blocks = '', arrow = '' }) {
   const io = new IntersectionObserver((xs) => xs.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('[data-reveal]').forEach((e) => io.observe(e));
 })();
-</script>`;
+</script>
+${TEAMS_CALC_SCRIPT}`;
 }
