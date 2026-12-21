@@ -2,7 +2,8 @@
 //   action: 'https://buttondown.com/api/emails/embed-subscribe/<your-username>'
 // Until it is set, sign-up forms send people to `contact` instead, so nobody hits a dead end.
 window.SKILLYARD_CONFIG = {
-  signup: { provider: 'buttondown', action: 'https://buttondown.com/api/emails/embed-subscribe/jalil' },
+  // Off: nothing on the site shows a sign-up form now that Autopilot and Teams are on sale. To turn sign-ups back on, use a list named for the business.
+  signup: { provider: 'buttondown', action: '' },
   contact: { label: 'Follow @agentwik on X', url: 'https://x.com/agentwik' },
   // The contact form (/contact/) posts here: the license server's /contact route, which emails the support inbox.
   contactApi: 'https://ybu0qxsbsc.execute-api.us-east-1.amazonaws.com/contact',

@@ -13,3 +13,4 @@ launch/*.mp4
 web/media/badges/
 mcp-publisher
 .mcpregistry_*
+graphify-out/
