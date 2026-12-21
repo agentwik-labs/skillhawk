@@ -10,7 +10,7 @@ import { readSkillDir } from './skill.js';
 
 export const SIGNATURE_FILE = '.skillyard-signature.json';
 // Files that are not part of the signed content: the signature itself and the install marker.
-const EXCLUDED = new Set([SIGNATURE_FILE, '.skillyard-install.json']);
+const EXCLUDED = new Set([SIGNATURE_FILE, '.skillyard-install.json', '.skillyard-lease.json']);
 const ALG = 'ed25519';
 
 export function generateKeys() {

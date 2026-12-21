@@ -122,6 +122,29 @@ export function createServer({ dataDir = 'data', adminToken = process.env.SKILLY
   const orgManager = (auth, org) => {
     if (!(auth?.admin || (auth?.org === org && auth.scopes.includes('publish')))) throw new HttpError(403, 'a publish token for this org is required');
   };
+  // Fleet (Teams): every managed device sends its checkup (no keys, prompts or code by construction) with its org's
+  // device token; the platform team reads one report for the whole company. The latest file per device is kept.
+  route('POST', '/api/fleet/checkups', async ({ auth, body }) => {
+    if (!auth?.org) throw new HttpError(401, 'send a device token for your org');
+    const { tidy } = await import('./checkup.js');
+    let f; try { f = tidy(body); } catch (e) { throw new HttpError(400, e.message); }
+    const fleet = ((store.db.fleet ||= {})[auth.org] ||= {});
+    fleet[f.machine] = { at: new Date().toISOString(), file: f };
+    store.save();
+    return { stored: f.machine, devices: Object.keys(fleet).length };
+  });
+  route('GET', '/api/orgs/([a-z0-9-]+)/fleet', ({ auth, m }) => {
+    orgManager(auth, m[1]);
+    const fleet = store.db.fleet?.[m[1]] || {};
+    return { devices: Object.entries(fleet).map(([machine, x]) => ({ machine, at: x.at, compliant: x.file.policy ? x.file.policy.compliant : null })) };
+  });
+  route('GET', '/api/orgs/([a-z0-9-]+)/fleet/report', async ({ auth, m }) => {
+    orgManager(auth, m[1]);
+    const files = Object.values(store.db.fleet?.[m[1]] || {}).map((x) => x.file);
+    if (!files.length) throw new HttpError(404, 'no devices have sent a checkup yet');
+    const { combine, renderHtml } = await import('./checkup.js');
+    return { raw: renderHtml(combine(files), { company: m[1] }), type: 'text/html; charset=utf-8' };
+  });
   route('GET', '/api/orgs/([a-z0-9-]+)/tokens', ({ auth, m }) => { orgManager(auth, m[1]); return { tokens: store.listTokens(m[1]) }; });
   route('POST', '/api/orgs/([a-z0-9-]+)/tokens', ({ auth, m, body }) => {
     orgManager(auth, m[1]);
@@ -129,7 +152,9 @@ export function createServer({ dataDir = 'data', adminToken = process.env.SKILLY
     if (scopes.includes('admin')) throw new HttpError(400, 'org tokens cannot have the admin scope');
     const kind = body?.kind === 'service' ? 'service' : 'member';
     if (kind === 'service' && !store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create service tokens');
-    return { status: 201, body: store.createToken({ org: m[1], name: body?.name || 'token', scopes, kind }, auth) };
+    const role = typeof body?.role === 'string' ? body.role : undefined;
+    if (role === 'admin' && !store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create admin tokens');
+    return { status: 201, body: store.createToken({ org: m[1], name: body?.name || 'token', kind, ...(role ? { role } : { scopes }) }, auth) };
   });
   route('DELETE', '/api/orgs/([a-z0-9-]+)/tokens/([a-f0-9]+)', ({ auth, m }) => {
     orgManager(auth, m[1]);
