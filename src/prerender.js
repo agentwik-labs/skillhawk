@@ -511,6 +511,9 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     { repo: 'mvanhorn/last30days-skill', url: 'https://github.com/mvanhorn/last30days-skill/pull/2010', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md gave scripts/last30days.py in two places; from the repo root it is skills/last30days/scripts/last30days.py.' },
     { repo: 'remoteintech/remote-jobs', url: 'https://github.com/remoteintech/remote-jobs/pull/2352', sent: '2026-12-21', check: 'skillhawk rules', what: 'CLAUDE.md listed src/_data/companyTags.js, which does not exist; the tags are built in src/_config/collections.js.' },
     { repo: 'Automattic/harper', url: 'https://github.com/Automattic/harper/pull/5315', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md named harper-desktop/src-tauri/src/lib.rs twice; the code is in main.rs and commands.rs.' },
+    { repo: 'monoscope-tech/monoscope', url: 'https://github.com/monoscope-tech/monoscope/pull/1439', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md listed src/Data/Effectful/Wreq.hs; the file is in shared/src/Data/Effectful/.' },
+    { repo: 'nowsecure/r2frida', url: 'https://github.com/nowsecure/r2frida/pull/959', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md listed src/agent/lib/trace.ts; the file is in src/agent/lib/debug/.' },
+    { repo: 'symfony/webpack-encore', url: 'https://github.com/symfony/webpack-encore/pull/1587', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md used lib/loaders/sass.js as its example; the source file is sass.ts.' },
   ];
   proofPage('fixes', 'Fixes we sent to open-source projects, found with Skillhawk', `Problems Skillhawk found in public repositories that we reported as a pull request: ${FIXES.length} so far, each linked.`, FIXES[0].sent, () => `
     <h1>Fixes we sent to open-source projects</h1>
