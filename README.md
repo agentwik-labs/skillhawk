@@ -166,7 +166,8 @@ as a Claude Code Stop hook (`skillhawk done --hook`) it sends the agent back to 
 `npx skillhawk permissions` lints Claude Code and Codex permission rules that look narrow but are not, plus auto-mode
 lists that drop the built-in rules, sandbox settings that leave a way out, and hooks whose check script the agent can
 edit. `npx skillhawk rules` lists CLAUDE.md and AGENTS.md lines newer models no longer need (folder trees, "think
-hard", shouted rules, style a linter can enforce, procedures that belong in a skill); rerun it after a model change.
+hard", shouted rules, style a linter can enforce, procedures that belong in a skill) and paths that are
+no longer in the repo; rerun it after a model change.
 The done hook sends the agent back at most `--max-tries` times (default 3) per turn; `--cloud-only` runs it only in
 cloud sessions.
 
