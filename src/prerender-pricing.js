@@ -49,6 +49,7 @@ ${siteNav(b, 'pricing')}
       <h1 id="pp-h" class="lines"><span class="line"><span data-load style="--d:0ms">Free to run.</span></span><span class="line"><span data-load style="--d:90ms">$9 to forget.</span></span></h1>
       <p class="lead" data-load style="--d:300ms">The checks are free and open source. Autopilot runs them for you every 10 minutes, on your machine, and tells you before an agent bills a key you forgot.</p>
       <p class="pp-act" data-load style="--d:380ms"><a class="hm-btn pp-buy" id="pp-buy" href="${esc(f.href)}">${esc(f.label)}${arrow}</a></p>
+      <p class="cmd-note" data-load style="--d:440ms">30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
       <p class="cmd-note" data-load style="--d:440ms">Or run every check yourself, free: <code>npx skillhawk brief</code></p>
     </div>
     <div class="hero-receipt">
