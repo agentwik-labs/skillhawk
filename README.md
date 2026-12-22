@@ -200,6 +200,8 @@ Node.js 20 or newer.
 (`io.github.agentwik-labs/skillhawk`) and [Glama](https://glama.ai/mcp/servers/agentwik-labs/skillhawk).
 Questions: help@skillhawk.ai or [open an issue](https://github.com/agentwik-labs/skillhawk/issues).
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-agentwik-labs-skillhawk-2531d737/badge.svg)](https://www.tensorblock.co/mcp/servers/github-agentwik-labs-skillhawk-2531d737)
+
 [![agentwik-labs/skillhawk MCP server](https://glama.ai/mcp/servers/agentwik-labs/skillhawk/badges/score.svg)](https://glama.ai/mcp/servers/agentwik-labs/skillhawk)
 
 The rest of this README covers the skill registry and vault: keep open-source skills and your company's private ones
