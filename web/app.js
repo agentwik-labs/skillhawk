@@ -376,10 +376,10 @@ const HOME_HERO = `<section class="hm-hero" aria-labelledby="hero-h">
   <div class="hm-grid wrap">
     <div class="hero-copy">
       <h1 id="hero-h" class="lines"><span class="line"><span data-line style="--i:0">Catch the bill</span></span><span class="line"><span data-line style="--i:1">before it lands.</span></span></h1>
-      <p class="lead" data-load style="--d:380ms">Your AI coding agents run while you are away. One free command itemises what they left running, leaking or unsaved, in one list on your screen.</p>
+      <p class="lead" data-load style="--d:380ms">A free CLI for Claude Code and Codex. Your coding agents run while you are away; one command shows which of them bill an API key instead of your plan, which keys sit in your session logs, and what work they left unsaved.</p>
       <div class="hm-cmd" data-load style="--d:460ms">
         <code id="hero-cmd">npx skillhawk brief</code>
-        <button type="button" data-copy="npx skillhawk brief" aria-describedby="hero-cmd">Copy</button>
+        <button type="button" data-copy="npx skillhawk brief" aria-label="Copy the command" aria-describedby="hero-cmd">Copy</button>
       </div>
       <p class="cmd-note" data-load style="--d:540ms">Free and open source (MIT). Runs on your machine; no account, no key, nothing leaves it. Works with Claude Code and Codex. <a class="link" href="https://github.com/agentwik-labs/skillhawk#readme">Read the docs</a></p>
     </div>
@@ -702,7 +702,7 @@ function homePricing(paid) {
     <div class="price-text" data-reveal>
       <h2 id="price-h" class="h-sub">Autopilot runs them for you</h2>
       <p>The checks are free to run yourself (MIT). Autopilot runs them in the background, so the bill gets read even on the days you forget. ${paid
-        ? 'The first 100 buyers get the founding price. Your license key appears as soon as you pay; cancel any time.'
+        ? 'The first 100 buyers get the founding price: $108 a year, against the $1,800+ one unwatched key cost in two days. Your license key appears as soon as you pay; cancel any time. 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.'
         : 'It is built and not on sale yet. Join the waitlist to hear when it opens; the first 100 buyers get the founding price.'}</p>
       <p><a class="link" href="proof/fixes/">See the fixes Skillhawk found in open-source projects</a></p>
       <p><a class="link" href="proof/">See the proof page: 511 public skills scanned</a></p>
@@ -731,7 +731,8 @@ function homeBand(paid) {
   <div class="wrap">
     <div class="band-top"><div class="say">
       <h2 id="wl-h" class="h-sub">Get Autopilot, $9 a month (first 100)</h2>
-      <p>$9 a month for the first 100, kept while you stay subscribed. Your license key appears as soon as you pay; cancel any time.</p>
+      <p>$9 a month for the first 100, kept while you stay subscribed. Your license key appears as soon as you pay; cancel any time. 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
+      <p>Or run every check yourself, free: <code>npx skillhawk brief</code></p>
     </div></div>
     <a class="join" href="${esc(paid)}" aria-label="Get Autopilot, $9 a month (first 100)"><span data-word>Get${ARROW}</span></a>
   </div>
@@ -816,7 +817,7 @@ async function viewShowcase() {
     <li class="wide"><a href="#/browse">Library</a></li>
     <li class="wide"><a href="contact/">Contact</a></li>
     <li><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub</a></li>
-    <li><a class="hm-btn" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a></li>
+    <li><a class="hm-btn" href="install/">Install free</a></li>
   </ul></nav>
 </header>
 
@@ -830,10 +831,10 @@ ${launchVideo()}
       <h2 id="cost-h">What the bill looks like</h2>
       <p>Nobody itemises what an unattended agent costs until the charge or the leak shows up. Two real cases.</p>
     </div>
-    <div class="tile" data-reveal style="--i:2"><p class="num" data-count="13">13</p><p>secrets in 5 of the founder’s own Claude Code session logs, found on Nov 23 2026.</p></div>
+    <div class="tile" data-reveal style="--i:2"><p class="num" data-count="13">13</p><p>secrets in 5 of our own Claude Code session logs, found on Nov 23 2026.</p></div>
     <div class="tile" data-reveal style="--i:3"><p class="num" data-count="7">7</p><p>of those 13 secrets were OpenAI keys, saved in the logs along with the chat.</p></div>
     <div class="tile" data-reveal style="--i:4"><p class="num" data-count="5">5</p><p>were passwords or tokens. One more was a private key.</p></div>
-    <div class="tile" data-reveal style="--i:5"><p class="num" data-count="15">15</p><p>of his repos had agent work nobody had saved, on the same machine.</p></div>
+    <div class="tile" data-reveal style="--i:5"><p class="num" data-count="15">15</p><p>of our repos had agent work nobody had saved, on the same machine.</p></div>
     <div class="tile w2 dark" data-reveal style="--i:1">
       <p class="num">$1,800+</p>
       <p>billed in two days to a Max subscriber whose scheduled jobs picked up an API key. <a class="link" href="https://github.com/anthropics/claude-code/issues/37686">Read the GitHub issue (#37686)</a>.</p>
@@ -1389,7 +1390,7 @@ async function route() {
     else { await viewShowcase(); if (pathPart !== '/' && pathPart !== '') history.replaceState(null, '', '#/'); }
     document.body.classList.toggle('is-landing', !!app.querySelector('[data-home], [data-landing]'));
     document.title = `${document.querySelector('main h1')?.textContent?.slice(0, 60) || 'Skillhawk'} · Skillhawk`;
-    if (pathPart === '/') document.title = 'Skillhawk';
+    if (pathPart === '/') document.title = 'Skillhawk: catch surprise Claude Code and Codex bills';
   } catch (e) {
     app.innerHTML = h`<div class="empty"><strong>${e.status === 404 ? 'Not found' : 'Something went wrong'}</strong><p>${e.message}</p>${raw(e.status === 404 && me.anonymous ? '<p>If this is a private skill, sign in with your org token.</p>' : '')}<p><a href="#/">Back to all skills</a></p></div>`;
   }
