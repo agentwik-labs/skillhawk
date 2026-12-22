@@ -37,3 +37,10 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      # IndexNow: tell Bing (and the engines that share its feed) which pages exist, so new pages are found in
+      # hours instead of weeks. The key file web/25937ca16607f2f24ca69c546ba8870b.txt proves we own the site.
+      - if: ${{ vars.SITE_URL == 'https://skillhawk.ai' }}
+        continue-on-error: true
+        run: |
+          node -e "const fs=require('fs');const u=[...fs.readFileSync('_site/sitemap.xml','utf8').matchAll(/<loc>([^<]+)</g)].map(m=>m[1]);fs.writeFileSync('indexnow.json',JSON.stringify({host:'skillhawk.ai',key:'25937ca16607f2f24ca69c546ba8870b',keyLocation:'https://skillhawk.ai/25937ca16607f2f24ca69c546ba8870b.txt',urlList:u}))"
+          curl -sS -o /dev/null -w '%{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @indexnow.json
