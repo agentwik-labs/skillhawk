@@ -208,7 +208,7 @@ test('brief: agents billing an API key are collected and shown', async () => {
 
 test('brief: counts what needs a human; "Nothing needs you." when nothing does', async () => {
   const { renderBrief } = await import('../src/brief.js');
-  assert.match(renderBrief({ usage: { week: 10, typicalWeek: 20 }, stuck: [], unsaved: [], tidy: { bytes: 0 }, secrets: [] }).text, /^Nothing needs you\./);
+  assert.match(renderBrief({ usage: { week: 10, typicalWeek: 20 }, stuck: [], unsaved: [], tidy: { bytes: 0 }, secrets: [] }).text, /^Nothing needs you\.[\s\S]*Checked: usage, stuck sessions, unsaved work, clutter, secrets in logs\.$/);
   const r = renderBrief({ usage: { limitedNow: true, resetsAt: Date.now() + 3600e3 }, stuck: [{ project: 'shop', kind: 'tool', what: 'Bash: npm test' }], unsaved: [{ files: 3 }], tidy: { bytes: 5e9 }, secrets: [] }, ['saved 3 files in shop']);
   assert.equal(r.needsYou, 2);
   assert.match(r.text, /2 things need you[\s\S]*Done for you:\n  saved 3 files in shop[\s\S]*Waiting for you: shop \(Bash\)[\s\S]*5\.0 GB/);

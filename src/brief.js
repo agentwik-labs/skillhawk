@@ -46,6 +46,9 @@ export function renderBrief(b, extra = []) {
   if (failed.length) L.push(`Could not check: ${failed.join(', ')}`);
   const none = failed.length ? `Nothing needs you in the checks that ran; ${failed.length} could not run.` : 'Nothing needs you.';
   L.unshift(needsYou ? `${needsYou} thing${needsYou > 1 ? 's' : ''} need${needsYou > 1 ? '' : 's'} you.` : none, '');
+  // A clean result still says what was looked at, so "nothing" reads as a result and not as a no-op.
+  const ran = Object.entries(CHECKS).filter(([k]) => b[k] && !b[k].error).map(([, name]) => name);
+  if (!needsYou && ran.length) L.push('', `Checked: ${ran.join(', ')}.`);
   return { text: L.join('\n'), needsYou };
 }
 
@@ -53,5 +56,7 @@ export async function run(_args, flags = {}) {
   const b = await collectBrief();
   if (flags.json) return void console.log(JSON.stringify(b, null, 1));
   console.log(`skillhawk brief · ${new Date().toLocaleString()} · ${os.hostname().split('.')[0]}\n`);
-  console.log(renderBrief(b).text);
+  const r = renderBrief(b);
+  console.log(r.text);
+  if (!r.needsYou) console.log('\nNext: npx skillhawk review <skills folder>  (grades your skills A to F)\nAutopilot runs this brief every morning: https://skillhawk.ai/pricing/');
 }

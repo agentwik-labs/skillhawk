@@ -96,7 +96,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   const NAV = (b) => `<header class="top">
     <a class="brand" href="${b}"><span class="mark" aria-hidden="true"></span>skillhawk</a>
     <nav aria-label="Site"><a href="${b}#/?s=checks">Checks</a><a href="${b}proof/">Proof</a><a href="${b}pricing/">Pricing</a><a href="${b}skills/">Library</a><a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></nav>
-    <a class="top-cta" href="https://github.com/agentwik-labs/skillhawk#readme">Install free</a>
+    <a class="top-cta" href="${b}install/">Install free</a>
   </header>`;
   const HOME_FOOT = (b) => `<div class="hr-home"><footer class="hm-foot">
   <div class="wrap">
@@ -387,8 +387,8 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <h1>Use Skillhawk where you already work</h1>
     <p class="sp-answer">Everything here is free and open source and runs on your machine: no account, no key, nothing uploaded. You need Node.js 20 or newer.</p>
     <h2>1. Run the free check</h2>
-    ${code('npx skillhawk agents')}
-    <p>Lists agents that run without you and which account each scheduled one bills: your subscription or a pay-per-token API key. It prints variable names only, never key values. More commands on the <a href="${b}tools/">tools</a> page.</p>
+    ${code('npx skillhawk brief')}
+    <p>One list of what needs you: agents that bill a pay-per-token API key instead of your subscription, keys left in session logs, unsaved agent work, stuck sessions and usage pace. It prints variable names only, never key values. More commands on the <a href="${b}tools/">tools</a> page.</p>
     <h2>2. In Claude Code: install the plugin</h2>
     ${code('/plugin install skillhawk --marketplace agentwik-labs/skillhawk')}
     <p>Type it in Claude Code (2.1.275 or later). You get the MCP server, the commands <code>/skillhawk:billing</code>, <code>/skillhawk:review-skills</code> and <code>/skillhawk:secure</code>, and one line at session start only when a scheduled agent or your shell is set to bill an API key. It stays silent otherwise; <code>SKILLHAWK_NO_HINTS=1</code> turns it off. On older versions: <code>/plugin marketplace add agentwik-labs/skillhawk</code>, then <code>/plugin install skillhawk@skillhawk</code>.</p>
@@ -403,7 +403,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <p>The home page also offers browser agents two read-only WebMCP tools, where the browser supports WebMCP.</p>
     <h2>Questions</h2>
     <p>Email <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a> or open an issue on <a href="https://github.com/agentwik-labs/skillhawk/issues" rel="noopener">GitHub</a>.</p>` });
-    texts['/install/'] = `Install\nRun: npx skillhawk agents\nMCP: ${CLIENTS.map(([n, cmd]) => `${n}: ${cmd}`).join('; ')}. Any client: npx -y skillhawk mcp\nListed on: ${LISTED.map(([n, u]) => `${n} ${u}`).join('; ')}\nContact: help@skillhawk.ai`;
+    texts['/install/'] = `Install\nRun: npx skillhawk brief\nMCP: ${CLIENTS.map(([n, cmd]) => `${n}: ${cmd}`).join('; ')}. Any client: npx -y skillhawk mcp\nListed on: ${LISTED.map(([n, u]) => `${n} ${u}`).join('; ')}\nContact: help@skillhawk.ai`;
   }
 
   // ---- skills -------------------------------------------------------------------------------------------------
@@ -415,9 +415,10 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   const nFind = (f) => (f ? f.high + f.medium + f.low : 0);
   for (const s of libSkills) {
     const p = skillPath(s);
-    const title = `${s.title} agent skill: grade ${s.grade}, ${SECURE_LABEL[s.secure].toLowerCase()} | Skillhawk`;
+    const title = `${s.title} skill, grade ${s.grade} | Skillhawk`;
     const n = nFind(s.findings);
-    const desc = `${s.title} (${s.id}): ${s.description} Skillhawk grade ${s.grade} (${s.score}/100), ${SECURE_LABEL[s.secure].toLowerCase()}.`.replace(/\s+/g, ' ').slice(0, 300);
+    // The grade goes first so it survives the cut; the skill's own text may already end in an ellipsis.
+    const desc = `Grade ${s.grade} (${s.score}/100), ${n ? `${n} review finding${n > 1 ? 's' : ''}` : 'no review findings'}, ${SECURE_LABEL[s.secure].toLowerCase()}. ${s.title}: ${String(s.description || '').replace(/\s*(…|\.{3})+\s*$/, '')}`.replace(/\s+/g, ' ');
     const hasBadge = fs.existsSync(path.join(out, badgeFile(s)));
     const li = (f) => `<li><b>${esc(f.severity)}</b> <code>${esc(f.file)}:${f.line}</code> [${esc(f.rule)}] ${esc(f.message)}</li>`;
     page({ p, title, description: desc, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [s.title, p]])], body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [s.title]])}
@@ -429,6 +430,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     ${s.top?.length ? `<h3>Top review findings</h3><ul>${s.top.map(li).join('')}</ul>` : ''}
     ${s.secureTop?.length ? `<h3>Security findings</h3><ul>${s.secureTop.map(li).join('')}</ul>` : ''}
     <p class="sp-meta">Judged ${esc(libDate)} by <code>skillhawk review</code> and <code>skillhawk secure</code>, the same code as the CLI. Method on the <a href="${b}proof/library/">library grades</a> page. Automated checks, not an endorsement.</p>
+    <p>Check your own skills and agents, free: <code>npx skillhawk brief</code>. <a href="${b}install/">How to install</a>.</p>
     <h2>Install</h2>
     ${code(npx(`skillhawk install ${refOf(s)} --agent claude`))}
     <p>Add <code>-g</code> to install for every project. ${srcUrl(s) ? `Original source: <a href="${esc(srcUrl(s))}" rel="noopener">${esc(srcUrl(s).replace('https://github.com/', ''))}</a> (${esc(s.source.licence || 'licence not stated')}).` : 'Maintained in the Skillhawk community registry.'}</p>
@@ -571,6 +573,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   const landing = `${journey.HOME_HERO ? `<div class="hr-home">${journey.HOME_HERO}</div>` : ''}<div class="sp-landing">
     <p class="sp-answer">One free command checks your Claude Code setup: usage pace, sessions stuck on a prompt, unsaved agent work, keys pasted into chats, and agents that run without you and which account each one bills (your subscription, or an API key that charges per token). Nothing leaves your machine. The same CLI grades your AI skills, scans them for security problems and compiles them for five agents. Autopilot ($9 a month for the first 100) runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, can stop a runaway one, and tracks your codebase health and which lessons stick. Founding price: $9 a month for the first 100.</p>
     <p><code>npx skillhawk brief</code> <a class="sp-cta" href="#/?s=pilot">Get Autopilot</a></p>
+    <p>Why it matters: scheduled jobs picked up an API key and billed a Max subscriber $1,800+ in two days (<a href="https://github.com/anthropics/claude-code/issues/37686">GitHub issue #37686</a>). Autopilot has a 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
     ${journey.WATCH ? `<section><h2>${esc(journey.WATCH.step)}: ${esc(journey.WATCH.h)}</h2><p>${esc(journey.WATCH.promise)} <span class="sp-meta">${esc(journey.WATCH.tier)}</span></p><ul>${journey.WATCH.tools.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.what)}</li>`).join('')}</ul></section>` : ''}
     ${[...journey.JOURNEY, journey.PROTECT].map(stepHtml).join('\n')}
     <section><h2>Measured, not claimed</h2><p>The scan, lift, reviewer and trace numbers come from runs you can repeat from the repository; the token week is one developer's own logs.</p><ul>${proofPages.map((x) => `<li><a href="proof/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul></section>
@@ -579,7 +582,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <section><h2>Planned, not built</h2><p>${journey.ROADMAP.map(esc).join(', ')}.</p></section>
   </div>`;
   if (fs.existsSync(indexFile)) {
-    const ldApp = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Skillhawk', applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Linux, Windows (Node.js 18+)', description: SITE_DESC, url: `${siteUrl}/`, license: 'https://opensource.org/license/mit', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, codeRepository: 'https://github.com/agentwik-labs/skillhawk' };
+    const ldApp = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Skillhawk', applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Linux, Windows (Node.js 20+)', description: SITE_DESC, url: `${siteUrl}/`, license: 'https://opensource.org/license/mit', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, codeRepository: 'https://github.com/agentwik-labs/skillhawk' };
     let html = fs.readFileSync(indexFile, 'utf8');
     html = html.replace(/(<link rel="canonical" href=")[^"]*(">)/, `$1${siteUrl}/$2`).replace(/(<meta property="og:url" content=")[^"]*(">)/, `$1${siteUrl}/$2`).replace(/https:\/\/skillhawk\.ai\/media\/og\.png/g, `${siteUrl}/media/og.png`)
       .replace('</head>', `  <link rel="stylesheet" href="static.css">\n  ${jsonLd(ldApp)}\n  ${beaconTag(siteUrl)}\n</head>`)
