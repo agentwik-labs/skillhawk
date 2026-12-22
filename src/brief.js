@@ -58,5 +58,6 @@ export async function run(_args, flags = {}) {
   console.log(`skillhawk brief · ${new Date().toLocaleString()} · ${os.hostname().split('.')[0]}\n`);
   const r = renderBrief(b);
   console.log(r.text);
+  if (b.billing?.scheduled?.length) console.log('\nAutopilot warns you when a scheduled agent starts billing an API key: https://skillhawk.ai/pricing/');
   if (!r.needsYou) console.log('\nNext: npx skillhawk review <skills folder>  (grades your skills A to F)\nAutopilot runs this brief every morning: https://skillhawk.ai/pricing/');
 }

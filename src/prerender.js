@@ -413,18 +413,19 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   const skillPath = (s) => `/skills/${idScope(s)}/${s.name}/`;
   const badgeFile = (s) => `media/badges/${idScope(s)}/${s.name}.svg`;
   const nFind = (f) => (f ? f.high + f.medium + f.low : 0);
+  const catSlug = (c) => String(c).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   for (const s of libSkills) {
     const p = skillPath(s);
     const title = `${s.title} skill, grade ${s.grade} | Skillhawk`;
     const n = nFind(s.findings);
     // The grade goes first so it survives the cut; the skill's own text may already end in an ellipsis.
-    const desc = `Grade ${s.grade} (${s.score}/100), ${n ? `${n} review finding${n > 1 ? 's' : ''}` : 'no review findings'}, ${SECURE_LABEL[s.secure].toLowerCase()}. ${s.title}: ${String(s.description || '').replace(/\s*(…|\.{3})+\s*$/, '')}`.replace(/\s+/g, ' ');
+    const desc = `Grade ${s.grade} (${s.score}/100), ${n ? `${n} review finding${n > 1 ? 's' : ''}` : 'no review findings'}, ${SECURE_LABEL[s.secure].toLowerCase()}. ${n ? `See the top findings for ${s.title}, or grade` : `${s.title}, a ${s.category} skill. Grade`} your own skills free with Skillhawk.`.replace(/\s+/g, ' ');
     const hasBadge = fs.existsSync(path.join(out, badgeFile(s)));
     const li = (f) => `<li><b>${esc(f.severity)}</b> <code>${esc(f.file)}:${f.line}</code> [${esc(f.rule)}] ${esc(f.message)}</li>`;
     page({ p, title, description: desc, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [s.title, p]])], body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [s.title]])}
     <h1>${esc(s.title)}</h1>
     <p class="sp-answer">${esc(s.description)}</p>
-    <p class="sp-meta"><code>${esc(s.id)}</code> · ${esc(s.category)}${hasBadge ? ` · <img class="sp-badge" src="${b}${badgeFile(s)}" alt="Skillhawk badge: grade ${esc(s.grade)}">` : ''}</p>
+    <p class="sp-meta"><code>${esc(s.id)}</code> · <a href="${b}skills/category/${catSlug(s.category)}/">${esc(s.category)}</a>${hasBadge ? ` · <img class="sp-badge" src="${b}${badgeFile(s)}" alt="Skillhawk badge: grade ${esc(s.grade)}">` : ''}</p>
     <h2>Skillhawk's judgement</h2>
     ${table([['Measure', 'Result'], ['Grade', `${s.grade} (${s.score}/100)`], ['Review findings', n ? `${n} (${s.findings.high} high, ${s.findings.medium} medium, ${s.findings.low} low)` : 'none'], ['Security', `${SECURE_LABEL[s.secure]}${nFind(s.secureFindings) ? ` (${s.secureFindings.high} high, ${s.secureFindings.medium} medium, ${s.secureFindings.low} low)` : ''}`], ['Size', `about ${s.tokens} tokens, paid on every load`], ['Licence', s.source?.licence || 'not stated'], ['Source', srcUrl(s) ? srcUrl(s) : 'Skillhawk community']])}
     ${s.top?.length ? `<h3>Top review findings</h3><ul>${s.top.map(li).join('')}</ul>` : ''}
@@ -441,7 +442,21 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills']])}
     <h1>Skill library</h1>
     <p class="sp-answer">${libSkills.length} public skills, each graded A to F by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
-    ${table([['Skill', 'Grade', 'Security', 'Category', 'Licence'], ...[...libSkills].sort((a, c) => a.name.localeCompare(c.name)).map((s) => [{ html: `<a href="${b}skills/${idScope(s)}/${s.name}/">${esc(s.title)}</a>` }, s.grade, SECURE_LABEL[s.secure], s.category, s.source?.licence || '-'])])}` });
+    ${table([['Skill', 'Grade', 'Security', 'Category', 'Licence'], ...[...libSkills].sort((a, c) => a.name.localeCompare(c.name)).map((s) => [{ html: `<a href="${b}skills/${idScope(s)}/${s.name}/">${esc(s.title)}</a>` }, s.grade, SECURE_LABEL[s.secure], { html: `<a href="${b}skills/category/${catSlug(s.category)}/">${esc(s.category)}</a>` }, s.source?.licence || '-'])])}` });
+  // One hub per category: the grade spread and every skill in it.
+  for (const cat of [...new Set(libSkills.map((s) => s.category))].sort()) {
+    const inCat = libSkills.filter((s) => s.category === cat).sort((a, c) => c.score - a.score || a.name.localeCompare(c.name));
+    const spread = ['A', 'B', 'C', 'D', 'F'].map((k) => [k, inCat.filter((s) => s.grade === k).length]).filter(([, v]) => v).map(([k, v]) => `${v} grade ${k}`).join(', ');
+    const clean = inCat.filter((s) => s.secure === 'clean').length;
+    const p = `/skills/category/${catSlug(cat)}/`;
+    const Cat = cat === 'ai' ? 'AI' : cat[0].toUpperCase() + cat.slice(1);
+    page({ p, title: `${Cat} agent skills, graded A to F | Skillhawk`, description: `${inCat.length} ${cat} agent skills graded by Skillhawk: ${spread}. ${clean} have no security findings. Grade your own skills free.`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [cat, p]])],
+      body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [cat]])}
+    <h1>${esc(Cat)} agent skills</h1>
+    <p class="sp-answer">${inCat.length} public ${esc(cat)} skills, graded by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>: ${spread}. ${clean} of ${inCat.length} have no security findings. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
+    ${table([['Skill', 'Grade', 'Score', 'Review findings', 'Security'], ...inCat.map((s) => [{ html: `<a href="${b}skills/${idScope(s)}/${s.name}/">${esc(s.title)}</a>` }, s.grade, `${s.score}/100`, String(nFind(s.findings)), SECURE_LABEL[s.secure]])])}
+    <p>Check your own skills and agents, free: <code>npx skillhawk brief</code>. <a href="${b}skills/">All skills</a>.</p>` });
+  }
 
   // ---- proof --------------------------------------------------------------------------------------------------
   const report = (f) => { try { return fs.readFileSync(path.join(reportsDir, f), 'utf8'); } catch { return ''; } };

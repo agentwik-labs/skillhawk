@@ -261,6 +261,7 @@
   .hr-home .nav ul { gap: 16px; }
   .hr-home .nav ul .wide { display: none; }
   .hr-home .nav .hm-btn { display: none; }
+  .hr-home .hm-cmd .cp-more { display: none; }
   .hr-home .hm-hero .hm-grid { padding-top: 36px; padding-bottom: 96px; }
   .hr-home h1 { font-size: 10.6vw; max-width: none; }
   .hr-home .lead { font-size: 18px; margin-top: 24px; }
