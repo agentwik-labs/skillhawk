@@ -40,7 +40,9 @@ test('landing text is in index.html without JavaScript, and the SPA scripts are 
   for (const l of priced) assert.match(l, /class="rc-src" href="https:\/\/github\.com\/anthropics\/claude-code\/issues\/\d+"/, 'each dollar figure links to its Claude Code billing report');
   for (const l of lines.filter((x) => !priced.includes(x))) assert.doesNotMatch(l, /\$\d/, 'a line with no sourced case shows no dollar figure');
   assert.doesNotMatch(html, /82,314|84,114/, 'the stolen-key figure is not about chats, so it is not on the home bill');
-  assert.match(textOf(html), /skillhawk review skills\//);
+  // crawlers read the page visitors see: film, bill tiles, checks and the Autopilot offer
+  for (const t of [/Watch it catch the bill/, /Eight checks, one command each/, /Autopilot runs them for you/, /30-day guarantee/]) assert.match(textOf(html), t);
+  assert.doesNotMatch(html, /Planned, not built/);
   assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/base\/">/);
   assert.match(html, /src="app\.js/);
   const types = ldOf(html).map((x) => x['@type']);
