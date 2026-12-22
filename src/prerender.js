@@ -502,6 +502,19 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <p>By scope: ${Object.entries(lib?.scopes || {}).map(([k, v]) => `${v} ${esc(k)}`).join(', ')}. <a href="${b}skills/">Browse all skills</a>.</p>`,
   `Library grades (${libDate}): ${lib?.total} skills; ${['A', 'B', 'C', 'D', 'F'].map((k) => `${k}=${g[k] ?? 0}`).join(' ')}; security clean=${lib?.secure?.clean} low=${lib?.secure?.low} medium=${lib?.secure?.medium} high=${lib?.secure?.high}.`);
 
+  // Fixes sent to other projects. Add a row only after the pull request is open; the link shows whether it was merged.
+  const FIXES = [
+    { repo: 'oven-sh/bun', url: 'https://github.com/oven-sh/bun/pull/51552', sent: '2026-12-21', check: 'skillhawk rules', what: 'CLAUDE.md named src/shell/ and src/bake/; both had moved to src/runtime/.' },
+  ];
+  proofPage('fixes', 'Fixes we sent to open-source projects, found with Skillhawk', `Problems Skillhawk found in public repositories that we reported as a pull request: ${FIXES.length} so far, each linked.`, FIXES[0].sent, () => `
+    <h1>Fixes we sent to open-source projects</h1>
+    <p class="sp-answer">We run Skillhawk on public repositories that commit their agent setup. When it finds something real and small, we send the fix. ${FIXES.length} sent so far, so this is a small sample. Each link shows whether the project took it.</p>
+    ${table([['Project', 'Sent', 'Found by', 'What was wrong', 'Pull request'], ...FIXES.map((f) => [f.repo, f.sent, { html: `<code>${esc(f.check)}</code>` }, f.what, { html: `<a href="${esc(f.url)}">${esc(f.url.replace('https://github.com/', ''))}</a>` }])])}
+    <h2>Method and limits</h2>
+    <p>We check each finding by hand before sending anything, read the project's contribution rules first, and send at most two a week. Security findings are never listed here: those go to the maintainers in private. A sent fix is not an accepted fix; follow the link for its status.</p>
+    <p>Run the same check on your repository: <code>npx skillhawk rules</code>.</p>`,
+  `Fixes sent to open-source projects: ${FIXES.map((f) => `${f.repo} (${f.sent}, ${f.check}): ${f.what} ${f.url}`).join('; ')}. A sent fix is not an accepted fix.`);
+
   page({ p: '/proof/', title: 'Skillhawk proof: measured results, with method', description: 'Skill scan of 511 skills, lift evals, reviewer accuracy and library grades. Dated, with method and limits.', ld: [crumbs([['Skillhawk', '/'], ['Proof', '/proof/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Proof']])}
     <h1>Measured, not claimed</h1>
