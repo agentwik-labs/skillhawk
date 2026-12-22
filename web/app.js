@@ -379,7 +379,7 @@ const HOME_HERO = `<section class="hm-hero" aria-labelledby="hero-h">
       <p class="lead" data-load style="--d:380ms">A free CLI for Claude Code and Codex. Your coding agents run while you are away; one command shows which of them bill an API key instead of your plan, which keys sit in your session logs, and what work they left unsaved.</p>
       <div class="hm-cmd" data-load style="--d:460ms">
         <code id="hero-cmd">npx skillhawk brief</code>
-        <button type="button" data-copy="npx skillhawk brief" aria-label="Copy the command" aria-describedby="hero-cmd">Copy</button>
+        <button type="button" data-copy="npx skillhawk brief" aria-describedby="hero-cmd">Copy<span class="cp-more"> the command</span></button>
       </div>
       <p class="cmd-note" data-load style="--d:540ms">Free and open source (MIT). Runs on your machine; no account, no key, nothing leaves it. Works with Claude Code and Codex. <a class="link" href="https://github.com/agentwik-labs/skillhawk#readme">Read the docs</a></p>
     </div>

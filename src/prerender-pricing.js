@@ -75,6 +75,7 @@ ${siteNav(b, 'pricing')}
           <p class="rc-row big"><span>Total a month</span><span id="pp-total">${money(f.monthly)}</span></p>
         </div>
         <p class="rc-foot">Founding price kept while you stay subscribed.</p>
+        <p class="rc-foot">30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
       </form>
       <p class="pp-plain">${plans.map((p) => `<a href="${esc(p.href)}">${esc(p.name)}: ${esc(p.amt)}</a>`).join(' · ')}</p>
     </div>
@@ -139,7 +140,7 @@ ${siteNav(b, 'pricing')}
   <div class="wrap">
     <div class="band-top"><div class="say">
       <h2 id="band-h" class="h-sub">Get Autopilot, $9 a month</h2>
-      <p>For the first 100 buyers, kept while you stay subscribed. Your key appears as soon as you pay.</p>
+      <p>For the first 100 buyers, kept while you stay subscribed. Your key appears as soon as you pay. 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
     </div></div>
     <a class="join" id="pp-join" href="${esc(f.href)}" aria-label="${esc(f.label)}"><span>Get${arrow}</span></a>
   </div>

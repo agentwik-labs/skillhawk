@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.7 (2026-12-22)
+
+- `skillhawk brief`: a clean result now lists what was checked and one next command.
+- skillhawk.ai: a page per skill category with its grades; skill page titles and descriptions that fit in search results; the 30-day guarantee next to the buy buttons.
+
 ## 0.9.6 (2026-12-21)
 
 - `skillhawk rules` now flags a path in CLAUDE.md or AGENTS.md that is no longer in the repo (the code moved and the rule did not). Paths git ignores, and lines about things that must stay gone, are skipped. A CLAUDE.md that links to AGENTS.md is reported once.
