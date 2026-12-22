@@ -103,7 +103,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
     <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS_HOME}</svg>
     <div class="foot-links">
       <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a><a href="${b}audit/">Team checkup</a></div>
-      <div class="col"><b>Learn</b><a href="${b}learn/">Answers</a><a href="${b}proof/">Proof</a><a href="${b}install/">Install</a></div>
+      <div class="col"><b>Learn</b><a href="${b}learn/">Answers</a><a href="${b}proof/">Proof</a><a href="${b}proof/fixes/">Fixes we sent</a><a href="${b}install/">Install</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${LISTINGS.npm}">npm</a><a href="${LISTINGS.glama}">Glama</a></div>
       <div class="contact"><b>Contact</b><a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a><a href="${b}terms/">Terms and refunds</a><a href="${b}privacy/">Privacy</a></div>
     </div>
@@ -528,7 +528,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Proof']])}
     <h1>Measured, not claimed</h1>
     <p class="sp-answer">The scan, lift, reviewer and library numbers come from runs you can repeat from the repository. The token week on the landing page is one developer's own logs. Small samples are labelled as small.</p>
-    <ul class="sp-grid">${proofPages.map((x) => `<li><a href="${b}proof/${x.slug}/">${esc(x.title)}</a><p>${esc(x.description)}</p></li>`).join('')}</ul>` });
+    <ul class="sp-grid">${[...proofPages].sort((a, c) => (c.slug === 'fixes') - (a.slug === 'fixes')).map((x) => `<li><a href="${b}proof/${x.slug}/">${esc(x.title)}</a><p>${esc(x.description)}</p></li>`).join('')}</ul>` });
 
   // ---- learn --------------------------------------------------------------------------------------------------
   const learnText = (l) => [`${l.title}`, l.answer, ...l.sections.flatMap((s) => [s.h, ...(s.paras || []), ...(s.list || []).map((x) => `- ${x}`)]), 'Worked example', l.example.intro, l.example.code, 'The Skillhawk command', l.command.intro, l.command.code, l.command.note, 'Sources', ...l.sources.map((x) => `- ${x.label}: ${x.url}`)].map(plain).join('\n');

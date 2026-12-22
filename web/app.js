@@ -704,6 +704,7 @@ function homePricing(paid) {
       <p>The checks are free to run yourself (MIT). Autopilot runs them in the background, so the bill gets read even on the days you forget. ${paid
         ? 'The first 100 buyers get the founding price. Your license key appears as soon as you pay; cancel any time.'
         : 'It is built and not on sale yet. Join the waitlist to hear when it opens; the first 100 buyers get the founding price.'}</p>
+      <p><a class="link" href="proof/fixes/">See the fixes Skillhawk found in open-source projects</a></p>
       <p><a class="link" href="proof/">See the proof page: 511 public skills scanned</a></p>
     </div>
     <div class="price-fig">
@@ -861,7 +862,7 @@ ${homeBand(paid)}
     <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${BLOCKS}</svg>
     <div class="foot-links">
       <div class="col"><b>Product</b><a href="#/?s=checks">Checks</a><a href="teams/">Teams</a><a href="pricing/">Pricing</a><a href="#/browse">Library</a></div>
-      <div class="col"><b>Proof</b><a href="proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
+      <div class="col"><b>Proof</b><a href="proof/fixes/">Fixes we sent</a><a href="proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="install/">MCP server and plugin</a></div>
       <div class="contact"><b>Contact</b><a href="contact/">Contact form</a><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="terms/">Terms and refunds</a><a href="privacy/">Privacy</a></div>
     </div>
