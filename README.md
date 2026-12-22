@@ -199,6 +199,8 @@ Node.js 20 or newer.
 (`io.github.agentwik-labs/skillhawk`) and [Glama](https://glama.ai/mcp/servers/agentwik-labs/skillhawk).
 Questions: help@skillhawk.ai or [open an issue](https://github.com/agentwik-labs/skillhawk/issues).
 
+[![agentwik-labs/skillhawk MCP server](https://glama.ai/mcp/servers/agentwik-labs/skillhawk/badges/score.svg)](https://glama.ai/mcp/servers/agentwik-labs/skillhawk)
+
 The rest of this README covers the skill registry and vault: keep open-source skills and your company's private ones
 in one place, install them into **Claude Code, OpenAI Codex, Cursor and any AGENTS.md agent**, or let agents load them
 over **MCP**.
