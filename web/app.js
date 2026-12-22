@@ -763,6 +763,45 @@ function homeBand(paid) {
 </section>`;
 }
 
+/** Everything on the home page between the hero and the footer. src/prerender.js renders the same markup into
+ *  index.html, so crawlers that do not run scripts read the page visitors see. */
+function homeSections(paid) {
+  return `${launchVideo()}
+
+<section class="sec wrap" id="cost" aria-labelledby="cost-h">
+  <div class="tiles">
+    <div class="tile lead-tile w2" data-reveal style="--i:0">
+      <h2 id="cost-h">What the bill looks like</h2>
+      <p>Nobody itemises what an unattended agent costs until the charge or the leak shows up. Two real cases.</p>
+    </div>
+    <div class="tile" data-reveal style="--i:2"><p class="num" data-count="13">13</p><p>secrets in 5 of our own Claude Code session logs, found on Nov 23 2026.</p></div>
+    <div class="tile" data-reveal style="--i:3"><p class="num" data-count="7">7</p><p>of those 13 secrets were OpenAI keys, saved in the logs along with the chat.</p></div>
+    <div class="tile" data-reveal style="--i:4"><p class="num" data-count="5">5</p><p>were passwords or tokens. One more was a private key.</p></div>
+    <div class="tile" data-reveal style="--i:5"><p class="num" data-count="15">15</p><p>of our repos had agent work nobody had saved, on the same machine.</p></div>
+    <div class="tile w2 dark" data-reveal style="--i:1">
+      <p class="num">$1,800+</p>
+      <p>billed in two days to a Max subscriber whose scheduled jobs picked up an API key. <a class="link" href="https://github.com/anthropics/claude-code/issues/37686">Read the GitHub issue (#37686)</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec checks" id="checks" aria-labelledby="checks-h">
+  <div class="wrap">
+    <div class="hm-grid checks-head">
+      <h2 id="checks-h" data-reveal>Eight checks, one command each.</h2>
+      <p data-reveal style="--i:1">Run them one at a time, or all at once with <code>npx skillhawk brief</code>. Every line below is real output from a sample machine.</p>
+    </div>
+    <ul class="stack">${HOME_CHECKS.map(([name, what, c, out]) => `
+      <li class="check"><div class="check-text" data-reveal><h3>${esc(name)}</h3><p>${esc(what)}</p></div>${STUB(c, out)}</li>`).join('')}
+    </ul>
+  </div>
+</section>
+
+${homePricing(paid)}
+${homeBand(paid)}`;
+}
+// ---- end of home sections (src/prerender.js reads from the launch film to this line) ----
+
 /** Reveals, count-ups, the phone red field and the receipt drift. Window listeners remove themselves once the
  *  home page is gone (another route replaced it). */
 function homeMotion(root) {
@@ -823,39 +862,7 @@ async function viewShowcase() {
 
 ${HOME_HERO}
 
-${launchVideo()}
-
-<section class="sec wrap" id="cost" aria-labelledby="cost-h">
-  <div class="tiles">
-    <div class="tile lead-tile w2" data-reveal style="--i:0">
-      <h2 id="cost-h">What the bill looks like</h2>
-      <p>Nobody itemises what an unattended agent costs until the charge or the leak shows up. Two real cases.</p>
-    </div>
-    <div class="tile" data-reveal style="--i:2"><p class="num" data-count="13">13</p><p>secrets in 5 of our own Claude Code session logs, found on Nov 23 2026.</p></div>
-    <div class="tile" data-reveal style="--i:3"><p class="num" data-count="7">7</p><p>of those 13 secrets were OpenAI keys, saved in the logs along with the chat.</p></div>
-    <div class="tile" data-reveal style="--i:4"><p class="num" data-count="5">5</p><p>were passwords or tokens. One more was a private key.</p></div>
-    <div class="tile" data-reveal style="--i:5"><p class="num" data-count="15">15</p><p>of our repos had agent work nobody had saved, on the same machine.</p></div>
-    <div class="tile w2 dark" data-reveal style="--i:1">
-      <p class="num">$1,800+</p>
-      <p>billed in two days to a Max subscriber whose scheduled jobs picked up an API key. <a class="link" href="https://github.com/anthropics/claude-code/issues/37686">Read the GitHub issue (#37686)</a>.</p>
-    </div>
-  </div>
-</section>
-
-<section class="sec checks" id="checks" aria-labelledby="checks-h">
-  <div class="wrap">
-    <div class="hm-grid checks-head">
-      <h2 id="checks-h" data-reveal>Eight checks, one command each.</h2>
-      <p data-reveal style="--i:1">Run them one at a time, or all at once with <code>npx skillhawk brief</code>. Every line below is real output from a sample machine.</p>
-    </div>
-    <ul class="stack">${HOME_CHECKS.map(([name, what, c, out]) => `
-      <li class="check"><div class="check-text" data-reveal><h3>${esc(name)}</h3><p>${esc(what)}</p></div>${STUB(c, out)}</li>`).join('')}
-    </ul>
-  </div>
-</section>
-
-${homePricing(paid)}
-${homeBand(paid)}
+${homeSections(paid)}
 
 <footer class="hm-foot">
   <div class="wrap">

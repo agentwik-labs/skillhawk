@@ -44,7 +44,15 @@ export function loadJourney(webDir, config = loadConfig(webDir)) {
   const a = src.indexOf('const FREE');
   const b = src.indexOf('\n// ---- end of landing data');
   if (a < 0 || b < 0) throw new Error('prerender: cannot find the landing data in web/app.js');
-  return new Function('window', `${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH, HOME_HERO: typeof HOME_HERO === 'undefined' ? '' : HOME_HERO };`)({ SKILLYARD_CONFIG: config });
+  const data = new Function('window', `${src.slice(a, b)}\nreturn { JOURNEY, PROTECT, ROADMAP, PRICING: typeof PRICING === 'undefined' ? null : PRICING, WATCH: typeof WATCH === 'undefined' ? null : WATCH, HOME_HERO: typeof HOME_HERO === 'undefined' ? '' : HOME_HERO };`)({ SKILLYARD_CONFIG: config });
+  // The rest of the home page (film, bill tiles, checks, Autopilot) is built by the same function the app calls.
+  const c = src.indexOf('// Home: the solo launch film');
+  const d = src.indexOf('\n// ---- end of home sections');
+  if (c < 0 || d < 0) throw new Error('prerender: cannot find the home sections in web/app.js');
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const CFG = { signup: {}, contact: { label: 'Contact', url: 'contact/' }, ...config };
+  data.HOME_SECTIONS = new Function('esc', 'CFG', 'signupOn', `${src.slice(c, d)}\nreturn homeSections(CFG.preorder && CFG.preorder.watch);`)(esc, CFG, () => !!(CFG.signup && CFG.signup.action));
+  return data;
 }
 
 /** web/config.js as data. */
@@ -413,6 +421,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   const skillPath = (s) => `/skills/${idScope(s)}/${s.name}/`;
   const badgeFile = (s) => `media/badges/${idScope(s)}/${s.name}.svg`;
   const nFind = (f) => (f ? f.high + f.medium + f.low : 0);
+  const ownerOf = (s) => { const u = srcUrl(s); const m = u && /^https:\/\/github\.com\/([^/]+)\//.exec(`${u}/`); return m ? m[1] : null; };
   const catSlug = (c) => String(c).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   for (const s of libSkills) {
     const p = skillPath(s);
@@ -435,14 +444,31 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <h2>Install</h2>
     ${code(npx(`skillhawk install ${refOf(s)} --agent claude`))}
     <p>Add <code>-g</code> to install for every project. ${srcUrl(s) ? `Original source: <a href="${esc(srcUrl(s))}" rel="noopener">${esc(srcUrl(s).replace('https://github.com/', ''))}</a> (${esc(s.source.licence || 'licence not stated')}).` : 'Maintained in the Skillhawk community registry.'}</p>
-    <p><a class="sp-cta" href="${b}#/skill/${esc(s.id)}">Open the full skill in the app</a><a href="${b}skills/">All skills</a></p>` });
+    <p><a class="sp-cta" href="${b}#/skill/${esc(s.id)}">Open the full skill in the app</a><a href="${b}skills/">All skills</a>${ownerOf(s) ? ` · <a href="${b}skills/from/${catSlug(ownerOf(s))}/">More from ${esc(ownerOf(s))}</a>` : ''}</p>` });
   }
   const byGrade = (g) => libSkills.filter((s) => s.grade === g).length;
   page({ p: '/skills/', title: `Agent skill library: ${libSkills.length} skills graded A to F and security-checked | Skillhawk`, description: `${libSkills.length} public agent skills with Skillhawk's grade, findings and security status. Install them from a registry you run yourself (skillhawk serve).`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills']])}
     <h1>Skill library</h1>
     <p class="sp-answer">${libSkills.length} public skills, each graded A to F by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
+    <p class="sp-meta">By category: ${[...new Set(libSkills.map((s) => s.category))].sort().map((c) => `<a href="${b}skills/category/${catSlug(c)}/">${esc(c)}</a>`).join(' · ')}</p>
+    <p class="sp-meta">By source: ${[...new Set(libSkills.map(ownerOf).filter(Boolean))].sort().map((o) => `<a href="${b}skills/from/${catSlug(o)}/">${esc(o)}</a>`).join(' · ')}</p>
     ${table([['Skill', 'Grade', 'Security', 'Category', 'Licence'], ...[...libSkills].sort((a, c) => a.name.localeCompare(c.name)).map((s) => [{ html: `<a href="${b}skills/${idScope(s)}/${s.name}/">${esc(s.title)}</a>` }, s.grade, SECURE_LABEL[s.secure], { html: `<a href="${b}skills/category/${catSlug(s.category)}/">${esc(s.category)}</a>` }, s.source?.licence || '-'])])}` });
+  // One hub per source owner (the GitHub account a skill was taken from). Each says plainly that the grades are ours.
+  for (const owner of [...new Set(libSkills.map(ownerOf).filter(Boolean))].sort()) {
+    const from = libSkills.filter((s) => ownerOf(s) === owner).sort((a, c) => c.score - a.score || a.name.localeCompare(c.name));
+    const spread = ['A', 'B', 'C', 'D', 'F'].map((k) => [k, from.filter((s) => s.grade === k).length]).filter(([, v]) => v).map(([k, v]) => `${v} grade ${k}`).join(', ');
+    const clean = from.filter((s) => s.secure === 'clean').length;
+    const repos = [...new Set(from.map(srcUrl))];
+    const p = `/skills/from/${catSlug(owner)}/`;
+    page({ p, title: `Agent skills from ${owner}, graded A to F | Skillhawk`, description: `${from.length} public agent skills published by ${owner} on GitHub, graded by Skillhawk: ${spread}. Independent automated grades; not affiliated with ${owner}.`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [owner, p]])],
+      body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [owner]])}
+    <h1>Agent skills from ${esc(owner)}</h1>
+    <p class="sp-answer">${from.length} public skills that ${esc(owner)} published on GitHub, graded by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>: ${spread}. ${clean} of ${from.length} have no security findings. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
+    <p class="sp-meta">These are Skillhawk's own automated grades of public files. Skillhawk is not affiliated with ${esc(owner)}, and a grade is not an endorsement by either side. Source: ${repos.map((u) => `<a href="${esc(u)}" rel="noopener">${esc(u.replace('https://github.com/', ''))}</a>`).join(', ')}.</p>
+    ${table([['Skill', 'Grade', 'Score', 'Review findings', 'Security'], ...from.map((s) => [{ html: `<a href="${b}skills/${idScope(s)}/${s.name}/">${esc(s.title)}</a>` }, s.grade, `${s.score}/100`, String(nFind(s.findings)), SECURE_LABEL[s.secure]])])}
+    <p>Check your own skills and agents, free: <code>npx skillhawk brief</code>. <a href="${b}skills/">All skills</a>.</p>` });
+  }
   // One hub per category: the grade spread and every skill in it.
   for (const cat of [...new Set(libSkills.map((s) => s.category))].sort()) {
     const inCat = libSkills.filter((s) => s.category === cat).sort((a, c) => c.score - a.score || a.name.localeCompare(c.name));
@@ -583,18 +609,15 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
 
   // ---- landing (index.html) -----------------------------------------------------------------------------------
   const indexFile = path.join(out, 'index.html');
-  const stepHtml = (s) => `<section id="${s.id}-static"><h2>${esc(s.step)}: ${esc(s.h)}</h2><p>${esc(s.promise)} <span class="sp-meta">${esc(s.tier)}</span></p><ul>${tools.filter((t) => t.stepId === s.id).map((t) => `<li><a href="tools/${t.slug}/"><b>${esc(t.name)}</b></a>: ${esc(t.what)} <code>${esc(t.cmd)}</code></li>`).join('')}</ul></section>`;
   // The home hero (h1, the command and the receipt) is the same markup app.js renders; its ticks work without JS.
-  const landing = `${journey.HOME_HERO ? `<div class="hr-home">${journey.HOME_HERO}</div>` : ''}<div class="sp-landing">
-    <p class="sp-answer">One free command checks your Claude Code setup: usage pace, sessions stuck on a prompt, unsaved agent work, keys pasted into chats, and agents that run without you and which account each one bills (your subscription, or an API key that charges per token). Nothing leaves your machine. The same CLI grades your AI skills, scans them for security problems and compiles them for five agents. Autopilot ($9 a month for the first 100) runs the free checks for you in the background: it warns when a scheduled agent starts billing an API key, tracks the cost of each headless job, can stop a runaway one, and tracks your codebase health and which lessons stick. Founding price: $9 a month for the first 100.</p>
-    <p><code>npx skillhawk brief</code> <a class="sp-cta" href="#/?s=pilot">Get Autopilot</a></p>
-    <p>Why it matters: scheduled jobs picked up an API key and billed a Max subscriber $1,800+ in two days (<a href="https://github.com/anthropics/claude-code/issues/37686">GitHub issue #37686</a>). Autopilot has a 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
-    ${journey.WATCH ? `<section><h2>${esc(journey.WATCH.step)}: ${esc(journey.WATCH.h)}</h2><p>${esc(journey.WATCH.promise)} <span class="sp-meta">${esc(journey.WATCH.tier)}</span></p><ul>${journey.WATCH.tools.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.what)}</li>`).join('')}</ul></section>` : ''}
-    ${[...journey.JOURNEY, journey.PROTECT].map(stepHtml).join('\n')}
-    <section><h2>Measured, not claimed</h2><p>The scan, lift, reviewer and trace numbers come from runs you can repeat from the repository; the token week is one developer's own logs.</p><ul>${proofPages.map((x) => `<li><a href="proof/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul></section>
+  // The same page visitors get once app.js runs, then the links a crawler needs to reach the rest of the site.
+  const landing = `<div class="hr-home">${journey.HOME_HERO}
+${journey.HOME_SECTIONS}</div><div class="sp-landing">
+    <p class="sp-answer">${esc(SITE_DESC)} Nothing leaves your machine. Autopilot runs the free checks for you in the background and has a 30-day guarantee: it catches a billing problem, cuts a repeated correction or ships a skill with measured lift, or your money back.</p>
+    <section><h2>Every command</h2><p>${tools.length} tools, each with real output: <a href="tools/">all commands</a>. <a href="install/">Install</a> · <a href="pricing/">Pricing</a> · <a href="teams/">Teams</a>.</p></section>
+    <section><h2>Measured, not claimed</h2><p>The scan, lift, reviewer and trace numbers come from runs you can repeat from the repository.</p><ul>${proofPages.map((x) => `<li><a href="proof/${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul></section>
     <section><h2>Skill library</h2><p>${libSkills.length} public skills graded A to F and security-checked: ${['A', 'B', 'C', 'D', 'F'].map((k) => `${g[k] ?? 0} grade ${k}`).join(', ')}. <a href="skills/">Browse the library</a>.</p></section>
     <section><h2>Answers</h2><ul>${LEARN.map((l) => `<li><a href="learn/${l.slug}/">${esc(l.title)}</a></li>`).join('')}</ul></section>
-    <section><h2>Planned, not built</h2><p>${journey.ROADMAP.map(esc).join(', ')}.</p></section>
   </div>`;
   if (fs.existsSync(indexFile)) {
     const ldApp = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Skillhawk', applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Linux, Windows (Node.js 20+)', description: SITE_DESC, url: `${siteUrl}/`, license: 'https://opensource.org/license/mit', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, codeRepository: 'https://github.com/agentwik-labs/skillhawk' };
