@@ -122,7 +122,8 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   const page = ({ p, title, description, body, ld = [], lastmod = today, type = 'article' }) => {
     // Search results show about 60 characters of a title and 155 of a description; cut at a word, never mid-word.
     const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); return `${c.slice(0, Math.max(c.lastIndexOf(' '), n * 0.6)).replace(/[\s,;:.\u2013\u2014-]+$/, '')}…`; };
-    { const m = / \| Skillhawk$/.exec(title || ''); title = m ? `${clip(title.slice(0, m.index), 65 - m[0].length)}${m[0]}` : clip(title, 65); } // keep the brand suffix
+    // Keep the brand suffix when it fits; a whole title without the brand beats a cut title with it.
+    { const m = / \| Skillhawk$/.exec(title || ''); const base = m ? title.slice(0, m.index) : title; title = m && title.length <= 65 ? title : base.length <= 65 ? base : m ? `${clip(base, 65 - m[0].length)}${m[0]}` : clip(base, 65); }
     description = clip(description, 158);
     const depth = p.split('/').filter(Boolean).length;
     const b = depth ? '../'.repeat(depth) : '';
@@ -219,7 +220,9 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   const toolText = (t) => `${t.name} (${t.step})\n${t.what}\nCommand: ${t.cmd}\n${t.out ? `Example output:\n${t.out}` : noOutOf(t)}\n${t.note ? `${t.note}\n` : ''}`;
   for (const t of tools) {
     const p = `/tools/${t.slug}/`;
-    const title = `Skillhawk ${t.name}: ${t.what.split(/(?<=\.)\s/)[0].replace(/\.$/, '')}`;
+    const firstSentence = `Skillhawk ${t.name}: ${t.what.split(/(?<=\.)\s/)[0].replace(/\.$/, '')}`;
+    // A sentence too long for a search result gives way to the command itself, which is what people search for.
+    const title = firstSentence.length <= 65 ? firstSentence : `${t.name}: the ${String(t.cmd).split(/\s+/).slice(0, 2).join(' ')} command | Skillhawk`;
     const ld = [crumbs([['Skillhawk', '/'], ['Tools', '/tools/'], [t.name, p]]), {
       '@context': 'https://schema.org', '@type': 'HowTo', name: `Use skillyard: ${t.name}`,
       step: [{ '@type': 'HowToStep', name: 'Run the command', text: `Run: ${npx(t.cmd)}` }, { '@type': 'HowToStep', name: 'Read the output', text: t.out || noOutOf(t) }],
@@ -237,7 +240,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <p><a href="${b}tools/">All tools</a> · <a href="${b}#/?s=${t.stepId}">See it in the app</a> · <a href="https://github.com/agentwik-labs/skillhawk">Source on GitHub</a></p>` });
     texts[p] = toolText(t);
   }
-  page({ p: '/tools/', title: 'Skillhawk commands: what your coding agents left behind, and the skills they run', description: 'Every Skillhawk command with what it does, how to run it and real example output.', ld: [crumbs([['Skillhawk', '/'], ['Tools', '/tools/']])],
+  page({ p: '/tools/', title: 'Skillhawk commands: every check, with real output', description: 'Every Skillhawk command with what it does, how to run it and real example output.', ld: [crumbs([['Skillhawk', '/'], ['Tools', '/tools/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Tools']])}
     <h1>All Skillhawk commands</h1>
     <p class="sp-answer">Every command is free, open source and runs on your machine. Autopilot runs the checks for you in the background. The Protect commands (company vault, offboarding, leak tracing) need a <a href="${b}teams/">Teams</a> license.</p>
@@ -299,7 +302,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const built = (team?.items || []).filter((x) => x.startsWith('Built: ')).map((x) => strip(x, 'Built'));
     const building = (team?.items || []).filter((x) => x.startsWith('Building: ')).map((x) => strip(x, 'Building'));
     const groups = journey.PROTECT.groups.map((g) => ({ name: g.name, tools: g.tools.filter((t) => !/Not offered/.test(t.note || '')) }));
-    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent, knowledge that stays', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, with proof it held, and team knowledge that stays when someone leaves. ${team?.onSale ? 'Buy it online or start with a 30-day pilot.' : '30-day pilot or free waitlist.'}`,
+    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, with proof it held, and team knowledge that stays when someone leaves. ${team?.onSale ? 'Buy it online or start with a 30-day pilot.' : '30-day pilot or free waitlist.'}`,
       ld: [crumbs([['Skillhawk', '/'], ['Teams', '/teams/']])],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Teams']])}
     <h1>Skillhawk Teams</h1>
@@ -449,7 +452,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <p><a class="sp-cta" href="${b}#/skill/${esc(s.id)}">Open the full skill in the app</a><a href="${b}skills/">All skills</a>${ownerOf(s) ? ` · <a href="${b}skills/from/${catSlug(ownerOf(s))}/">More from ${esc(ownerOf(s))}</a>` : ''}</p>` });
   }
   const byGrade = (g) => libSkills.filter((s) => s.grade === g).length;
-  page({ p: '/skills/', title: `Agent skill library: ${libSkills.length} skills graded A to F and security-checked | Skillhawk`, description: `${libSkills.length} public agent skills with Skillhawk's grade, findings and security status. Install them from a registry you run yourself (skillhawk serve).`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/']])],
+  page({ p: '/skills/', title: `Agent skill library: ${libSkills.length} skills graded A to F | Skillhawk`, description: `${libSkills.length} public agent skills with Skillhawk's grade, findings and security status. Install them from a registry you run yourself (skillhawk serve).`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills']])}
     <h1>Skill library</h1>
     <p class="sp-answer">${libSkills.length} public skills, each graded A to F by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
@@ -498,7 +501,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   const sc = proof.scan || {};
   const scanMd = report('2026-10-top-skills-scan.md');
   const scanRows = parseTable((scanMd.match(/\| Flag \|[\s\S]*?(?=\n\n)/) || [''])[0]);
-  proofPage('scan', 'We scanned 511 skills from the skills.sh leaderboard repos: what we found', 'Scan of 511 unique skills from 34 GitHub repos (2026-10-29): 96 ship scripts, 85 make network calls, 0 confirmed malicious. Method and limits included.', '2026-10-29', () => `
+  proofPage('scan', 'We scanned 511 public agent skills: what we found', 'Scan of 511 unique skills from 34 GitHub repos (2026-10-29): 96 ship scripts, 85 make network calls, 0 confirmed malicious. Method and limits included.', '2026-10-29', () => `
     <h1>We scanned ${sc.skills || 511} skills from the 34 repositories linked from the skills.sh leaderboard</h1>
     <p class="sp-answer">On 2026-10-29 we scanned ${sc.skills || 511} unique skills from the 34 GitHub repositories linked from the skills.sh all-time leaderboard. ${sc.confirmed_malicious ?? 0} were confirmed malicious after we hand-read every critical flag. ${sc.ship_scripts || 96} ship executable scripts, ${sc.network_calls || 85} make network calls from their scripts, and ${sc.fail_format || 33} fail the Agent Skills format.</p>
     <h2>Numbers</h2>
@@ -603,7 +606,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     <p><a class="sp-cta" href="${b}tools/review/">Try skillhawk review</a></p>` });
     texts[p] = learnText(l);
   }
-  page({ p: '/learn/', title: 'Learn: answers about agent skills, AGENTS.md and CLAUDE.md | Skillhawk', description: 'Short, sourced answers to common problems with agent skills and instruction files.', ld: [crumbs([['Skillhawk', '/'], ['Learn', '/learn/']])],
+  page({ p: '/learn/', title: 'Learn: agent skills, AGENTS.md and CLAUDE.md | Skillhawk', description: 'Short, sourced answers to common problems with agent skills and instruction files.', ld: [crumbs([['Skillhawk', '/'], ['Learn', '/learn/']])],
     body: (b) => `${trail(b, [['Skillhawk', ''], ['Learn']])}
     <h1>Learn</h1>
     <p class="sp-answer">Direct answers to common problems with agent skills and instruction files, each with a worked example and sources.</p>
