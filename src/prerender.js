@@ -428,7 +428,9 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const title = `${s.title} skill, grade ${s.grade} | Skillhawk`;
     const n = nFind(s.findings);
     // The grade goes first so it survives the cut; the skill's own text may already end in an ellipsis.
-    const desc = `Grade ${s.grade} (${s.score}/100), ${n ? `${n} review finding${n > 1 ? 's' : ''}` : 'no review findings'}, ${SECURE_LABEL[s.secure].toLowerCase()}. ${n ? `See the top findings for ${s.title}, or grade` : `${s.title}, a ${s.category} skill. Grade`} your own skills free with Skillhawk.`.replace(/\s+/g, ' ');
+    const facts = `Grade ${s.grade} (${s.score}/100), ${n ? `${n} review finding${n > 1 ? 's' : ''}` : 'no review findings'}, ${SECURE_LABEL[s.secure].toLowerCase()}. `.replace(/\s+/g, ' ');
+    // Longest ending that fits a search snippet whole, so nothing is cut.
+    const desc = [`${n ? `See the top findings for ${s.title}, or grade` : `${s.title}, a ${s.category} skill. Grade`} your own skills free with Skillhawk.`, `${s.title}: grade your own skills free.`, 'Grade your own skills free.'].map((e) => `${facts} ${e}`).find((d) => d.length <= 158) || facts;
     const hasBadge = fs.existsSync(path.join(out, badgeFile(s)));
     const li = (f) => `<li><b>${esc(f.severity)}</b> <code>${esc(f.file)}:${f.line}</code> [${esc(f.rule)}] ${esc(f.message)}</li>`;
     page({ p, title, description: desc, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [s.title, p]])], body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [s.title]])}
@@ -461,7 +463,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const clean = from.filter((s) => s.secure === 'clean').length;
     const repos = [...new Set(from.map(srcUrl))];
     const p = `/skills/from/${catSlug(owner)}/`;
-    page({ p, title: `Agent skills from ${owner}, graded A to F | Skillhawk`, description: `${from.length} public agent skills published by ${owner} on GitHub, graded by Skillhawk: ${spread}. Independent automated grades; not affiliated with ${owner}.`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [owner, p]])],
+    page({ p, title: `Agent skills from ${owner}, graded A to F | Skillhawk`, description: [`${from.length} public agent skills from ${owner}, graded by Skillhawk: ${spread}.`, ' Grade your own skills free.'].reduce((d, e) => ((d + e).length <= 158 ? d + e : d)), lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [owner, p]])],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [owner]])}
     <h1>Agent skills from ${esc(owner)}</h1>
     <p class="sp-answer">${from.length} public skills that ${esc(owner)} published on GitHub, graded by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>: ${spread}. ${clean} of ${from.length} have no security findings. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
@@ -475,8 +477,8 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const spread = ['A', 'B', 'C', 'D', 'F'].map((k) => [k, inCat.filter((s) => s.grade === k).length]).filter(([, v]) => v).map(([k, v]) => `${v} grade ${k}`).join(', ');
     const clean = inCat.filter((s) => s.secure === 'clean').length;
     const p = `/skills/category/${catSlug(cat)}/`;
-    const Cat = cat === 'ai' ? 'AI' : cat[0].toUpperCase() + cat.slice(1);
-    page({ p, title: `${Cat} agent skills, graded A to F | Skillhawk`, description: `${inCat.length} ${cat} agent skills graded by Skillhawk: ${spread}. ${clean} have no security findings. Grade your own skills free.`, lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [cat, p]])],
+    const Cat = { ai: 'AI', devops: 'DevOps' }[cat] || cat[0].toUpperCase() + cat.slice(1);
+    page({ p, title: `${Cat} agent skills, graded A to F | Skillhawk`, description: [`${inCat.length} ${Cat} agent skills graded by Skillhawk: ${spread}.`, ` ${clean} have no security findings.`, ' Grade your own skills free.'].reduce((d, e) => ((d + e).length <= 158 ? d + e : d)), lastmod: libDate, ld: [crumbs([['Skillhawk', '/'], ['Skills', '/skills/'], [cat, p]])],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Skills', 'skills/'], [cat]])}
     <h1>${esc(Cat)} agent skills</h1>
     <p class="sp-answer">${inCat.length} public ${esc(cat)} skills, graded by <code>skillhawk review</code> and checked by <code>skillhawk secure</code>: ${spread}. ${clean} of ${inCat.length} have no security findings. Judged ${esc(libDate)}. <a href="${b}proof/library/">How we grade</a>.</p>
