@@ -115,7 +115,7 @@ export function siteFooter(b, blocks) {
     <svg class="blocks" viewBox="0 0 896 300" role="img" aria-label="skillhawk">${blocks}</svg>
     <div class="foot-links">
       <div class="col"><b>Product</b><a href="${b}#/?s=checks">Checks</a><a href="${b}teams/">Teams</a><a href="${b}pricing/">Pricing</a><a href="${b}tools/">All commands</a><a href="${b}skills/">Library</a></div>
-      <div class="col"><b>Proof</b><a href="${b}proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
+      <div class="col"><b>Proof</b><a href="${b}proof/fixes/">Fixes we sent</a><a href="${b}proof/">511 skills scanned</a><a href="https://github.com/anthropics/claude-code/issues/37686">The $1,800 case</a></div>
       <div class="col"><b>Code</b><a href="https://github.com/agentwik-labs/skillhawk#readme">GitHub (MIT)</a><a href="${b}install/">Install</a></div>
       <div class="contact"><b>Contact</b><a href="${b}contact/">Contact form</a><a href="mailto:hello@skillhawk.ai">hello@skillhawk.ai</a><a href="${b}terms/">Terms and refunds</a><a href="${b}privacy/">Privacy</a></div>
     </div>
