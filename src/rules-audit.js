@@ -3,6 +3,7 @@
 // code, and no tool enforces it". Read-only; rerun after a model change.
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const FILES = ['CLAUDE.md', '.claude/CLAUDE.md', 'AGENTS.md', 'CLAUDE.local.md'];
 const RANK = { low: 1, medium: 2, high: 3 };
@@ -42,12 +43,42 @@ export function auditRules(text, file = 'CLAUDE.md') {
   return out;
 }
 
+// A path in backticks whose first folder is in the repo but which itself is not: the file moved and the rule did not.
+const PATH_REF = /`((?:\.\/)?[A-Za-z0-9_.@-]+(?:\/[A-Za-z0-9_.@-]+)+\/?)`/g;
+// A rule about something that must stay gone names a path that is rightly missing.
+const GONE_ON_PURPOSE = /\b(never|do not|don't|no longer|removed|deleted|was moved|used to|instead of|generated|created?|will be|if (it )?exists|if present|installed package|source repository|for example|e\.g\.)\b/i;
+const ignored = (dir, rel) => spawnSync('git', ['check-ignore', '-q', '--', rel], { cwd: dir, stdio: 'ignore' }).status === 0;
+
+/** Findings for paths a rules file names that are no longer in the repo. Paths git ignores (build output) are skipped. */
+export function missingPaths(text, file, dir) {
+  const out = [], seen = new Set();
+  let fence = false, top = [];
+  try { top = fs.readdirSync(dir); } catch { return out; } // exact names: PostHog/posthog is a repository, not the posthog/ folder
+  String(text).split('\n').forEach((raw, i) => {
+    if (/^\s*```/.test(raw)) { fence = !fence; return; }
+    if (fence || GONE_ON_PURPOSE.test(raw)) return;
+    for (const m of raw.matchAll(PATH_REF)) {
+      const rel = m[1].replace(/^\.\//, '').replace(/\/$/, '');
+      const first = rel.split('/')[0];
+      if (seen.has(rel) || first === '..' || /^https?$/.test(first)) continue;
+      seen.add(rel);
+      if (!top.includes(first) || fs.existsSync(path.join(dir, rel)) || ignored(dir, rel)) continue;
+      out.push(mk('medium', 'missing-path', file, i + 1, `names ${m[1]}, which is not in the repo; a stale path sends the agent to the wrong place`, 'point it at where the code lives now, or delete the line'));
+    }
+  });
+  return out;
+}
+
 export function scanRules(dir) {
-  const read = [], findings = [];
+  const read = [], findings = [], seen = new Set();
   for (const f of FILES) {
     let text; try { text = fs.readFileSync(path.join(dir, f), 'utf8'); } catch { continue; }
+    // CLAUDE.md is often a link to AGENTS.md: report the file once.
+    const real = fs.realpathSync(path.join(dir, f));
+    if (seen.has(real)) continue;
+    seen.add(real);
     read.push({ file: f, lines: text.split('\n').length });
-    findings.push(...auditRules(text, f));
+    findings.push(...auditRules(text, f), ...missingPaths(text, f, dir));
   }
   findings.sort((a, b) => RANK[b.severity] - RANK[a.severity] || a.file.localeCompare(b.file) || a.line - b.line);
   return { dir, read, findings };
@@ -57,7 +88,7 @@ export async function run(args, flags = {}) {
   const r = scanRules(path.resolve(args[0] || '.'));
   if (flags.json) return void console.log(JSON.stringify(r, null, 1));
   if (!r.read.length) return void console.log('No CLAUDE.md or AGENTS.md found here.');
-  console.log(`skillhawk rules: ${r.findings.length ? `${r.findings.length} line(s) to cut or move` : 'nothing to cut'} in ${r.read.map((x) => `${x.file} (${x.lines} lines)`).join(', ')}`);
+  console.log(`skillhawk rules: ${r.findings.length ? `${r.findings.length} line(s) to cut, move or fix` : 'nothing to cut'} in ${r.read.map((x) => `${x.file} (${x.lines} lines)`).join(', ')}`);
   for (const f of r.findings) console.log(`\n${f.severity.toUpperCase().padEnd(6)} ${f.file}:${f.line}\n       ${f.message}\n       fix: ${f.fix}`);
   console.log('\nKeep only what Claude cannot see in the code (test commands, why a rule exists). Rerun after a model change.');
   if (flags['fail-on'] && r.findings.some((f) => RANK[f.severity] >= RANK[flags['fail-on']])) process.exitCode = 1;

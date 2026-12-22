@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.6 (2026-12-21)
+
+- `skillhawk rules` now flags a path in CLAUDE.md or AGENTS.md that is no longer in the repo (the code moved and the rule did not). Paths git ignores, and lines about things that must stay gone, are skipped. A CLAUDE.md that links to AGENTS.md is reported once.
+
 ## 0.9.5 (2026-12-21)
 
 - **Teams can be bought online** once the Stripe links are in `web/config.js`; until then the site still says waitlist and pilot.
