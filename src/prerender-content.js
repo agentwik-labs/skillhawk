@@ -73,7 +73,7 @@ API keys your shell exports (1)
   },
   {
     slug: 'see-which-ai-coding-agents-are-still-running',
-    title: 'See every AI agent running on your machine: Claude Code, Codex and others',
+    title: 'See every AI agent running on your machine',
     desc: 'Check running Claude Code agents with claude agents and /tasks, then find Codex, Gemini and other agent processes and leftover dev servers on your machine.',
     answer: 'In Claude Code, run `claude agents` in your shell to see your background sessions across projects, and `/tasks` inside a session to see running shells and subagents. Interactive sessions open in other terminals do not appear in `claude agents` until you background them. To check the whole machine, list your processes and look for the agent commands (`claude`, `codex`, `gemini`, `aider` and others), or run `npx skillhawk agents`, one read-only command that also finds Claude Code sessions still working with no human message for hours.',
     sections: [
@@ -120,7 +120,7 @@ API keys your shell exports (1)
   },
   {
     slug: 'how-much-is-claude-code-costing-me',
-    title: 'Claude Code cost: plan prices, the daily average, and how to check yours',
+    title: 'Claude Code cost: plan prices and how to check yours',
     desc: 'Claude Code cost in plain numbers: Pro $20, Max $100 and Ultra $200 a month, about $13 per active day on the API, and the commands that show your own spend.',
     answer: 'Claude Code is included in the Pro ($20 a month, or $17 a month billed yearly), Max ($100) and Ultra ($200) plans, or billed per token through an API key. Run `/usage` in a session to see its token usage and cost estimate. For history across sessions, read the local session logs: `npx skillhawk tokens --days 7` totals tokens and estimated cost per day, repo and session. Anthropic\'s documentation says the average across enterprise deployments is around $13 per developer per active day, and below $30 per active day for 90% of users.',
     sections: [
@@ -204,7 +204,7 @@ API keys your shell exports (1)
   },
   {
     slug: 'block-ai-agent-actions-before-they-run',
-    title: 'How to block AI agent actions before they run (Claude Code)',
+    title: 'Block AI agent actions before they run (Claude Code)',
     desc: 'Block a coding agent\'s commands in real time with Claude Code deny rules and PreToolUse hooks, lock the setting for a team, and check which rules reach too far.',
     answer: 'Claude Code has two ways to block an action before it runs. A deny rule in `settings.json`, such as `Bash(rm *)` or `Read(./.env)`, stops the tool call outright; deny rules are checked first, before ask and allow. A `PreToolUse` hook runs your own script on every matching tool call and blocks it by exiting with code 2 or returning `permissionDecision: "deny"`. `npx skillhawk permissions` then checks the allow rules you already have for ones that reach further than you meant.',
     sections: [
