@@ -60,7 +60,7 @@ export function missingPaths(text, file, dir) {
     for (const m of raw.matchAll(PATH_REF)) {
       const rel = m[1].replace(/^\.\//, '').replace(/\/$/, '');
       const first = rel.split('/')[0];
-      if (seen.has(rel) || first === '..' || /^https?$/.test(first)) continue;
+      if (seen.has(rel) || /(^|\/)\.\.+(\/|$)|\.\.\./.test(rel) || /^https?$/.test(first)) continue; // ../x and docs/....md are not repo paths
       seen.add(rel);
       if (!top.includes(first) || fs.existsSync(path.join(dir, rel)) || ignored(dir, rel)) continue;
       out.push(mk('medium', 'missing-path', file, i + 1, `names ${m[1]}, which is not in the repo; a stale path sends the agent to the wrong place`, 'point it at where the code lives now, or delete the line'));

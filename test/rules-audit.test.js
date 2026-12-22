@@ -48,6 +48,7 @@ test('rules: a path whose folder exists but which itself is gone is flagged; rea
     '```',
     '- `src/shell/` again.',
     '- Never recreate `src/api/`.',
+    '- Notes go in `src/....md` or `src/../other/x.md`.',
   ].join('\n');
   const found = missingPaths(text, 'CLAUDE.md', dir);
   assert.deepEqual(found.map((f) => [f.rule, f.line]), [['missing-path', 1]]);

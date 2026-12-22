@@ -505,13 +505,19 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
   // Fixes sent to other projects. Add a row only after the pull request is open; the link shows whether it was merged.
   const FIXES = [
     { repo: 'oven-sh/bun', url: 'https://github.com/oven-sh/bun/pull/51552', sent: '2026-12-21', check: 'skillhawk rules', what: 'CLAUDE.md named src/shell/ and src/bake/; both had moved to src/runtime/.' },
+    { repo: 'tirth8205/code-review-graph', url: 'https://github.com/tirth8205/code-review-graph/pull/1323', sent: '2026-12-21', check: 'skillhawk rules', what: 'CLAUDE.md pointed at docs/LLM-OPTIMIZED-REFERENCE.md; the file is in code_review_graph/docs/.' },
+    { repo: 'pmndrs/react-spring', url: 'https://github.com/pmndrs/react-spring/pull/2713', sent: '2026-12-21', check: 'skillhawk rules', what: 'CLAUDE.md named tests/e2e/parallax.spec.ts; the file is parallax.spec.tsx.' },
+    { repo: 'iii-hq/iii', url: 'https://github.com/iii-hq/iii/pull/2847', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md said the blog lives in website/src/content/blog/; it is in website/content/blog/.' },
+    { repo: 'mvanhorn/last30days-skill', url: 'https://github.com/mvanhorn/last30days-skill/pull/2010', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md gave scripts/last30days.py in two places; from the repo root it is skills/last30days/scripts/last30days.py.' },
+    { repo: 'remoteintech/remote-jobs', url: 'https://github.com/remoteintech/remote-jobs/pull/2352', sent: '2026-12-21', check: 'skillhawk rules', what: 'CLAUDE.md listed src/_data/companyTags.js, which does not exist; the tags are built in src/_config/collections.js.' },
+    { repo: 'Automattic/harper', url: 'https://github.com/Automattic/harper/pull/5315', sent: '2026-12-21', check: 'skillhawk rules', what: 'AGENTS.md named harper-desktop/src-tauri/src/lib.rs twice; the code is in main.rs and commands.rs.' },
   ];
   proofPage('fixes', 'Fixes we sent to open-source projects, found with Skillhawk', `Problems Skillhawk found in public repositories that we reported as a pull request: ${FIXES.length} so far, each linked.`, FIXES[0].sent, () => `
     <h1>Fixes we sent to open-source projects</h1>
     <p class="sp-answer">We run Skillhawk on public repositories that commit their agent setup. When it finds something real and small, we send the fix. ${FIXES.length} sent so far, so this is a small sample. Each link shows whether the project took it.</p>
     ${table([['Project', 'Sent', 'Found by', 'What was wrong', 'Pull request'], ...FIXES.map((f) => [f.repo, f.sent, { html: `<code>${esc(f.check)}</code>` }, f.what, { html: `<a href="${esc(f.url)}">${esc(f.url.replace('https://github.com/', ''))}</a>` }])])}
     <h2>Method and limits</h2>
-    <p>We check each finding by hand before sending anything, read the project's contribution rules first, and send at most two a week. Security findings are never listed here: those go to the maintainers in private. A sent fix is not an accepted fix; follow the link for its status.</p>
+    <p>We check each finding by hand before sending anything, read the project's contribution rules first, and send at most two a week. Security findings are never listed here: those go to the maintainers in private. A sent fix is not an accepted fix; follow the link for its status. One more fix was closed by a project that does not take changes to this file from outside, so it is not listed.</p>
     <p>Run the same check on your repository: <code>npx skillhawk rules</code>.</p>`,
   `Fixes sent to open-source projects: ${FIXES.map((f) => `${f.repo} (${f.sent}, ${f.check}): ${f.what} ${f.url}`).join('; ')}. A sent fix is not an accepted fix.`);
 
