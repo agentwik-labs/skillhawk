@@ -50,13 +50,13 @@ const PERMISSION_RULES = new Set(['wide-prefix', 'bypass', 'permission-bypass', 
 
 /** Tests weakened by recent commits: the `done` checks, run on each commit against its parent. */
 export async function weakenedTests(repo, { days = 30, now = Date.now(), limit = 300 } = {}) {
-  const { changes, judge } = await import('./done.js');
+  const { changes, judge, CODE_RULES } = await import('./done.js');
   const log = git(repo, ['log', '--no-merges', `--since=${new Date(now - days * DAY).toISOString()}`, '--format=%H %P', '-n', String(limit + 1)]);
   if (log === null) throw new Error('could not read the commit history');
   const commits = log.split('\n').filter(Boolean).map((l) => l.split(' ')).filter((c) => c.length > 1);
   const findings = [];
   for (const [sha, parent] of commits.slice(0, limit)) {
-    for (const f of judge(changes(repo, parent, sha))) if (f.severity !== 'low') findings.push({ severity: f.severity, rule: f.rule, file: f.file, commit: sha.slice(0, 10) });
+    for (const f of judge(changes(repo, parent, sha))) if (f.severity !== 'low' && !CODE_RULES.has(f.rule)) findings.push({ severity: f.severity, rule: f.rule, file: f.file, commit: sha.slice(0, 10) });
   }
   return { commits: Math.min(commits.length, limit), truncated: commits.length > limit, findings };
 }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { reviewScripts, renderScripts } from './clean.js';
-import { parseFrontmatter, readSkillDir, validateFiles } from './skill.js';
+import { parseFrontmatter, readSkillDir, validateFiles, placeholderLines } from './skill.js';
 import { scanFiles } from './scan.js';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', '.venv']);
@@ -117,7 +117,7 @@ function mapValidation(kind, msg, lines, fmLines) {
   if (/description must be <= 1024/.test(msg)) return f('description-length', 'high', descLine, 'Shorten the description to 1024 characters; move detail into the body.');
   if (/does not say when/.test(msg)) return f('description-no-when', 'high', descLine, 'Rewrite as "<what it does>. Use when <the situations and phrases a user would say>."');
   if (/claims every task/.test(msg)) return f('trigger-hijack', 'high', descLine, 'Scope the description to one job; a skill that fires on everything crowds out the right one.');
-  if (/TODO/.test(msg)) return f('todo', 'medium', lineOf(lines, /\bTODO\b/), 'Replace each TODO with real content, or delete the section.');
+  if (/TODO/.test(msg)) return f('todo', 'medium', placeholderLines(lines)[0] || 1, 'Replace each TODO with real content, or delete the section.');
   if (/body is very short/.test(msg)) return f('thin-body', 'medium', fmLines + 1, 'Add the concrete rules, steps and an example the agent could not guess.');
   if (/lines; long skills/.test(msg)) return f('bloat', 'medium', 1, 'Move detail into references/ and link it; keep SKILL.md under 500 lines.');
   const ref = /references (\S+), which is not in/.exec(msg);
@@ -156,19 +156,34 @@ export function nearDuplicate(a, b) {
   const ratio = Math.min(sa.size, sb.size) / Math.max(sa.size, sb.size);
   return jaccard(sa, sb) >= 0.8 || (Math.min(sa.size, sb.size) >= 4 && ratio >= 0.75 && n / Math.min(sa.size, sb.size) >= 0.9);
 }
-/** 'strong' | 'possible' | null. Same specific subject with opposite polarity; scoped rules count for less. */
-function opposed(a, b, minShared) {
-  if (!a.pol || !b.pol || a.pol === b.pol) return null;
-  const sa = subjectOf(a); const sb = subjectOf(b);
-  if (!sa.size || !sb.size) return null;
-  let shared = 0; let longest = 0;
-  for (const x of sa) if (sb.has(x)) { shared++; longest = Math.max(longest, x.length); }
-  if (shared < Math.min(minShared, sa.size, sb.size) || longest < 5) return null;
-  const cover = shared / Math.min(sa.size, sb.size);
-  if (cover < 0.8) return null;
-  if (nearDuplicate(a, b)) return null;
-  // One shared word ("color") is a topic, not a subject, unless it is all one rule says ("Never squash").
-  return cover === 1 && shared >= Math.min(2, sa.size, sb.size) && !(isScoped(a) && isScoped(b)) && (Math.min(sa.size, sb.size) <= 3 || jaccard(sa, sb) >= 0.8) ? 'strong' : 'possible';
+// Two rules contradict when one forbids the action the other orders, on the same thing: "Never deploy on Fridays" and
+// "Deploy on Fridays only after 4pm". Shared words are not enough ("Don't commit build output" and "For every commit"
+// share one and agree), so this reads the verb of each rule and what the verb acts on.
+const FORBIDS = /^(?:you\s+|we\s+|please\s+)?(?:never|don'?t|do not|must not|must never|should not|shouldn'?t|should never|avoid)\s+(?:ever\s+)?([a-z][a-z-]+)\s*(.*)$/i;
+const ORDERS = /^(?:you\s+|we\s+|please\s+)?(?:(?:always|must|should|must always|should always|ensure you|make sure (?:you|to))\s+)?([a-z][a-z-]+)\s*(.*)$/i;
+// Words that open a line without being its verb: "For every commit", "Every task has", "Email only", "Never the only".
+const NOT_A_VERB = new Set('a an the this that these those it its their your our my any all each every no not only both either for from with without in on at by of to as if when whenever while after before until unless once since because and or but so than then there here what which who how why is are was were be been has have had can could will would may might first last also just even more most less least step rule example note tip'.split(' '));
+const POINTS_ELSEWHERE = /^(?:these|this|that|those|them|it|so|the following|any of|either)\b/i; // what is forbidden is on another line
+const verbStem = (w) => stem(w.toLowerCase()).replace(/e$/, '').replace(/([^aeiou])\1$/, '$1');
+function ruleOf(x) {
+  if (x.open) return null; // "Never write:" heads a list, or the sentence goes on: what it covers is on another line
+  const no = x.pol === 'neg' && FORBIDS.exec(x.text);
+  const yes = x.pol === 'pos' && ORDERS.exec(x.text);
+  const m = no || yes;
+  if (!m || NOT_A_VERB.has(m[1].toLowerCase()) || (no && POINTS_ELSEWHERE.test(m[2]))) return null;
+  const acts = new Set([...lineTokens(m[2])].filter((w) => !GENERIC.has(w)));
+  for (const c of x.code || []) acts.add(`\u0000${c}`); // `var` and `let` are different things, whatever the words around them
+  return { no: Boolean(no), verb: verbStem(m[1]), acts };
+}
+/** 'strong' | 'possible' | null: does one rule forbid what the other orders? */
+function opposed(a, b) {
+  const ra = ruleOf(a); const rb = ra && ruleOf(b);
+  if (!ra || !rb || ra.no === rb.no || ra.verb !== rb.verb) return null;
+  const [no, yes, scoped] = ra.no ? [ra, rb, isScoped(a)] : [rb, ra, isScoped(b)];
+  // Everything the ban names has to be in the order. "Never push secrets" does not forbid "Push every branch"; a ban
+  // that names nothing ("Never squash") forbids the action itself.
+  for (const w of no.acts) if (!yes.acts.has(w)) return null;
+  return scoped ? 'possible' : 'strong'; // "Never deploy when CI is red" is a condition on the order, maybe not a clash
 }
 const TAB_SPACE = [/\btabs?\b/i, /\b(?:\d-)?spaces?\b|\bspace[- ]indent/i];
 // "the Warnings tab" or "--max-old-space-size" is not an indentation rule; the line has to be about indenting
@@ -181,15 +196,22 @@ export function instructionLines(lines, fenced, from) {
     // A line that is mostly inline code loses its meaning when the code is blanked out ("for every color — / are /"),
     // and what is left matches unrelated rules.
     if ((l.match(/`[^`]*`/g) || []).join('').length > 0.4 * l.trim().length) return;
-    const clean = l.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/`[^`]*`/g, ' ').replace(/\bhttps?:\/\/\S+/g, ' ').replace(/[*_`]/g, '').trim();
-    for (const clause of clean.split(/(?<=[.!?;:])\s+|\s+(?:but|however|though)\s+/)) {
-      const text = clause.trim().replace(/[;:]$/, '');
-      if (text.length < 8) continue;
+    const spans = []; // inline code is blanked for the word checks and kept for ruleOf
+    const clean = l.replace(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/, '').replace(/`([^`]*)`/g, (_, c) => { spans.push(c.trim()); return ` \u0001${spans.length - 1}\u0001 `; }).replace(/\bhttps?:\/\/\S+/g, ' ').replace(/[*_`]/g, '').trim();
+    // A sentence that runs on to the next line is cut here: what it forbids is not all on this line.
+    const next = lines[i + 1] || '';
+    const runsOn = !/[.!?;:)]\s*$/.test(clean) && next.trim() !== '' && !fenced.has(i + 1) && !/^\s*(?:[-*+]\s|\d+[.)]\s|#|\||>|<|-{3})/.test(next);
+    const clauses = clean.split(/(?<=[.!?;:])\s+|\s+(?:but|however|though)\s+/);
+    clauses.forEach((clause, k) => {
+      const code = [...clause.matchAll(/\u0001(\d+)\u0001/g)].map((m) => spans[m[1]]);
+      const whole = clause.replace(/\s*\u0001\d+\u0001\s*/g, ' ').trim();
+      const text = whole.replace(/[;:]$/, '');
+      if (text.length < 8) return;
       const tok = lineTokens(text);
-      if (!tok.size) continue;
+      if (!tok.size) return;
       const indent = INDENT.test(text);
-      out.push({ line: i + 1, text, pol: polarityOf(text), tok, tabs: TAB_SPACE.map((r) => indent && r.test(text)), dense: l.length > 200 });
-    }
+      out.push({ line: i + 1, text, pol: polarityOf(text), tok, tabs: TAB_SPACE.map((r) => indent && r.test(text)), dense: l.length > 200, open: whole.endsWith(':') || (runsOn && k === clauses.length - 1), code });
+    });
   });
   return out;
 }
@@ -257,8 +279,9 @@ export function reviewFiles(files, dir = '.') {
   const hedgeSeen = new Set();
   lines.forEach((l, i) => {
     if (i < fmLines || fenced.has(i) || /^\s*(?:#|<!--)/.test(l)) return;
+    const own = l.replace(/"[^"]*"|“[^”]*”/g, '""'); // a phrase in quotes is what someone else says ("it is probably fine")
     for (const [re, label] of HEDGES) {
-      if (re.test(l) && !hedgeSeen.has(label)) {
+      if (re.test(own) && !hedgeSeen.has(label)) {
         hedgeSeen.add(label);
         add({ rule: 'vague-instruction', severity: 'low', file: 'SKILL.md', line: i + 1, message: `vague or hedging wording ("${label}"): the model already does this, so it costs context and changes nothing`, fix: 'Replace with a concrete rule: a number, a command, a format, or an example of right versus wrong.' });
       }
@@ -295,7 +318,7 @@ export function reviewFiles(files, dir = '.') {
         continue;
       }
       // A clause cut from a dense reference paragraph has lost its context; a clash there is worth a look, not a grade.
-      const raw = tabs ? 'strong' : opposed(ins[i], ins[j], 1);
+      const raw = tabs ? 'strong' : opposed(ins[i], ins[j]);
       const strength = raw === 'strong' && (ins[i].dense || ins[j].dense) ? 'possible' : raw;
       if (!strength) continue;
       seenPair.add(k);
@@ -452,7 +475,7 @@ export function reviewLibrary(skills) {
         let found = 0;
         for (const x of a.ins) for (const y of b.ins) {
           if (found >= 2) break;
-          const st = (tabSpaceClash(x, y) && x.pol && y.pol) ? 'strong' : opposed(x, y, 2);
+          const st = (tabSpaceClash(x, y) && x.pol && y.pol) ? 'strong' : opposed(x, y);
           if (st) {
             found++;
             out.contradictions.push({ ...pair, severity: st === 'strong' ? 'high' : 'medium', message: `${st === 'strong' ? '' : 'possible: '}${a.name}:${x.line} "${trim(x.text)}" vs ${b.name}:${y.line} "${trim(y.text)}"`, fix: 'Decide which rule wins and remove or scope the other.' });

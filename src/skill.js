@@ -67,6 +67,19 @@ export function readSkillDir(dir) {
   return files;
 }
 
+/** Lines (1-based) with a TODO left to fill in. A skill that talks about TODO comments ("No TODO comments left"), or
+ *  shows one in a code block, is not unfinished: a placeholder opens a line, a value, a sentence or a table cell. */
+export function placeholderLines(lines) {
+  const out = []; let fence = null;
+  lines.forEach((l, i) => {
+    const f = /^\s*(`{3,}|~{3,})/.exec(l)?.[1];
+    if (f && !fence) { fence = f; return; }
+    if (fence) { if (f && f[0] === fence[0] && f.length >= fence.length) fence = null; return; }
+    if (/(?:^\s*(?:[-*+>]\s+|\d+[.)]\s+|\[[ xX]\]\s+|#+\s+)*|^\s*[\w-]+:\s*["']?|[.!?]\s+|\|\s*|[[({<]\s*)TODO\b(?!\s+(?:comments?|markers?|items?|lists?|notes?)\b)/.test(l.replace(/`[^`]*`/g, ' x '))) out.push(i + 1);
+  });
+  return out;
+}
+
 /**
  * Validate a set of skill files. Returns { ok, errors, warnings, manifest }.
  * manifest merges SKILL.md frontmatter with optional skill.json metadata.
@@ -113,7 +126,7 @@ export function validateFiles(files) {
     }
   }
   if (body.trim().length < 50) warnings.push('SKILL.md body is very short');
-  const todos = (files['SKILL.md'].toString('utf8').match(/\bTODO\b/g) || []).length;
+  const todos = placeholderLines(files['SKILL.md'].toString('utf8').split('\n')).length;
   if (todos) warnings.push(`SKILL.md still has ${todos} TODO placeholder(s)`);
   const bodyLines = body.split('\n').length;
   if (bodyLines > 500) warnings.push(`SKILL.md body is ${bodyLines} lines; long skills cost context on every load, move detail to references/`);

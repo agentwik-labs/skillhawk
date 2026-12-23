@@ -161,7 +161,8 @@ it back as a new branch), clutter (`tidy`: merged worktrees, stale `node_modules
 listed until you say `--yes`) and keys that ended up in your agent logs (`logs-secrets`, `--redact`).
 
 **Check the agent's work and its rules:** `npx skillhawk done --run` says whether "done" is true (deleted or skipped tests,
-fewer assertions, assertions that cannot fail, a test script or CI step that can no longer fail, then runs the tests);
+fewer assertions, assertions that cannot fail, a test script or CI step that can no longer fail, checkers silenced with a
+comment, empty catch blocks, functions left as "not implemented", then runs the tests);
 as a Claude Code Stop hook (`skillhawk done --hook`) it sends the agent back to work instead of letting it stop.
 `npx skillhawk permissions` lints Claude Code and Codex permission rules that look narrow but are not, plus auto-mode
 lists that drop the built-in rules, sandbox settings that leave a way out, and hooks whose check script the agent can

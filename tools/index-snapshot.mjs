@@ -75,8 +75,10 @@ const list = repos();
 const skills = list.filter((r) => r.dir).flatMap(judge).sort((a, b) => a.id.localeCompare(b.id));
 for (const r of list) if (r.dir && !local) fs.rmSync(r.dir, { recursive: true, force: true });
 const grades = Object.fromEntries(['A', 'B', 'C', 'D', 'F'].map((g) => [g, skills.filter((s) => s.grade === g).length]));
+const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const snap = {
   date,
+  skillhawk: version, // grades from different versions are not comparable: the checks change
   method: 'skillhawk review (A-F grade, line findings) and skillhawk secure (skill, script and config checks), run on each repository at the listed commit. Deterministic; no model calls. Only our findings and public metadata are recorded.',
   sources: list.map((r) => (r.error ? { repo: r.repo, error: r.error } : { repo: r.repo, commit: r.sha, commitDate: r.date, skills: skills.filter((s) => s.repo === r.repo).length })),
   totals: { skills: skills.length, grades, withSecurityHigh: skills.filter((s) => s.secure?.high > 0).length },
@@ -95,6 +97,7 @@ fs.writeFileSync(path.join(out, 'latest.json'), json);
 const lines = [`## ${date}`, '', `${snap.totals.skills} skills from ${list.filter((r) => r.dir).length} repositories; grades ${Object.entries(grades).map(([g, n]) => `${g}=${n}`).join(' ')}; ${snap.totals.withSecurityHigh} with a high security finding.`];
 if (!prev) lines.push('', 'First snapshot.');
 else {
+  if (prev.skillhawk !== version) lines.push('', `Graded with skillhawk ${version}; the week before used ${prev.skillhawk || 'an earlier version'}. Part of the change is the checks, not the skills.`);
   lines.push('', `Since ${d.since}: ${d.added.length} added, ${d.removed.length} removed, ${d.changed.length} changed.`);
   for (const c of d.changed) lines.push(`- \`${c.id}\`: ${c.what.join('; ')}`);
   for (const a of d.added) lines.push(`- added \`${a}\``);

@@ -2,6 +2,37 @@
 
 Newest first. Data: one JSON file per week in this folder; `latest.json` is the newest.
 
+## 2026-12-23
+
+349 skills from 14 repositories; grades A=104 B=56 C=146 D=31 F=12; 6 with a high security finding.
+
+Graded with skillhawk 0.9.8; the week before used an earlier version. Part of the change is the checks, not the skills.
+
+Since 2026-12-21: 0 added, 0 removed, 23 changed.
+- `anthropics/skills/skills/claude-api`: security medium 2 -> 3; security low 2 -> 3; new security findings: pipe-to-shell
+- `coreyhaines31/marketingskills/skills/signup`: grade C -> B
+- `coreyhaines31/marketingskills/skills/social`: grade F -> C
+- `emilkowalski/skills/skills/animate-expo`: grade D -> B
+- `juliusbrussee/caveman/skills/caveman-discover`: grade D -> B
+- `juliusbrussee/caveman/skills/caveman-review`: grade B -> A
+- `mattpocock/skills/skills/engineering/triage`: grade F -> C
+- `mattpocock/skills/skills/in-progress/ea`: grade F -> C
+- `microsoft/azure-skills/.github/plugins/aks-skills/skills/aks-known-issues`: grade C -> A
+- `microsoft/azure-skills/.github/plugins/azure-observability/skills/assess-observability-health`: grade F -> D
+- `microsoft/azure-skills/.github/plugins/azure-support/skills/azure-support`: grade B -> A
+- `neondatabase/agent-skills/plugins/antigravity/skills/neon`: grade C -> D
+- `neondatabase/agent-skills/plugins/antigravity/skills/neon-postgres`: grade D -> C
+- `neondatabase/agent-skills/plugins/minimax/skills/neon`: grade C -> D
+- `neondatabase/agent-skills/plugins/minimax/skills/neon-postgres`: grade D -> C
+- `neondatabase/agent-skills/plugins/neon-postgres/skills/neon`: grade C -> D
+- `neondatabase/agent-skills/plugins/neon-postgres/skills/neon-postgres`: grade D -> C
+- `neondatabase/agent-skills/skills/neon`: grade C -> D
+- `neondatabase/agent-skills/skills/neon-postgres`: grade D -> C
+- `obra/superpowers/skills/systematic-debugging`: grade B -> A
+- `obra/superpowers/skills/verification-before-completion`: grade B -> A
+- `prisma/skills/prisma-compute`: grade D -> C
+- `remotion-dev/skills/skills/remotion-elements`: grade A -> C
+
 ## 2026-12-21
 
 349 skills from 14 repositories; grades A=100 B=57 C=143 D=33 F=16; 6 with a high security finding.
