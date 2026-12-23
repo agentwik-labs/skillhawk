@@ -119,6 +119,10 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
 </footer></div>`;
   const FOOT = (b) => `<footer class="foot"><span>Skillhawk shows what your coding agents left behind, and checks the skills they run. Open source (MIT). Questions: <a href="mailto:help@skillhawk.ai">help@skillhawk.ai</a></span><span><a href="${b}install/">Install</a> · <a href="${b}tools/">All commands</a> · <a href="${b}pricing/">Pricing</a> · <a href="${b}audit/">Team checkup</a> · <a href="${b}skills/">Library</a> · <a href="${b}proof/">Proof</a> · <a href="${b}learn/">Learn</a> · <a href="${b}terms/">Terms</a> · <a href="${b}privacy/">Privacy</a> · <a href="${b}llms.txt">llms.txt</a> · <a href="${LISTINGS.npm}">npm</a> · <a href="${LISTINGS.glama}">Glama</a> · <a href="https://github.com/agentwik-labs/skillhawk">GitHub</a></span></footer>`;
 
+  // Library pages are short, near-identical pages, mostly about other people's skills. Google is asked to leave them
+  // out so the site is judged on its guides and tools. They stay in the sitemap so Google recrawls them and sees the
+  // tag; Bing and AI crawlers still index them. The /skills/ index itself stays in Google.
+  const GOOGLE_HIDDEN = /^\/skills\/.+/;
   const page = ({ p, title, description, body, ld = [], lastmod = today, type = 'article' }) => {
     // Search results show about 60 characters of a title and 155 of a description; cut at a word, never mid-word.
     const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); return `${c.slice(0, Math.max(c.lastIndexOf(' '), n * 0.6)).replace(/[\s,;:.\u2013\u2014-]+$/, '')}…`; };
@@ -135,7 +139,7 @@ export function prerenderSite({ out, webDir, reportsDir, siteUrl: siteUrlIn, now
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-  <link rel="canonical" href="${esc(url)}">
+  <link rel="canonical" href="${esc(url)}">${GOOGLE_HIDDEN.test(p) ? '\n  <meta name="googlebot" content="noindex, follow">' : ''}
   <meta property="og:type" content="${type}">
   <meta property="og:site_name" content="Skillhawk">
   <meta property="og:title" content="${esc(title)}">

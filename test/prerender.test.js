@@ -70,6 +70,14 @@ test('static pages exist with title, description, canonical and real text', () =
   assert.match(textOf(read('proof/scan/index.html')), /511 unique skills/);
 });
 
+test('Google is asked to skip the library pages, and only those', () => {
+  const pages = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length + 1));
+  const hidden = pages.filter((p) => /<meta name="googlebot" content="noindex, follow">/.test(read(`${p}index.html`)));
+  assert.ok(hidden.length > 100);
+  assert.deepEqual(hidden, pages.filter((p) => /^skills\/.+/.test(p)));
+  for (const p of pages) assert.doesNotMatch(read(`${p}index.html`), /<meta name="robots"[^>]*noindex/, p);
+});
+
 test('learn pages answer first, cite sources, and carry FAQPage JSON-LD', () => {
   const dirs = fs.readdirSync(path.join(out, 'learn')).filter((d) => fs.statSync(path.join(out, 'learn', d)).isDirectory());
   assert.equal(dirs.length, 11);
