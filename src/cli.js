@@ -44,6 +44,7 @@ Start here
   rules [dir] [--fail-on medium]                 CLAUDE.md / AGENTS.md lines newer models do not need: folder trees,
                                                  "think hard", shouted rules, linter-able style, procedures that belong in skills
   done [dir] [--base ref] [--run] [--hook]       Is the agent's "done" true? Deleted or skipped tests, fewer assertions,
+                                                 silenced checkers, empty catches, "not implemented" stubs,
                                                  tests that cannot fail, CI test steps removed; --hook = Claude Code Stop hook
                                                  (--max-tries 3, --cloud-only)
   setup · health · brain · factory               Rules for agents · codebase health · your Second Brain · skills from repeated work

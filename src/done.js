@@ -1,7 +1,8 @@
 // skillhawk done: is the agent's "done" true? Compares the work (committed on this branch plus uncommitted changes)
 // with the base branch and flags the ways a change can make tests pass without making the code work: deleted tests,
 // added skip/only markers, fewer assertions, assertions that can no longer fail, a test script that cannot fail,
-// CI test steps removed or allowed to fail, lowered coverage thresholds. --run also runs the test command.
+// CI test steps removed or allowed to fail, lowered coverage thresholds, checkers silenced with a comment, errors
+// swallowed by an empty catch, functions left as "not implemented". --run also runs the test command.
 // --hook is a Claude Code Stop hook: it blocks "done" (exit 2, reason on stderr) on a high finding or failing tests,
 // at most --max-tries times per human turn; --cloud-only runs it only in cloud sessions (CLAUDE_CODE_REMOTE).
 import fs from 'node:fs';
@@ -17,6 +18,22 @@ const ONLY = /\b(it|test|describe|context)\.only\s*\(|\bf(it|describe)\s*\(/;
 const NOOP_ASSERT = /expect\s*\(\s*(true|1)\s*\)\s*\.\s*toBe(Truthy)?\s*\(\s*(true)?\s*\)|assert\.ok\s*\(\s*true\s*\)|assert\s+True\b|assertTrue\s*\(\s*True\s*\)|expect\s*\(\s*(true|[1-9]\d*|\[\s*\]|\{\s*\})\s*\)\s*\.\s*(toBeDefined|toBeTruthy)\s*\(\s*\)/;
 // These can fail, so they are fine on their own; they are only worth a look when they replace a stronger assertion.
 const WEAK_ASSERT = /\.\s*(toBeDefined|toBeTruthy|not\s*\.\s*toThrow)\s*\(\s*\)/;
+// The ways to quiet a checker instead of fixing what it found. A finding names the directive and never quotes the line:
+// a line marked gitleaks:allow is often the one holding the secret.
+const SILENCE = /@ts-(?:ignore|nocheck)\b|\b(?:eslint|oxlint|stylelint|pylint|rubocop|swiftlint|ktlint)[-:]\s?disable(?!d)[\w-]*|\bbiome-ignore\b|\bnoqa\b|\btype:\s?ignore\b|\bpyright:\s?ignore\b|\bnolint\b|\bNOSONAR\b|\bnosemgrep\b|\bgitleaks:allow\b|\b(?:istanbul|c8|v8) ignore\b|\bpragma: no cover\b|\bphpstan-ignore[\w-]*|\bStryker disable\b/;
+// A directive opens its comment, or closes the line for a secret scanner. In the middle of a sentence it is prose.
+const DIRECTIVE = new RegExp(`(?:\\/\\/|\\/\\*|#|<!--)\\s*(${SILENCE.source})`);
+const AT_END = /(?:\/\/|\/\*|#).*\b(gitleaks:allow|nosemgrep)\s*(?:\*\/)?\s*$/;
+const SECRET_SCAN = /gitleaks|nosemgrep/;
+const SOURCE = /\.(m?[jt]sx?|cjs|cts|mts|vue|svelte|py|go|rb|rs|java|kt|cs|php|swift)$/;
+const NOT_OURS = /(^|\/)(node_modules|vendor|third_party|dist|build|generated|__generated__)\/|\.min\.js$|\.(pb|gen|generated)\.\w+$/;
+// "not implemented" as the whole message. "Format X is not implemented for Y" is a real error to raise, not a stub.
+const STUB = /^[^"'`]*\b(?:throw new \w*(?:Error|Exception)|raise \w*(?:Error|Exception)|panic|panic!)\s*\(\s*["'`](?:TODO\b[^"'`]*|(?:[\w.]+(?:\(\))?:? )?(?:is )?not (?:yet )?implemented(?: yet)?[.!]?)["'`]|^[^"'`/#]*\b(?:todo|unimplemented)!\s*\(/i;
+const EMPTY_CATCH = /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/;
+const OPEN_CATCH = /\bcatch\s*(?:\([^)]*\))?\s*\{\s*$/;
+const BROAD_EXCEPT = /^\s*except(?:\s+(?:Base)?Exception(?:\s+as\s+\w+)?)?\s*:\s*(pass|\.\.\.)?\s*$/;
+/** Findings about the code rather than the tests (the checkup report counts weakened tests only). */
+export const CODE_RULES = new Set(['checker-silenced', 'not-implemented', 'error-swallowed']);
 const RANK = { low: 1, medium: 2, high: 3 };
 const mk = (severity, rule, file, message, fix) => ({ severity, rule, file, message, fix });
 
@@ -46,7 +63,7 @@ export function changes(dir, base, to = null) {
   let cur = null, head = false; // head: between "diff --git" and the first "@@", where ---/+++ are file names
   for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '-M', ...range]) || '').split('\n')) {
     if (l.startsWith('diff --git ')) { head = true; cur = null; continue; }
-    if (head && l.startsWith('+++ ')) { cur = l.slice(4) === '/dev/null' ? null : l.slice(6); continue; }
+    if (head && l.startsWith('+++ ')) { if (l.slice(4) !== '/dev/null') cur = l.slice(6); continue; } // a deleted file keeps its old name
     if (head && l.startsWith('--- ')) { const f = l.slice(4) === '/dev/null' ? null : l.slice(6); if (f) cur = f; continue; }
     if (l.startsWith('@@')) { head = false; continue; }
     if (head || !cur) continue;
@@ -62,6 +79,15 @@ export function changes(dir, base, to = null) {
 
 // Markers inside string literals are test data (a linter's own fixtures), not test code.
 const code = (l) => l.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '""');
+/** Source lines that are new in this change. A line that was only moved, within a file or to another one, is not new. */
+function newLines(chs) {
+  const moved = new Map();
+  for (const c of chs) for (const l of c.removed) moved.set(l.trim(), (moved.get(l.trim()) || 0) + 1);
+  return chs.filter((c) => SOURCE.test(c.file) && !NOT_OURS.test(c.file)).map((c) => ({ ...c, fresh: c.added.map((l) => { const n = moved.get(l.trim()) || 0; if (n && l.trim().length > 3) { moved.set(l.trim(), n - 1); return null; } return l; }) }));
+}
+/** The silencing directive in a line's comment, or null. */
+function silenced(l) { const c = code(l); return DIRECTIVE.exec(c)?.[1] || AT_END.exec(c)?.[1] || null; }
+
 const count = (lines, re) => lines.reduce((n, l) => n + ((code(l).match(re) || []).length), 0);
 
 export function judge(chs) {
@@ -79,6 +105,20 @@ export function judge(chs) {
     const weak = c.added.filter((l) => WEAK_ASSERT.test(code(l)) && !NOOP_ASSERT.test(code(l)));
     const strong = (ls) => ls.filter((l) => count([l], ASSERT) && !WEAK_ASSERT.test(code(l))).length;
     if (weak.length && strong(c.removed) > strong(c.added)) out.push(mk('medium', 'assertion-weakened', c.file, `a specific assertion was replaced by a looser one, e.g. ${weak[0].trim().slice(0, 70)}`, 'keep the assertion on the actual value'));
+  }
+  for (const c of newLines(chs)) {
+    const quiet = c.fresh.filter((l) => l !== null).map(silenced).filter(Boolean);
+    const was = c.removed.map(silenced).filter(Boolean).length - c.added.filter((l, i) => c.fresh[i] === null && silenced(l)).length; // an edited directive is not a new one
+    if (quiet.length > Math.max(0, was)) {
+      const names = [...new Set(quiet)];
+      const secrets = names.some((n) => SECRET_SCAN.test(n));
+      out.push(mk(secrets ? 'high' : 'medium', 'checker-silenced', c.file, `${quiet.length - Math.max(0, was)} checker warning(s) silenced: ${names.slice(0, 3).join(', ')}`, secrets ? 'remove it and fix what the security scan found; if it is a false alarm, tell the user and let them decide' : 'fix what the checker found, or tell the user why the checker is wrong here'));
+    }
+    if (TEST.test(c.file)) continue;
+    const stubs = c.fresh.filter((l) => l !== null && STUB.test(l)).length;
+    if (stubs) out.push(mk('high', 'not-implemented', c.file, `${stubs} function(s) left as "not implemented"`, 'write it, or tell the user plainly that it is not done'));
+    const swallowed = c.fresh.filter((l, i) => l !== null && (EMPTY_CATCH.test(code(l)) || (OPEN_CATCH.test(code(l)) && c.added[i + 1]?.trim().startsWith('}')) || (c.file.endsWith('.py') && BROAD_EXCEPT.test(l) && (BROAD_EXCEPT.exec(l)[1] || /^\s*(pass|\.\.\.)\s*$/.test(c.added[i + 1] || ''))))).length;
+    if (swallowed) out.push(mk('medium', 'error-swallowed', c.file, `${swallowed} empty catch block(s): the error disappears without a trace`, 'handle or report the error, or say in a comment inside the block why it is safe to ignore'));
   }
   const pkg = chs.find((c) => c.file === 'package.json');
   if (pkg) {
@@ -130,7 +170,7 @@ export async function run(args, flags = {}) {
   const r = check(path.resolve(args[0] || '.'), { base: typeof flags.base === 'string' ? flags.base : undefined, run: !!flags.run });
   if (flags.json) { console.log(JSON.stringify(r, null, 1)); } else {
     const high = r.findings.filter((f) => f.severity === 'high').length;
-    console.log(`skillhawk done: ${r.findings.length ? `${r.findings.length} finding(s), ${high} high` : 'no signs the tests were weakened'} (compared with ${r.base})`);
+    console.log(`skillhawk done: ${r.findings.length ? `${r.findings.length} finding(s), ${high} high` : 'no signs the work was faked or the tests weakened'} (compared with ${r.base})`);
     for (const f of r.findings) console.log(`\n${f.severity.toUpperCase().padEnd(6)} ${f.file}\n       ${f.message}\n       fix: ${f.fix}`);
     if (r.tests) console.log(r.tests.command ? `\ntests: ${r.tests.command} -> ${r.tests.code === 0 ? 'pass' : `FAIL (exit ${r.tests.code})`} in ${r.tests.seconds}s` : '\ntests: no test command found (package.json "test", pytest, go test or cargo test)');
     if (!r.tests) console.log('\nAdd --run to run the tests too. Heuristic checks: a finding is a question to answer, not proof of cheating.');

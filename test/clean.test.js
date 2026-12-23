@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { reviewScripts, parseReviewComments, clusterComments, detectConventions, learnStandards } from '../src/clean.js';
+import { reviewScripts, parseReviewComments, clusterComments, detectConventions, learnStandards, reviewScript } from '../src/clean.js';
 import { reviewDir } from '../src/review.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -119,4 +119,17 @@ test('clean standards CLI works end to end and rejects bad input', () => {
   assert.match(text, /review: [AB]/);
   assert.ok(fs.existsSync(path.join(out, 'SKILL.md')));
   assert.throws(() => execFileSync('node', [BIN, 'clean', 'bogus'], { stdio: 'pipe' }));
+});
+
+// Judged against shellcheck on 210 scripts in public skill repositories (2026-12-22): 402 of our 404 reports were wrong.
+const unquoted = (sh) => { const r = reviewScript('a.sh', `#!/usr/bin/env bash\nset -euo pipefail\n${sh}\n`); return (r.findings || r).filter((f) => f.rule === 'unquoted-variable').map((f) => f.line - 2); };
+test('unquoted-variable: quotes that nest, or run over lines, are quotes', () => {
+  for (const sh of [
+    'mkdir -p "$(dirname "$file")"', 'x="$("$BIN" --out "$dir" 2>&1)"', 'node -e "\n  const a = 1;\n" "$tool" "$report"', "awk '\n  index($0, m) == 1 { print $1 }\n' \"$f\"",
+    'cat <<EOF\nHello $name\nEOF', "cat <<-'EOF'\n\t$name\n\tEOF", '[[ -f $file \\\n  && -n $x ]]', 'rc=$?\n[ $rc = 0 ]', 'n=$((n + $step))\nif (( $n > 3 )); then :; fi', 'a=$b', 'local a=$b c=$d', 'case $x in a) y=$z ;; esac',
+    'for f in $list; do cp "$f" "$out"; done', 'exit $code', '$PYTHON -m venv .venv', 'if $candidate --version; then :; fi', '# cp $a $b', 'cp "${a:-"$b"}" "$c"', 'echo $x',
+  ]) assert.deepEqual(unquoted(sh), [], sh);
+});
+test('unquoted-variable: what the shell really splits is still found, on its line', () => {
+  for (const [sh, line] of [['cp $a "$b"', 1], ['true\nrm -rf ${dir}/tmp', 2], ['x="$(cat $file)"', 1], ['mkdir -p "$(dirname $file)"', 1], ['cat <<EOF\n$ok\nEOF\ncp $a b', 4], ['node -e "\n 1\n" $tool', 3], ['x=`cat $file`', 1], ['run "$@" $extra', 1], ['set -- $1', 1]]) assert.deepEqual(unquoted(sh), [line], sh);
 });

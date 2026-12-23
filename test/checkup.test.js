@@ -1,4 +1,5 @@
 // skillhawk checkup: the file leaves the machine, so the main test is what must never be in it.
+import { CODE_RULES } from '../src/done.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -117,7 +118,11 @@ test('weakened tests: every rule the report can show has plain words, and histor
   const w = await weakenedTests(shop);
   assert.equal(w.commits, 1);
   assert.deepEqual(w.findings.map((f) => f.rule), ['test-skipped']);
-  for (const f of ['src/done.js', 'src/permissions.js']) for (const m of fs.readFileSync(f, 'utf8').matchAll(/mk\('(?:high|medium)', '([\w-]+)'/g)) assert.ok(RULES[m[1]], `${m[1]} has no plain words`);
+  for (const f of ['src/done.js', 'src/permissions.js']) for (const m of fs.readFileSync(f, 'utf8').matchAll(/mk\('(?:high|medium)', '([\w-]+)'/g)) assert.ok(RULES[m[1]] || CODE_RULES.has(m[1]), `${m[1]} has no plain words`);
+  // findings about the code, not the tests, stay out of a report that says "tests weakened"
+  fs.writeFileSync(path.join(shop, 'stub.js'), "export const pay = () => { throw new Error('not implemented'); };\n");
+  execFileSync('git', ['add', '-A'], { cwd: shop }); execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'stub'], { cwd: shop });
+  assert.deepEqual((await weakenedTests(shop)).findings.map((f) => f.rule), ['test-skipped']);
 });
 
 test('report: a hostile checkup file cannot put markup in the report or stall it', () => {

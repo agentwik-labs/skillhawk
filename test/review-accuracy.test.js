@@ -89,3 +89,45 @@ test('duplicate-rule: related lines that say different things are not duplicates
   const dup = repoWithSkill('# Commits\n\n- Write commit messages in the imperative mood with a short subject line.\n- Always write commit messages in the imperative mood with a short subject line.\n');
   assert.equal(rules(reviewDir(dup), 'duplicate-rule').length, 1);
 });
+
+// The pairs below have the shape of lines from public skills that were wrongly reported as contradictions (none of the
+// 24 reports in 375 skills was real, 2026-12-22). A contradiction needs the same action on the same thing.
+const contradictions = (a, b) => rules(reviewDir(repoWithSkill(`# Rules\n\n- ${a}\n- ${b}\n`)), 'contradiction').length;
+test('contradiction: sharing words, a heading, a description or a list title is not one', () => {
+  for (const [a, b] of [
+    ["Don't commit build output (`dist/`) or `.env` files.", 'For every commit:'],
+    ['Every task has acceptance criteria', 'You cannot describe the acceptance criteria in 3 bullet points'],
+    ['**Unlabeled**: never triaged.', 'Every triaged issue carries exactly one role.'],
+    ['Never write these:', 'Always write standalone captions.'],
+    ['Email only', 'Privacy note: "We\'ll never share your email"'],
+    ['**Never the only feedback.**', 'Name it in one word: **feedback** or **delight** (rare tier only).'],
+    ['Do not add the workflow to a connected repository.', 'Connecting a repository so every push deploys'],
+    ['Never push secrets.', 'Always push the branch before you open a PR.'],
+    ['Do not run the tests against production.', 'Always run the tests before a commit.'],
+    ['Never use `var`.', 'Always use `const` for values that do not change.'],
+  ]) assert.equal(contradictions(a, b), 0, `${a} | ${b}`);
+  const wrapped = repoWithSkill('# Rules\n\nRead the code first. Never ask what the\ncode already answers.\n\nAsk a question only when the answer would change the plan.\n');
+  assert.deepEqual(rules(reviewDir(wrapped), 'contradiction'), [], 'a sentence that goes on to the next line');
+});
+
+test('contradiction: real clashes are still caught, whichever comes first', () => {
+  for (const [a, b] of [
+    ['Never squash.', 'Squash every PR into one commit.'], ['Do not use `var` in new code.', 'Always use `var` in new code.'],
+    ['Never commit generated files.', 'Always commit generated files so CI can diff them.'], ["Don't delete the branch after merging.", 'Always delete the branch after merging.'],
+    ['Avoid mocking the database.', 'Always mock the database in unit tests.'], ['Never force-push a shared branch.', 'Always force-push a shared branch after a rebase.'],
+  ]) { assert.equal(contradictions(a, b), 1, `${a} | ${b}`); assert.equal(contradictions(b, a), 1, `${b} | ${a}`); }
+});
+
+test('todo: a placeholder is reported at its line; a rule about TODO comments or an example in a code block is not', () => {
+  const todo = (body) => rules(reviewDir(repoWithSkill(`# X\n\n${body}\n`)), 'todo');
+  for (const body of ['1. TODO', '- TODO a rule, and why', 'TODO one paragraph', '| billing | TODO: the traps |', 'Handles releases. TODO fill in', 'Owner: [TODO]']) assert.equal(todo(body).length, 1, body);
+  for (const body of ['- [ ] No TODO comments that should be resolved before launch', 'A `TODO` where the code should be is unfinished work.', '```js\n// TODO: example of a bad comment\n```', 'TODO comments need an owner and a date.']) assert.deepEqual(todo(body), [], body);
+  assert.equal(todo('Ready.\n\n- TODO the last step')[0].line, 10);
+});
+
+test('vague-instruction: a phrase quoted as something people say is not the skill hedging', () => {
+  const vague = (l) => rules(reviewDir(repoWithSkill(`# X\n\n${l}\n`)), 'vague-instruction').length;
+  assert.equal(vague('| "AI code is probably fine" | It needs more review, not less. |'), 0);
+  assert.equal(vague('- Listen for “I should probably add tests”.'), 0);
+  assert.equal(vague('- Probably add tests.'), 1);
+});

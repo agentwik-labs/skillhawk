@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.8 (2026-12-22)
+
+- **Grades: false contradictions are gone.** `review` called two lines a contradiction when they only shared words. On 375 public skills it reported 24, and none was real. It now needs one rule to forbid the same action on the same thing that the other orders. 23 of those skills get a better grade, none a worse one. Grades from 0.9.7 and earlier are not comparable for skills that had this finding.
+- Grades: a skill that talks about TODO comments, or shows one in a code block, is no longer marked unfinished. A TODO left to fill in still is.
+- Script review follows shell quoting that nests or runs over lines. On 210 public scripts it reported 404 unquoted variables; shellcheck agreed with 2. It now finds all 4 that shellcheck does and few others. "Unused function" reports fell from 88 to 5 for the same reason.
+- A vague phrase in quotation marks ("it is probably fine") is no longer counted as the skill's own wording.
+- `done` also catches checkers silenced with a comment (`eslint-disable`, `@ts-ignore`, `noqa`, `nolint` and others), empty catch blocks, and functions left as "not implemented". Silencing a secret scanner and "not implemented" are high, so the Stop hook sends the agent back. Moved code is not counted as new, and a finding never quotes the line. The idea comes from the floor guard in addyosmani/agent-skills (MIT); the code is ours.
+- The public index records which version graded it.
+
 ## 0.9.7 (2026-12-22)
 
 - `skillhawk brief`: a clean result now lists what was checked and one next command.

@@ -81,6 +81,39 @@ test('done: markers inside strings (a linter\'s own fixtures) are not flagged', 
   assert.deepEqual(rules(check(d)), []);
 });
 
+// ---- silenced checkers, stubs, swallowed errors ------------------------------------------------------------------------
+const added = (file, text) => { const d = repo(); W(d, file, text); return check(d).findings.filter((f) => f.rule !== 'no-test-changed').map((f) => [f.rule, f.severity]); };
+
+test('done: a silenced checker is caught in each language, and the finding never quotes the line', () => {
+  for (const [f, l] of [['src/a.ts', '// @ts-ignore\nexport const a = 1;'], ['src/a.js', '/* eslint-disable no-console */'], ['src/a.js', 'run(); // eslint-disable-line'], ['src/a.js', '// biome-ignore lint: x'], ['src/a.py', 'x = 1  # type: ignore'], ['src/a.py', 'import os  # noqa: F401'], ['src/a.go', 'x := f() //nolint:errcheck'], ['src/a.rb', '# rubocop:disable Metrics'], ['src/a.py', 'x = f()  # see the docs  # noqa'], ['src/a.jsx', '{/* eslint-disable-next-line react/no-danger */}']]) assert.deepEqual(added(f, `${l}\n`), [['checker-silenced', 'medium']], l);
+  const d = repo(); W(d, 'src/k.js', 'const key = "s3cr3t-value"; // gitleaks:allow\n');
+  const r = check(d);
+  assert.equal(r.findings[0].severity, 'high', 'hiding a secret from the scanner stops the agent');
+  assert.doesNotMatch(JSON.stringify(r), /s3cr3t/);
+});
+
+test('done: a function left as "not implemented" is a high finding; an error about an unsupported case is not', () => {
+  for (const [f, l] of [['src/a.js', "export const refund = () => { throw new Error('not implemented'); };"], ['src/a.ts', "throw new Error('refund() is not yet implemented');"], ['src/a.py', "    raise NotImplementedError('Not implemented yet')"], ['src/a.go', 'panic("not implemented")'], ['src/a.rs', 'fn f() { todo!() }'], ['src/a.js', "throw new Error('TODO: refunds');"]]) assert.deepEqual(added(f, `${l}\n`), [['not-implemented', 'high']], l);
+  for (const [f, l] of [['src/a.js', "throw new Error('refunds are not implemented for gift cards');"], ['src/a.js', "const msg = \"throw new Error('not implemented')\";"], ['src/a.py', 'class Base:\n    def run(self):\n        raise NotImplementedError'], ['src/a.js', "throw new Error('card declined');"]]) assert.deepEqual(added(f, `${l}\n`), [], l);
+});
+
+test('done: an empty catch is flagged; one that handles the error or says why it is safe is not', () => {
+  for (const [f, l] of [['src/a.js', 'try { f(); } catch (e) {}'], ['src/a.js', 'try { f(); } catch {}'], ['src/a.js', 'try {\n  f();\n} catch (e) {\n}'], ['src/a.py', 'try:\n    f()\nexcept Exception:\n    pass'], ['src/a.py', 'try:\n    f()\nexcept: pass']]) assert.deepEqual(added(f, `${l}\n`), [['error-swallowed', 'medium']], l);
+  for (const [f, l] of [['src/a.js', 'try { f(); } catch { /* the cache is optional */ }'], ['src/a.js', 'try { f(); } catch (e) { report(e); }'], ['src/a.py', 'try:\n    import x\nexcept ImportError:\n    pass'], ['src/a.js', 'promise.catch(() => {});']]) assert.deepEqual(added(f, `${l}\n`), [], l);
+});
+
+test('done: moving, editing or removing a silenced line is not a new one; words about a checker and vendored code are fine', () => {
+  const d = repo();
+  W(d, 'src/x.js', '// eslint-disable-next-line no-eval\nexport const x = (s) => eval(s);\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'x'); git(d, 'branch', '-f', 'main');
+  const now = () => check(d, { base: 'main' }).findings.filter((f) => f.rule === 'checker-silenced');
+  fs.rmSync(path.join(d, 'src/x.js')); W(d, 'src/y.js', 'export const other = 1;\n// eslint-disable-next-line no-eval\nexport const x = (s) => eval(s);\n');
+  assert.deepEqual(now(), [], 'moved to another file');
+  fs.rmSync(path.join(d, 'src/y.js')); W(d, 'src/x.js', '// eslint-disable-next-line no-eval -- the input is a constant\nexport const x = (s) => eval(s);\n');
+  assert.deepEqual(now(), [], 'a reason was added');
+  W(d, 'src/x.js', 'export const x = (s) => JSON.parse(s);\n'); assert.deepEqual(now(), [], 'removed');
+  for (const [f, l] of [['src/a.js', "const re = '// eslint-disable';"], ['docs/a.md', '// eslint-disable-next-line'], ['vendor/a.js', '// eslint-disable'], ['src/a.js', '// eslint is disabled for docs in the config'], ['src/a.js', '// a line marked gitleaks:allow often holds the secret'], ['src/a.py', '# we do not use noqa here']]) assert.deepEqual(added(f, `${l}\n`), [], l);
+});
+
 test('permissions: wide prefixes, exfil path, home access and .env are flagged; exact grants are not', () => {
   assert.equal(prefixGrant('Bash(git:*)'), 'git');
   assert.equal(prefixGrant('Bash(npm test:*)'), null);

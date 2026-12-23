@@ -22,8 +22,60 @@ function walk(dir, keep, depth = 0, out = []) {
   return out;
 }
 
+/** Shell source with quoted text, comments, here-documents and arithmetic blanked, line for line. Quotes nest through
+ *  command substitution ("$(cat "$file")") and run over lines, so this follows them character by character. Code inside
+ *  "$( )" is code again and is kept; inside [[ ]] nothing is split, so expansions there are blanked. */
+export function stripShell(text) {
+  let out = '';
+  const stack = [{ t: 'code', paren: 0, cases: 0 }];
+  const top = () => stack.at(-1);
+  const docs = []; // here-documents that start after this line
+  const n = text.length;
+  let word = '';
+  for (let i = 0; i < n; i++) {
+    const c = text[i], two = text.slice(i, i + 2), f = top();
+    if (c === '\n') {
+      out += c; word = '';
+      while (docs.length && f.t !== 'sq') {
+        const d = docs.shift();
+        while (i + 1 < n) { const e = text.indexOf('\n', i + 1); const line = text.slice(i + 1, e < 0 ? n : e); i = e < 0 ? n : e; if (e >= 0) out += '\n'; if ((d.dash ? line.replace(/^\t+/, '') : line).trimEnd() === d.end) break; }
+      }
+      continue;
+    }
+    if (f.t === 'sq') { if (c === "'") { stack.pop(); out += '"'; } else if (f.ansi && c === '\\') i++; continue; }
+    if (c === '\\') { if (text[i + 1] === '\n') continue; i++; if (f.t !== 'dq') out += 'x'; continue; }
+    if (two === '$(' && text[i + 2] === '(') { stack.push({ t: 'math', depth: 2 }); i += 2; out += '0'; continue; }
+    if (f.t === 'math') { if (c === '(') f.depth++; else if (c === ')' && --f.depth === 0) stack.pop(); continue; }
+    if (two === '$(') { stack.push({ t: 'code', paren: 0, cases: 0, sub: true }); i++; out += ' ( '; word = ''; continue; }
+    if (c === '`') { if (f.tick) { stack.pop(); out += ' ) '; } else { stack.push({ t: 'code', paren: 0, cases: 0, tick: true }); out += ' ( '; } word = ''; continue; }
+    if (two === '${') { // take the whole expansion, with whatever is nested in it
+      let depth = 0, j = i + 1, q = null;
+      for (; j < n; j++) { const ch = text[j]; if (ch === '\\') { j++; continue; } if (q) { if (ch === q) q = null; continue; } if (ch === '"' || (ch === "'" && f.t !== 'dq')) { q = ch; continue; } if (ch === '{') depth++; else if (ch === '}' && --depth === 0) break; }
+      const all = text.slice(i, j + 1);
+      if (f.t === 'code' && !f.test) out += all.replace(/\n/g, ' ').replace(/["'].*["']/g, '');
+      out += '\n'.repeat(all.split('\n').length - 1); i = j; continue;
+    }
+    if (f.t === 'dq') { if (c === '"') { stack.pop(); out += '"'; } continue; }
+    // code
+    if (c === '"') { stack.push({ t: 'dq' }); out += '"'; word = ''; continue; }
+    if (c === "'") { stack.push({ t: 'sq', ansi: text[i - 1] === '$' }); out += '"'; word = ''; continue; }
+    if (c === '#' && (i === 0 || /[\s;(|&]/.test(text[i - 1]))) { while (i + 1 < n && text[i + 1] !== '\n') i++; continue; }
+    if (two === '<<' && text[i + 2] !== '<' && text[i - 1] !== '<') { const m = /^<<(-?)\s*(['"\\]?)([\w.-]+)\2/.exec(text.slice(i, i + 80)); if (m) { docs.push({ dash: !!m[1], end: m[3] }); i += m[0].length - 1; continue; } }
+    if (two === '[[' && /\s/.test(text[i + 2] || '')) { f.test = true; i++; continue; }
+    if (two === ']]' && f.test) { f.test = false; i++; continue; }
+    if (two === '((' && /(?:^|[\s;&|])$/.test(text.slice(Math.max(0, i - 1), i))) { stack.push({ t: 'math', depth: 2 }); i++; continue; }
+    if (/\w/.test(c)) word += c; else { if (word === 'case') f.cases++; else if (word === 'esac') f.cases--; word = ''; }
+    if (c === '(') f.paren++;
+    else if (c === ')') { if (f.paren > 0) f.paren--; else if (f.sub && f.cases <= 0) { stack.pop(); out += ' ) '; continue; } }
+    if (f.test && c === '$') continue;
+    out += c;
+  }
+  return out.split('\n');
+}
+
 /** Blank out string contents and comments so brace and word scans are not fooled; line structure is kept. */
 function stripCode(text, lang) {
+  if (lang === 'sh') { const l = stripShell(text); const want = text.split('\n').length; while (l.length < want) l.push(''); return l; }
   const out = [];
   let inBlock = false;
   for (const raw of text.split('\n')) {
@@ -105,15 +157,17 @@ export function reviewScript(rel, text, { referenced = false, direct = false, mo
   if (lang === 'sh') {
     if (!lines.slice(0, 15).some((l) => /^\s*set\s+-[a-zA-Z]*e/.test(l) || /^\s*set\s+-o\s+errexit/.test(l))) add('shell-no-set-e', 'high', hasShebang ? 2 : 1, 'no `set -e`: a failed command is ignored and the script keeps going', 'Add `set -euo pipefail` after the shebang.');
     else if (!lines.slice(0, 15).some((l) => /^\s*set\s+-[a-zA-Z]*u/.test(l))) add('shell-no-set-u', 'low', 2, 'no `set -u`: typos in variable names expand to empty strings', 'Use `set -euo pipefail`.');
-    let heredoc = null;
+    // A variable that only ever holds a number (rc=$?, n=0, n=$((n+1))) has nothing to split.
+    const values = new Map();
+    for (const m of text.matchAll(/(?:^|[\s;&|(])(?:local\s+|export\s+|readonly\s+)?([A-Za-z_]\w*)=(\$\?|\$\(\(|\d+(?=[\s;)&|]|$)|)/gm)) values.set(m[1], (values.get(m[1]) ?? true) && m[2] !== '');
+    const number = (v) => values.get(v.replace(/^\$\{?|\}$/g, '')) === true;
     code.forEach((l, i) => {
-      const t = lines[i];
-      if (heredoc) { if (t.trim() === heredoc) heredoc = null; return; }
-      const h = t.match(/<<-?\s*['"]?(\w+)['"]?/); if (h) heredoc = h[1];
-      if (/^\s*#/.test(t) || /^\s*(\[\[|\w+=)/.test(t) || /^\s*(case|export|local|readonly|declare)\b/.test(t)) return;
-      const body = l.replace(/\$\(\(.*?\)\)/g, '').replace(/\[\[.*?\]\]/g, '');
-      const m = body.match(/\$(?:\{[A-Za-z_][^}]*\}|[A-Za-z_]\w*|[0-9@*])/);
-      if (m && !/^\$\{[^}]*:[-=+?]/.test(m[0]) && !/^\s*(echo|printf)\b/.test(t)) add('unquoted-variable', 'medium', i + 1, `${m[0]} is unquoted: spaces or globs in its value split the argument`, `Write "${m[0]}".`);
+      if (/^\s*(?:echo|printf)\b/.test(l)) return;
+      // An assignment, a case word, exit / return and a "for x in $list" loop do not split, or split on purpose.
+      const body = l.replace(/(^|[\s;&|(])(?:[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=)\S*/g, '$1 ').replace(/\bcase\s+\S+\s+in\b/g, ' ').replace(/\bfor\s+\w+\s+in\b[^;]*/g, ' ').replace(/\b(?:exit|return)\s+\S+/g, ' ')
+        .replace(/(^|[;&|(]|\b(?:if|while|until|then|do|else)\b|!)\s*\$(?:\{\w+\}|\w+)(?=\s|$)/g, '$1 '); // "$PYTHON -m venv": a command kept in a variable splits on purpose
+      const m = [...body.matchAll(/\$(?:\{[A-Za-z_][^}]*\}|[A-Za-z_]\w*|[1-9@*])/g)].map((x) => x[0]).find((v) => !/^\$\{[^}]*:?[-=+?]/.test(v) && !number(v));
+      if (m) add('unquoted-variable', 'medium', i + 1, `${m} is unquoted: spaces or globs in its value split the argument`, `Write "${m}".`);
     });
   }
 
