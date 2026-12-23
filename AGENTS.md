@@ -19,3 +19,9 @@ Known problems (from `skillhawk health`); do not make these worse, and fix them 
 - Import cycle: src/store.js -> src/vault.js -> src/store.js
 - Long function: src/prerender.js:64 prerenderSite(): 415 lines
 <!-- skillhawk:setup end -->
+
+## Read before you change
+
+- A command, a price or any sentence a buyer reads: `docs/PRODUCT.md`.
+- A page or a style: `docs/DESIGN.md`.
+- Before you say it is done: the `verify` skill (`.claude/skills/verify/SKILL.md`), for the CLI and for the website.

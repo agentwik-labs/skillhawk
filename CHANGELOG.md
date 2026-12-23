@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `agents` now says what it cannot see: agents scheduled in the cloud leave nothing on this machine, so it links to the page where Claude Code lists yours.
+
 ## 0.9.8 (2026-12-22)
 
 - **Grades: false contradictions are gone.** `review` called two lines a contradiction when they only shared words. On 375 public skills it reported 24, and none was real. It now needs one rule to forbid the same action on the same thing that the other orders. 23 of those skills get a better grade, none a worse one. Grades from 0.9.7 and earlier are not comparable for skills that had this finding.
