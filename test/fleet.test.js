@@ -15,7 +15,7 @@ const noAgents = { collect: async () => ({ flagged: { billing: [], shell: [] } }
 test('one policy compiles to each agent\'s documented locked settings', () => {
   const c = compile(POLICY);
   assert.deepEqual(Object.keys(c).sort(), ['claude-code', 'codex', 'copilot', 'gemini']);
-  assert.deepEqual(JSON.parse(c['claude-code']['managed-settings.json']), { permissions: { deny: ['Bash(git push --force*)', 'Bash(rm -rf*)', 'Read(./.env)'], disableBypassPermissionsMode: 'disable' } });
+  assert.deepEqual(JSON.parse(c['claude-code']['managed-settings.json']), { permissions: { deny: ['Bash(git push --force*)', 'Bash(rm -rf*)', 'Read(./.env)'], disableBypassPermissionsMode: 'disable' }, forceLoginMethod: 'claudeai' });
   assert.deepEqual(JSON.parse(c.copilot['managed-settings.json']).permissions.deny, ['Shell(git push --force*)', 'Shell(rm -rf*)', 'Read(./.env)']);
   const codex = c.codex['requirements.toml'];
   assert.match(codex, /allowed_approval_policies = \["untrusted", "on-request"\]/);
@@ -44,6 +44,15 @@ test('a device is checked agent by agent: missing, changed, bypass mode, unliste
     const changed = await check(POLICY, { homeDir: home, dirs: [repo], agents: noAgents, present: ['codex'] });
     assert.deepEqual(changed.violations.map((v) => v.rule), ['policy-changed']);
   } finally { delete process.env.SKILLHAWK_MANAGED_ROOT; }
+});
+
+test('apiKeys: forbid makes Claude Code require a claude.ai sign-in; allow or unset leaves sign-in alone, and Copilot never gets the key', () => {
+  const login = (p, a) => JSON.parse(compile({ name: 'x', ...p })[a]['managed-settings.json']).forceLoginMethod;
+  assert.equal(login({ apiKeys: 'forbid' }, 'claude-code'), 'claudeai');
+  assert.equal(login({ apiKeys: 'forbid', bypass: 'allow' }, 'claude-code'), 'claudeai', 'with no other rule');
+  assert.equal(login({ apiKeys: 'allow' }, 'claude-code'), undefined);
+  assert.equal(login({}, 'claude-code'), undefined);
+  assert.equal(login({ apiKeys: 'forbid' }, 'copilot'), undefined);
 });
 
 test('an exported API key breaks an apiKeys: forbid policy', async () => {
