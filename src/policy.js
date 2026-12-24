@@ -25,7 +25,7 @@ const managedFile = (agent, f) => path.join(process.env.SKILLHAWK_MANAGED_ROOT ?
 
 /** Read a policy. Agent-neutral shape:
  *  { "name": "acme-engineering", "agents": ["claude-code","codex","gemini","copilot"] (default: all),
- *    "bypass": "forbid", "denyCommands": ["git push --force", "rm -rf"], "denyReads": [".env", ".env.*"],
+ *    "bypass": "forbid", "denyCommands": ["git push --force", "rm -rf"], "denyReads": [".env", "~/.ssh"] (any depth; ~/ and / also work),
  *    "apiKeys": "forbid" | "allow", "mcpAllowlist": ["github", "linear"] } */
 export function loadPolicy(file) {
   let p; try { p = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error(`could not read policy ${file}: ${e.message.split('\n')[0]}`); }
@@ -38,7 +38,21 @@ export function loadPolicy(file) {
 }
 const agentsOf = (p) => p.agents?.length ? p.agents : Object.keys(AGENTS);
 const cmds = (p) => (p.denyCommands || []).map((c) => c.trim()).filter(Boolean);
-const reads = (p) => (p.denyReads || []).map((r) => (/^(~\/|\/|\.\/)/.test(r) ? r : `./${r}`));
+/** denyReads, each as one of three kinds: { root: '~' } in the home folder, { root: '/' } a full path, { root: '' } any folder at
+ *  any depth (".env" also means "packages/api/.env"). A folder covers everything in it. */
+const reads = (p) => (p.denyReads || []).map((r) => r.trim()).filter(Boolean).map((r) => {
+  const root = r.startsWith('~/') ? '~' : r.startsWith('/') ? '/' : '';
+  return { root, rest: r.replace(/^(~\/+|\/+|(\.\/+)+)/, '').replace(/^(\*\*\/)+/, root ? '$&' : '').replace(/(\/\*\*)?\/*$/, '') };
+}).filter((r) => r.rest);
+// Claude Code and GitHub Copilot: "//" is the root of the disk, "~/" the home folder.
+const readRules = (p) => reads(p).map(({ root, rest }) => (root === '~' ? '~/' : root ? '//' : '//**/') + rest).flatMap((r) => [`Read(${r})`, `Read(${r}/**)`]);
+/** Gemini CLI has no file rule, so a pattern on the tool call: any argument that names a file, shell commands included. */
+function geminiRead({ root, rest }) {
+  const name = rest.split(/(\*\*\/|\*\*|\*|\?|\/)/).map((t) => ({ '**/': '(?:[^\\x00]*[/\\\\])?', '**': '[^\\x00]*', '*': '[^/\\\\\\s"\'\\x00]*', '?': '[^/\\\\\\s"\'\\x00]', '/': '[/\\\\]+' }[t] ?? t.replace(/[.+^${}()|[\]\\]/g, '\\$&'))).join('');
+  const home = '(?:~|\\$HOME|\\$\\{HOME\\}|/(?:Users|home)/[^/"\\x00]+|/root|[A-Za-z]:[/\\\\]+Users[/\\\\]+[^/\\\\"\\x00]+)[/\\\\]+';
+  const before = root === '~' ? home : root ? '(?:^|[^A-Za-z0-9_.~/-])/+' : '[^A-Za-z0-9_.-]';
+  return `(?i)\\x00"(?:file_path|include|dir_path|include_pattern|command)":[^\\x00]*${before}${name}[^A-Za-z0-9_.-]`;
+}
 const q = (s) => JSON.stringify(s);
 
 /** Every file to install, by agent: { agent: { file: text } }. */
@@ -48,7 +62,9 @@ export function compile(p) {
   for (const a of agentsOf(p)) {
     if (a === 'claude-code' || a === 'copilot') {
       const shell = a === 'claude-code' ? 'Bash' : 'Shell';
-      const deny = [...cmds(p).map((c) => `${shell}(${c}${c.endsWith('*') ? '' : '*'})`), ...reads(p).map((r) => `Read(${r})`)];
+      // Copilot reads "rm -rf *" as "starts with rm -rf" and anything else as that exact command, so it gets both.
+      const cmd = a === 'claude-code' ? (c) => [`${shell}(${c}${c.endsWith('*') ? '' : '*'})`] : (c) => { const b = c.replace(/\s*\*+$/, ''); return [`${shell}(${b})`, `${shell}(${b} *)`]; };
+      const deny = [...cmds(p).flatMap(cmd), ...readRules(p)];
       const permissions = { ...(deny.length ? { deny } : {}), ...(forbidBypass ? { disableBypassPermissionsMode: 'disable' } : {}) };
       // Claude Code: requiring a claude.ai sign-in makes it refuse to start on ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or
       // apiKeyHelper, `claude -p` included (code.claude.com/docs/en/authentication, "Restrict login to your organization").
@@ -61,14 +77,32 @@ export function compile(p) {
       if (p.apiKeys === 'forbid') lines.push('allowed_login_methods = ["chatgpt"]');
       const rules = cmds(p).filter((c) => !c.includes('*')).map((c) => `  { pattern = [${c.split(/\s+/).map((t) => `{ token = ${q(t)} }`).join(', ')}], decision = "forbidden" },`);
       if (rules.length) lines.push('', '[rules]', 'prefix_rules = [', ...rules, ']');
+      const files = reads(p).map(({ root, rest }) => (root === '~' ? '~/' : root ? '/' : '/**/') + rest);
+      if (files.length) lines.push('', '[permissions.filesystem]', `deny_read = [${files.map(q).join(', ')}]`);
       out[a] = { 'requirements.toml': `${lines.join('\n')}\n` };
     }
     if (a === 'gemini') {
       const s = { security: { ...(forbidBypass ? { disableYoloMode: true } : {}) }, ...(Array.isArray(p.mcpAllowlist) ? { mcp: { allowed: [...p.mcpAllowlist] } } : {}) };
-      const rules = cmds(p).map((c) => `[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = ${q(c.replace(/\s*\*+$/, ''))}\ndecision = "deny"\n`);
+      const rules = cmds(p).map((c) => `[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = ${q(c.replace(/\s*\*+$/, ''))}\ndecision = "deny"\npriority = 999\n`);
+      for (const r of reads(p)) rules.push(`[[rule]]\ntoolName = ["read_file", "read_many_files", "grep_search", "run_shell_command"]\nargsPattern = ${q(geminiRead(r))}\ndecision = "deny"\npriority = 999\n`);
       out[a] = { 'settings.json': `${JSON.stringify(s, null, 2)}\n`, ...(rules.length ? { 'policies/skillhawk.toml': `# Gemini CLI admin policy. Written by skillhawk policy.\n${rules.join('\n')}` } : {}) };
     }
   }
+  return out;
+}
+/** What this policy asks for that an agent will not enforce, in plain words. Never leave one out: an admin who is not told
+ *  believes it is blocked. */
+export function gaps(p) {
+  const on = agentsOf(p), out = [];
+  const names = (l) => l.filter((a) => on.includes(a)).map((a) => AGENTS[a].name).join(' and ');
+  const add = (list, text) => { const n = names(list); if (n) out.push(`${n}: ${text}`); };
+  if (reads(p).length) {
+    out.push('denyReads stops the agent\'s own file tools. A script the agent writes and runs can still open the file (Codex stops that too, except on Windows).');
+    add(['gemini'], 'denyReads matches the file name in a tool call, so a search of the folder above can still show lines from the file.');
+  }
+  if (p.apiKeys === 'forbid') add(['gemini', 'copilot'], 'API keys are not blocked, only reported by policy check.');
+  if (Array.isArray(p.mcpAllowlist)) { add(['claude-code'], 'the MCP allowlist is not blocked, only reported by policy check.'); add(['codex', 'copilot'], 'the MCP allowlist is not blocked or reported.'); }
+  const star = cmds(p).filter((c) => c.includes('*')); if (star.length) add(['codex'], `commands with * are not blocked: ${star.join(', ')}. Write them without it.`);
   return out;
 }
 export const policyHash = (p) => crypto.createHash('sha256').update(JSON.stringify(compile(p))).digest('hex').slice(0, 12);
@@ -124,6 +158,7 @@ export async function run(args, flags = {}) {
       lines.push(`  ${AGENTS[a].name.padEnd(15)} ${path.relative(process.cwd(), to)}  ->  ${path.join(AGENTS[a].files[f], f)}`);
     }
     lines.push('Install each file at the path on the right with your MDM. Each agent gives it the last word: developers cannot loosen it.');
+    const g = gaps(p); if (g.length) lines.push('', 'What this policy does not stop:', ...g.map((x) => `  - ${x}`));
     return void console.log(lines.join('\n'));
   }
   const r = await check(p, { dirs: rest.map((d) => path.resolve(d)) });

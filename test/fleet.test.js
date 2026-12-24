@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { compile, check, policyHash } from '../src/policy.js';
+import { compile, check, gaps, policyHash } from '../src/policy.js';
 import { createServer } from '../src/server.js';
 import { combine } from '../src/checkup.js';
 
@@ -15,16 +15,41 @@ const noAgents = { collect: async () => ({ flagged: { billing: [], shell: [] } }
 test('one policy compiles to each agent\'s documented locked settings', () => {
   const c = compile(POLICY);
   assert.deepEqual(Object.keys(c).sort(), ['claude-code', 'codex', 'copilot', 'gemini']);
-  assert.deepEqual(JSON.parse(c['claude-code']['managed-settings.json']), { permissions: { deny: ['Bash(git push --force*)', 'Bash(rm -rf*)', 'Read(./.env)'], disableBypassPermissionsMode: 'disable' }, forceLoginMethod: 'claudeai' });
-  assert.deepEqual(JSON.parse(c.copilot['managed-settings.json']).permissions.deny, ['Shell(git push --force*)', 'Shell(rm -rf*)', 'Read(./.env)']);
+  assert.deepEqual(JSON.parse(c['claude-code']['managed-settings.json']), { permissions: { deny: ['Bash(git push --force*)', 'Bash(rm -rf*)', 'Read(//**/.env)', 'Read(//**/.env/**)'], disableBypassPermissionsMode: 'disable' }, forceLoginMethod: 'claudeai' });
+  assert.deepEqual(JSON.parse(c.copilot['managed-settings.json']).permissions.deny, ['Shell(git push --force)', 'Shell(git push --force *)', 'Shell(rm -rf)', 'Shell(rm -rf *)', 'Read(//**/.env)', 'Read(//**/.env/**)']);
   const codex = c.codex['requirements.toml'];
   assert.match(codex, /allowed_approval_policies = \["untrusted", "on-request"\]/);
   assert.match(codex, /allowed_login_methods = \["chatgpt"\]/);
   assert.match(codex, /\{ pattern = \[\{ token = "rm" \}, \{ token = "-rf" \}\], decision = "forbidden" \}/);
   assert.deepEqual(JSON.parse(c.gemini['settings.json']), { security: { disableYoloMode: true }, mcp: { allowed: ['github'] } });
-  assert.match(c.gemini['policies/skillhawk.toml'], /commandPrefix = "rm -rf"\ndecision = "deny"/);
+  assert.match(c.gemini['policies/skillhawk.toml'], /commandPrefix = "rm -rf"\ndecision = "deny"\npriority = 999/);
   assert.match(policyHash(POLICY), /^[0-9a-f]{12}$/);
   assert.deepEqual(Object.keys(compile({ ...POLICY, agents: ['codex'] })), ['codex']);
+});
+
+test('denyReads reaches every agent, at any depth, in the home folder and as a full path', () => {
+  const c = compile({ name: 'x', denyReads: ['.env', './.env.*', '~/.ssh', 'secrets/', '/etc/acme/key.pem'] });
+  const claude = JSON.parse(c['claude-code']['managed-settings.json']).permissions.deny;
+  for (const r of ['Read(//**/.env)', 'Read(//**/.env.*)', 'Read(~/.ssh/**)', 'Read(//**/secrets/**)', 'Read(//etc/acme/key.pem)']) assert.ok(claude.includes(r), r);
+  assert.deepEqual(JSON.parse(c.copilot['managed-settings.json']).permissions.deny, claude);
+  assert.match(c.codex['requirements.toml'], /\n\[permissions\.filesystem\]\ndeny_read = \["\/\*\*\/\.env", "\/\*\*\/\.env\.\*", "~\/\.ssh", "\/\*\*\/secrets", "\/etc\/acme\/key\.pem"\]/);
+  // Gemini CLI drops the whole file if one rule has no priority. It tests each pattern on the call written as {\0"key":value\0,...}.
+  const toml = c.gemini['policies/skillhawk.toml'];
+  assert.equal(toml.match(/\[\[rule\]\]/g).length, 5); assert.equal(toml.match(/\npriority = 999\n/g).length, 5);
+  const res = [...toml.matchAll(/argsPattern = (".*")/g)].map((m) => new RegExp(JSON.parse(m[1]).replace('(?i)', ''), 'i'));
+  const denied = (args) => res.some((re) => re.test(`{${Object.keys(args).sort().map((k) => `\0${JSON.stringify(k)}:${JSON.stringify(args[k])}\0`).join(',')}}`));
+  for (const a of [{ file_path: '.env' }, { file_path: 'packages/api/.env' }, { file_path: '/U/p/.ENV' }, { file_path: '.env.local' }, { file_path: '/Users/dana lee/.ssh/id' }, { file_path: 'C:\\Users\\dana\\.ssh\\id' }, { file_path: 'app/secrets/a' }, { include: ['a.ts', '**/.env'] }, { command: 'cat .env' }, { command: 'cat "$HOME/.ssh/id"' }, { command: 'cat /etc/acme/key.pem' }]) assert.ok(denied(a), JSON.stringify(a));
+  for (const a of [{ file_path: 'src/env.ts' }, { file_path: 'a.env' }, { file_path: '.environment' }, { file_path: 'docs/.ssh.md' }, { file_path: 'src/secretsmanager.ts' }, { file_path: 'src/etc/acme/key.pem' }, { command: 'node -e "process.env.HOME"' }, { file_path: 'a.md', content: 'put it in .env' }]) assert.ok(!denied(a), JSON.stringify(a));
+});
+
+test('compile names what an agent will not enforce', () => {
+  const all = gaps({ ...POLICY, denyCommands: ['rm -rf', 'curl *'] }).join('\n');
+  assert.match(all, /A script the agent writes and runs can still open the file/);
+  assert.match(all, /Gemini CLI and GitHub Copilot: API keys are not blocked/);
+  assert.match(all, /Codex and GitHub Copilot: the MCP allowlist is not blocked or reported/);
+  assert.match(all, /Codex: commands with \* are not blocked: curl \*/);
+  assert.doesNotMatch(gaps({ ...POLICY, agents: ['codex'] }).join('\n'), /Gemini|Copilot/);
+  assert.deepEqual(gaps({ name: 'x', denyCommands: ['rm -rf'] }), []);
 });
 
 test('a device is checked agent by agent: missing, changed, bypass mode, unlisted tool server; installed, it is in policy', async () => {
