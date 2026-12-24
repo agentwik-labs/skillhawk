@@ -17,13 +17,46 @@ const TREE = /^\s*([│├└]|[|`]--|\|\s+[├└])/;
 const STEP = /^\s*(\d+)[.)]\s+\S/;
 const WHY = /\b(because|so that|so |since|otherwise|to avoid|to keep|reason|why)\b/i;
 
-/** Findings for one rules file's text. */
-export function auditRules(text, file = 'CLAUDE.md') {
+// A dash after a rule usually introduces its reason ("Do not edit dist/ \u2014 it is build output"), and nobody needs to be
+// told why secrets stay out of the repo.
+const EXPLAINED = /\s[\u2014\u2013]\s|\.env\b|\b(secrets?|passwords?|credentials?|api keys?)\b/i;
+
+/** Every file and folder in the repo, as paths; null when that cannot be read. */
+function repoPaths(dir) {
+  const r = spawnSync('git', ['ls-files', '-z'], { cwd: dir, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  if (r.status !== 0 || !r.stdout) return null;
+  const all = new Set();
+  for (const p of r.stdout.split('\0')) { let q = p; while (q && !all.has(q)) { all.add(q); q = q.includes('/') ? q.slice(0, q.lastIndexOf('/')) : ''; } }
+  return all;
+}
+
+/** True when a drawn folder tree is an example of a layout, not a copy of this repo: most of what it names is not here. */
+function exampleTree(treeLines, root, paths) {
+  if (!paths) return false;
+  const stack = [], entries = [];
+  for (const raw of treeLines) {
+    const m = /^([\s\u2502|]*)(?:[\u251c\u2514][\u2500-]*|[|`]--)\s*(\S+)/.exec(raw);
+    if (!m) continue;
+    const name = m[2].replace(/\/$/, '');
+    while (stack.length && stack.at(-1).col >= m[1].length) stack.pop();
+    stack.push({ col: m[1].length, name });
+    if (/^[\w.@()[\]-]+$/.test(name) && !/^\.+$/.test(name)) entries.push(stack.map((x) => x.name).join('/'));
+  }
+  if (entries.length < 3) return false;
+  const base = (root || '').replace(/^\.?\//, '').replace(/\/$/, '');
+  // The tree may be drawn from the repo root, from the folder named above it, or from one package of a monorepo.
+  const nested = new Set(); for (const p of paths) { let q = p; while (q.includes('/')) { q = q.slice(q.indexOf('/') + 1); nested.add(q); } }
+  const here = entries.filter((e) => [e, base && `${base}/${e}`].some((p) => p && (paths.has(p) || (p.includes('/') && nested.has(p)))));
+  return here.length < entries.length / 2;
+}
+
+/** Findings for one rules file's text. With the repo's paths, a folder tree that is only an example is left alone. */
+export function auditRules(text, file = 'CLAUDE.md', paths = null) {
   const out = [];
   const lines = String(text).split('\n');
-  let fence = false, treeLines = 0, treeStart = 0, steps = 0, stepStart = 0;
-  const flushTree = () => { if (treeLines >= 3) out.push(mk('medium', 'folder-tree', file, treeStart, `a ${treeLines}-line folder tree; Claude reads the layout from the repo itself, and the copy goes stale`, 'delete it; keep one line only for a folder whose purpose the code does not show')); treeLines = 0; };
-  const flushSteps = () => { if (steps >= 5) out.push(mk('low', 'procedure', file, stepStart, `a ${steps}-step procedure loaded on every turn`, 'move it into a skill (.claude/skills/<name>/SKILL.md) that loads only when the task needs it')); steps = 0; };
+  let fence = false, treeLines = 0, treeStart = 0, steps = 0, stepStart = 0, labelled = 0;
+  const flushTree = () => { if (treeLines >= 3 && !exampleTree(lines.slice(treeStart - 1, treeStart - 1 + treeLines), (lines[treeStart - 2] || '').trim().split(/\s/)[0], paths)) out.push(mk('medium', 'folder-tree', file, treeStart, `a ${treeLines}-line folder tree; Claude reads the layout from the repo itself, and the copy goes stale`, 'delete it; keep one line only for a folder whose purpose the code does not show')); treeLines = 0; };
+  const flushSteps = () => { if (steps >= 5 && labelled < steps / 2) out.push(mk('low', 'procedure', file, stepStart, `a ${steps}-step procedure loaded on every turn`, 'move it into a skill (.claude/skills/<name>/SKILL.md) that loads only when the task needs it')); steps = 0; labelled = 0; };
   lines.forEach((raw, i) => {
     const n = i + 1, l = raw.trim();
     if (/^```/.test(l)) { if (fence) flushTree(); fence = !fence; return; }
@@ -31,13 +64,16 @@ export function auditRules(text, file = 'CLAUDE.md') {
     if (!fence) flushTree();
     if (fence) return;
     const sm = STEP.exec(raw);
-    if (sm) { if (!steps) stepStart = n; steps++; } else if (l && !/^\s{2,}/.test(raw)) flushSteps();
+    if (sm) { if (!steps) stepStart = n; steps++; if (/^\s*\d+[.)]\s+\*\*/.test(raw)) labelled++; } else if (l && !/^\s{2,}/.test(raw)) flushSteps();
     if (!l || l.startsWith('#') || l.startsWith('<!--') || l.startsWith('@')) return;
     if (THINK.test(l)) out.push(mk('medium', 'think-prompt', file, n, `"${THINK.exec(l)[0]}" no longer changes how hard the model works`, 'delete it; set the effort level instead'));
     if (SHOUT.test(l)) out.push(mk('low', 'shouting', file, n, `"${SHOUT.exec(l)[0]}" in capitals; newer models follow plain rules and over-apply shouted ones`, 'write it plainly and say why; if it must never break, make it a deny rule, hook or CI check'));
+    // The whole bullet, wrapped lines included: the reason is often on the next line.
+    let rule = l;
+    for (let j = i + 1; j < lines.length && /^\s+\S/.test(lines[j]) && !/^\s*([-*]|\d+[.)])\s/.test(lines[j]); j++) rule += ` ${lines[j].trim()}`;
     const lintable = LINTABLE.test(l) && /^[-*]\s/.test(l);
     if (lintable) out.push(mk('low', 'lintable', file, n, 'a style rule a formatter or linter can enforce', 'put it in the formatter/linter config and run that in a hook or CI; delete the line'));
-    if (!lintable && /^[-*]\s/.test(l) && /\b(never|always|must|do not|don't)\b/i.test(l) && !WHY.test(l) && l.length < 120) out.push(mk('low', 'no-reason', file, n, 'a rule with no reason; without the why the model cannot tell when it applies', 'add the reason in a few words'));
+    if (!lintable && /^[-*]\s/.test(l) && /\b(never|always|must|do not|don't)\b/i.test(l) && !WHY.test(rule) && !EXPLAINED.test(rule) && rule.length < 120) out.push(mk('low', 'no-reason', file, n, 'a rule with no reason; without the why the model cannot tell when it applies', 'add the reason in a few words'));
   });
   flushTree(); flushSteps();
   return out;
@@ -71,14 +107,23 @@ export function missingPaths(text, file, dir) {
 
 export function scanRules(dir) {
   const read = [], findings = [], seen = new Set();
+  const lineIn = new Map();
+  let paths;
   for (const f of FILES) {
     let text; try { text = fs.readFileSync(path.join(dir, f), 'utf8'); } catch { continue; }
     // CLAUDE.md is often a link to AGENTS.md: report the file once.
     const real = fs.realpathSync(path.join(dir, f));
-    if (seen.has(real)) continue;
-    seen.add(real);
+    if (seen.has(real) || seen.has(text)) continue; // or an exact copy of it
+    seen.add(real); seen.add(text);
+    if (paths === undefined) paths = repoPaths(dir);
     read.push({ file: f, lines: text.split('\n').length });
-    findings.push(...auditRules(text, f), ...missingPaths(text, f, dir));
+    // Two files that share most of their lines: the same line is reported once, in the first file.
+    const src = text.split('\n');
+    for (const x of [...auditRules(text, f, paths), ...missingPaths(text, f, dir)]) {
+      const key = `${x.rule}\0${src[x.line - 1].trim()}`;
+      if (!lineIn.has(key)) lineIn.set(key, f);
+      if (lineIn.get(key) === f) findings.push(x);
+    }
   }
   findings.sort((a, b) => RANK[b.severity] - RANK[a.severity] || a.file.localeCompare(b.file) || a.line - b.line);
   return { dir, read, findings };
