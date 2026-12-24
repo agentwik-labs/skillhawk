@@ -314,6 +314,7 @@ export function render(r) {
     L.push(` ${s.billing?.bills === 'api-key' ? '!' : ' '} ${s.kind.padEnd(14)} ${s.agent.padEnd(7)} ${s.detail}  (${s.where})`);
     L.push(`     ${billLabel(s.billing)}`);
   }
+  L.push('  Not checked: agents scheduled in the cloud, which leave nothing on this machine. Claude Code lists yours at https://claude.ai/code/routines');
   L.push('');
   L.push(`API keys your shell exports (${(r.shell || []).length})`);
   if (!(r.shell || []).length) L.push('  none found in your shell start-up files');

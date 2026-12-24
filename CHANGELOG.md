@@ -19,6 +19,7 @@
   claude.ai sign-in, and Claude Code then refuses to start on `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `apiKeyHelper`
   ([docs](https://code.claude.com/docs/en/authentication)). Compile and install the policy again: until then, `policy check`
   reports the installed file as changed. Leave `apiKeys` unset on machines that should bill a key, such as some CI runners.
+- `agents` now says what it cannot see: agents scheduled in the cloud leave nothing on this machine, so it links to the page where Claude Code lists yours.
 
 ## 0.9.8 (2026-12-22)
 
