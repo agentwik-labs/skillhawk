@@ -8,6 +8,11 @@
   Push and PR wait until every requirement has evidence, every changed file is in the plan, a separate agent has reviewed that
   exact code, and `skillhawk done` passes with the tests. The log is written by the hook, not by the agent (`gate log`).
   Start a message with "no plan" for a small change. The idea comes from the hooks in awslabs/aidlc-workflows (MIT-0).
+- Teams policy: `"apiKeys": "forbid"` now blocks API keys in Claude Code, not only reports them. The compiled settings require a
+  claude.ai sign-in, and Claude Code then refuses to start on `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `apiKeyHelper`
+  ([docs](https://code.claude.com/docs/en/authentication)). Compile and install the policy again: until then, `policy check`
+  reports the installed file as changed. Leave `apiKeys` unset on machines that should bill a key, such as some CI runners.
+- `agents` now says what it cannot see: agents scheduled in the cloud leave nothing on this machine, so it links to the page where Claude Code lists yours.
 
 ## 0.9.8 (2026-12-22)
 
