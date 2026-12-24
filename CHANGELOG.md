@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **New: `skillhawk gate`**, a plan gate for Claude Code. `gate on` adds hooks that refuse code edits until you type `approve`, and
+  take the approval back if the approved part of the plan changes. A shell command that writes code anyway is caught by its result.
+  Push and PR wait until every requirement has evidence, every changed file is in the plan, a separate agent has reviewed that
+  exact code, and `skillhawk done` passes with the tests. The log is written by the hook, not by the agent (`gate log`).
+  Start a message with "no plan" for a small change. The idea comes from the hooks in awslabs/aidlc-workflows (MIT-0).
+
 ## 0.9.8 (2026-12-22)
 
 - **Grades: false contradictions are gone.** `review` called two lines a contradiction when they only shared words. On 375 public skills it reported 24, and none was real. It now needs one rule to forbid the same action on the same thing that the other orders. 23 of those skills get a better grade, none a worse one. Grades from 0.9.7 and earlier are not comparable for skills that had this finding.

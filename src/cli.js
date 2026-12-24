@@ -47,6 +47,8 @@ Start here
                                                  silenced checkers, empty catches, "not implemented" stubs,
                                                  tests that cannot fail, CI test steps removed; --hook = Claude Code Stop hook
                                                  (--max-tries 3, --cloud-only)
+  gate [on [--local] | off | log]                Claude Code plan gate: no code until you type "approve", no push until
+                                                 every requirement has evidence, a review and passing tests
   setup · health · brain · factory               Rules for agents · codebase health · your Second Brain · skills from repeated work
 
 Stop worrying about it (Autopilot runs these for you, on rules you set)
@@ -311,6 +313,7 @@ export async function main(argv) {
     license: (a) => import('./license.js').then((m) => m.licenseCmd(a)),
     permissions: (a, f) => import('./permissions.js').then((m) => m.run(a, f)),
     done: (a, f) => import('./done.js').then((m) => m.run(a, f)),
+    gate: (a, f) => import('./gate.js').then((m) => m.run(a, f)),
     rules: (a, f) => import('./rules-audit.js').then((m) => m.run(a, f)),
     policy: (a, f) => import('./policy.js').then((m) => m.run(a, f)),
   };

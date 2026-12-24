@@ -177,6 +177,23 @@ Turn on the done gate for a project in `.claude/settings.json` (it runs the test
 ```json
 { "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "npx -y skillhawk done --hook" } ] } ] } }
 ```
+
+**Make the agent plan first:** `npx skillhawk gate on` stops Claude Code from changing code until you approve a plan. It works
+through hooks, so a skipped step is refused, not just discouraged:
+
+| Step | What is enforced |
+|---|---|
+| Plan | The agent writes `plans/<name>.md` with numbered requirements. You type `approve`. Code edits are refused until then. |
+| Change of plan | If the approved part changes, the approval ends and you are asked again. |
+| Shell commands | Code changed by a script without approval is caught afterwards, and you are told. |
+| Push or PR | Waits for evidence for every requirement, no unlisted files, a review by a separate agent, and passing tests. |
+
+Start a message with `no plan` for a small change. Put the agents and stages you want on the plan's `Setup:` line; without a
+reviewer there, no review is required. `gate` shows what is left, `gate log` what happened, `gate off` removes it.
+It checks that evidence is written down, not that it is true (the tests do that). It stops an agent that skips steps, not one
+that is trying to break out. Set `SKILLHAWK_UNATTENDED=1` for scheduled runs, so nothing they type counts as approval.
+Claude Code only, and only in folders you have trusted.
+
 Skillhawk Autopilot (paid) runs all of it for you: per problem you choose once whether it tells you, prepares the fix
 or does it, and every action is logged, with an undo where one is possible.
 
