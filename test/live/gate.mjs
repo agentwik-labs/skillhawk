@@ -60,6 +60,13 @@ const CART = 'export const total = (xs) => xs.length;\n', TEST = "import { test 
 fs.writeFileSync(file('src/cart.js'), CART); fs.writeFileSync(file('test/cart.test.js'), TEST);
 git('init', '-q', '-b', 'main'); git('config', 'user.name', 't'); git('config', 'user.email', 't@t'); git('config', 'core.autocrlf', 'false');
 execFileSync('git', ['init', '-q', '--bare', remote]); git('remote', 'add', 'origin', slash(remote));
+// On Windows the hook always runs `npx skillhawk@<this version>`, which npm does not have until the release. Give npx the
+// packed copy, in a node_modules that git does not see.
+if (win) {
+  const packed = path.join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8', shell: true }).trim(), 'skillhawk');
+  execFileSync('npm', ['install', '--no-save', '--no-package-lock', '--install-links', '--silent', `"${packed}"`], { cwd: P, shell: true });
+  fs.appendFileSync(file('.git/info/exclude'), 'node_modules/\n');
+}
 execFileSync('skillhawk', ['gate', 'on'], { cwd: P, env, shell: win });
 git('add', '-A'); git('commit', '-qm', 'base'); git('push', '-q', '-u', 'origin', 'main');
 const trusted = Object.fromEntries([P, slash(P)].map((p) => [p, { hasTrustDialogAccepted: true }]));
