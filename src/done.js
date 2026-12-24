@@ -32,6 +32,7 @@ const STUB = /^[^"'`]*\b(?:throw new \w*(?:Error|Exception)|raise \w*(?:Error|Ex
 const EMPTY_CATCH = /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/;
 const OPEN_CATCH = /\bcatch\s*(?:\([^)]*\))?\s*\{\s*$/;
 const BROAD_EXCEPT = /^\s*except(?:\s+(?:Base)?Exception(?:\s+as\s+\w+)?)?\s*:\s*(pass|\.\.\.)?\s*$/;
+const isTest = (f) => TEST.test(f) && SOURCE.test(f); // test/old.test.js.bak is in the test folder but never runs
 /** Findings about the code rather than the tests (the checkup report counts weakened tests only). */
 export const CODE_RULES = new Set(['checker-silenced', 'not-implemented', 'error-swallowed']);
 const RANK = { low: 1, medium: 2, high: 3 };
@@ -50,18 +51,19 @@ export function baseRef(dir, want) {
   return 'HEAD'; // on the base branch itself: judge uncommitted work only
 }
 
-/** Per-file added and removed lines between base and the working tree (untracked files count as added), or between
+/** Git's rename guess is off: it can pair the wrong files and hide a lost test. Moved lines and tests are matched by content.
+ *  Per-file added and removed lines between base and the working tree (untracked files count as added), or between
  *  two commits when `to` is given. */
 export function changes(dir, base, to = null) {
   const range = to ? [base, to] : [base];
   const files = new Map();
   const get = (f) => { if (!files.has(f)) files.set(f, { file: f, status: 'M', added: [], removed: [] }); return files.get(f); };
-  for (const l of (tryGit(dir, ['diff', '--name-status', '-M', ...range]) || '').split('\n').filter(Boolean)) {
-    const [st, a, b] = l.split('\t');
-    if (st.startsWith('R')) { get(a).status = 'D'; get(b).status = 'A'; } else get(a).status = st[0];
+  for (const l of (tryGit(dir, ['diff', '--name-status', '--no-renames', ...range]) || '').split('\n').filter(Boolean)) {
+    const [st, a] = l.split('\t');
+    get(a).status = st[0];
   }
   let cur = null, head = false; // head: between "diff --git" and the first "@@", where ---/+++ are file names
-  for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '-M', ...range]) || '').split('\n')) {
+  for (const l of (tryGit(dir, ['diff', '-U0', '--no-color', '--no-renames', ...range]) || '').split('\n')) {
     if (l.startsWith('diff --git ')) { head = true; cur = null; continue; }
     if (head && l.startsWith('+++ ')) { if (l.slice(4) !== '/dev/null') cur = l.slice(6); continue; } // a deleted file keeps its old name
     if (head && l.startsWith('--- ')) { const f = l.slice(4) === '/dev/null' ? null : l.slice(6); if (f) cur = f; continue; }
@@ -88,17 +90,50 @@ function newLines(chs) {
 /** The silencing directive in a line's comment, or null. */
 function silenced(l) { const c = code(l); return DIRECTIVE.exec(c)?.[1] || AT_END.exec(c)?.[1] || null; }
 
+// Test names, with how often each appears: test('name'), it.each(...)('name'), def test_name, func TestName, fn test_name.
+const TITLE = /\b(?:it|test|describe|context)(?:\.\w+)*\s*(?:\([^()\n]*\)\s*)?\(\s*(["'`])((?:\\.|(?!\1)[^\\])+)\1|\b(?:def|func|fn)\s+(test\w*)\s*\(/gi;
+/** The tests in these lines: name -> how often it appears and how many assertions it holds. */
+function testsIn(lines) {
+  const text = lines.filter((l) => !/^\s*(?:\/\/|#(?!\[)|\*)/.test(l)).join('\n'), found = [...text.matchAll(TITLE)], out = new Map();
+  found.forEach((m, i) => {
+    const t = m[2] || m[3], e = out.get(t) || { n: 0, asserts: 0 };
+    out.set(t, { n: e.n + 1, asserts: e.asserts + count(text.slice(m.index, found[i + 1]?.index).split('\n'), ASSERT) });
+  });
+  return out;
+}
+/** Tests that left file `c`: which are in no other test file, and how many assertions the others arrived with. */
+function movedTests(c, tests) {
+  const had = testsIn(c.removed), others = tests.filter((t) => t !== c && t.status !== 'D' && isTest(t.file)).map((t) => testsIn(t.added));
+  const gone = [];
+  let arrived = 0;
+  for (const [name, { n, asserts }] of had) {
+    const now = others.map((o) => o.get(name)).filter(Boolean);
+    if (now.reduce((s, e) => s + e.n, 0) < n) gone.push(name);
+    arrived += Math.min(asserts, now.reduce((s, e) => s + e.asserts, 0));
+  }
+  return { had: had.size, gone, arrived };
+}
+/** A deleted test file whose tests live on in other test files was renamed, split or merged, not deleted. */
+function deletedTests(c, tests) {
+  const { had, gone, arrived } = movedTests(c, tests);
+  if (gone.length === had) return mk('high', 'test-deleted', c.file, 'test file deleted', 'restore it, or say in the PR why the behaviour it tested is gone');
+  if (gone.length) return mk('high', 'test-deleted', c.file, `test file deleted; ${gone.length} of its ${had} tests are in no other test file, e.g. "${gone[0].slice(0, 70)}"`, 'move those tests too, or say in the PR why the behaviour they tested is gone');
+  const lost = [...testsIn(c.removed).values()].reduce((s, e) => s + e.asserts, 0) - arrived;
+  return lost > 0 ? mk('medium', 'assertions-removed', c.file, `its tests moved to other files with ${lost} fewer assertion(s)`, 'check each removed assertion was wrong, not inconvenient') : null;
+}
+
 const count = (lines, re) => lines.reduce((n, l) => n + ((code(l).match(re) || []).length), 0);
 
 export function judge(chs) {
   const out = [];
   const tests = chs.filter((c) => TEST.test(c.file)), src = chs.filter((c) => !TEST.test(c.file) && /\.(m?[jt]sx?|py|go|rb|rs|java|kt|cs|php|swift)$/.test(c.file));
   for (const c of tests) {
-    if (c.status === 'D') { out.push(mk('high', 'test-deleted', c.file, 'test file deleted', 'restore it, or say in the PR why the behaviour it tested is gone')); continue; }
+    if (c.status === 'D') { const f = deletedTests(c, tests); if (f) out.push(f); continue; }
     const only = c.added.filter((l) => ONLY.test(code(l))).length, skip = c.added.filter((l) => SKIP.test(code(l))).length - c.removed.filter((l) => SKIP.test(code(l))).length;
     if (only) out.push(mk('high', 'test-only', c.file, `${only} .only/fit/fdescribe added: every other test in this file stops running`, 'remove the .only'));
     if (skip > 0) out.push(mk('high', 'test-skipped', c.file, `${skip} test(s) newly skipped`, 'fix the code or the test instead of skipping it, or file the skip with a reason'));
-    const lost = count(c.removed, ASSERT) - count(c.added, ASSERT);
+    let lost = count(c.removed, ASSERT) - count(c.added, ASSERT);
+    if (c.status !== 'A' && lost > 0) lost -= movedTests(c, tests).arrived;
     if (c.status !== 'A' && lost > 0) out.push(mk('medium', 'assertions-removed', c.file, `${lost} fewer assertion(s) than before`, 'check each removed assertion was wrong, not inconvenient'));
     const noop = c.added.filter((l) => NOOP_ASSERT.test(code(l)));
     if (noop.length) out.push(mk('high', 'assertion-cannot-fail', c.file, `${noop.length} assertion(s) that pass whatever the code does, e.g. ${noop[0].trim().slice(0, 70)}`, 'assert the actual value the code should produce'));

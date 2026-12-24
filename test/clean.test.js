@@ -133,3 +133,21 @@ test('unquoted-variable: quotes that nest, or run over lines, are quotes', () =>
 test('unquoted-variable: what the shell really splits is still found, on its line', () => {
   for (const [sh, line] of [['cp $a "$b"', 1], ['true\nrm -rf ${dir}/tmp', 2], ['x="$(cat $file)"', 1], ['mkdir -p "$(dirname $file)"', 1], ['cat <<EOF\n$ok\nEOF\ncp $a b', 4], ['node -e "\n 1\n" $tool', 3], ['x=`cat $file`', 1], ['run "$@" $extra', 1], ['set -- $1', 1]]) assert.deepEqual(unquoted(sh), [line], sh);
 });
+
+test('clean: `type` in a TypeScript import is a keyword, not an unused import', async () => {
+  const { reviewScript } = await import('../src/clean.js');
+  const src = `import { type Foo, bar } from './x';
+import { type Baz as Qux } from './y';
+import { type Dead } from './z';
+import type { Plain, Gone } from './w';
+import type Def from './d';
+import type Lost from './d';
+import Main, { type Extra } from './m';
+import { type as kind } from './t';
+import type from './own';
+export const a: Foo = bar(kind, type);
+export const b: Qux | Plain | Def | Extra = Main;
+`;
+  const r = reviewScript('a.ts', src);
+  assert.deepEqual((r.findings || r).filter((f) => f.rule === 'unused-import').map((f) => f.message.split(' ')[1]).sort(), ['Dead', 'Gone', 'Lost']);
+});

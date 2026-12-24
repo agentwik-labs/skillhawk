@@ -190,10 +190,12 @@ export function reviewScript(rel, text, { referenced = false, direct = false, mo
   if (lang === 'js') {
     code.forEach((l, i) => {
       let m;
+      // TypeScript: `import type { A }` and `import { type A }` both bring in A, not `type`.
+      const noType = (s) => s.replace(/^(\s*import\s+)type\s+(?=\{|\*|[\w$]+\s+from\b)/, '$1');
       if ((m = l.match(/^\s*(?:async\s+)?function\s*\*?\s*([\w$]+)\s*\(/)) && !/^\s*export\b/.test(l)) defs.push({ name: m[1], kind: 'function', line: i + 1 });
       else if ((m = l.match(/^\s*(?:const|let|var)\s+([\w$]+)\s*=/)) && !/^\s*export\b/.test(l)) defs.push({ name: m[1], kind: 'variable', line: i + 1 });
-      else if ((m = l.match(/^\s*import\s+(?:([\w$]+)\s*,?\s*)?(?:\{([^}]*)\})?\s*(?:\*\s+as\s+([\w$]+))?\s*from\b/)) || (m = lines[i].match(/^\s*import\s+(?:\*\s+as\s+)?([\w$]+)\s+from\b/))) {
-        const names = [m[1], m[3], ...(m[2] || '').split(',').map((s) => s.trim().split(/\s+as\s+/).pop())].filter(Boolean);
+      else if ((m = noType(l).match(/^\s*import\s+(?:([\w$]+)\s*,?\s*)?(?:\{([^}]*)\})?\s*(?:\*\s+as\s+([\w$]+))?\s*from\b/)) || (m = noType(lines[i]).match(/^\s*import\s+(?:\*\s+as\s+)?([\w$]+)\s+from\b/))) {
+        const names = [m[1], m[3], ...(m[2] || '').split(',').map((s) => s.trim().split(/\s+as\s+/).pop().replace(/^type\s+/, ''))].filter(Boolean);
         for (const n of names) defs.push({ name: n, kind: 'import', line: i + 1 });
       }
     });

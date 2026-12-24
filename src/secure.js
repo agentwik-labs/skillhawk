@@ -15,6 +15,8 @@ const SECRET_KEY = /(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH)/i;
 
 const mk = (severity, rule, file, line, message, fix) => ({ severity, rule, file, line: line || 1, message, fix });
 
+/** A package name without its version: `@acme/tool@latest` is `@acme/tool`. */
+const bare = (pkg) => pkg.replace(/(?<=.)@.*$/, '');
 function lineOf(text, needle) {
   if (!needle) return 1;
   const i = text.split('\n').findIndex((l) => l.includes(needle));
@@ -56,12 +58,12 @@ function checkMcp(file, text) {
     if (/^(?:npx|bunx|pnpx)$/.test(cmd) || (cmd === 'pnpm' && args[0] === 'dlx')) {
       const pkg = pkgArgs.find((a) => a !== 'dlx');
       if (pkg && /^(?:https?:|git\+|github:|[\w.-]+\/[\w.-]+$)/.test(pkg) && !pkg.startsWith('@')) out.push(mk('high', 'mcp-remote-package', file, L(pkg), `MCP server "${name}" runs code from ${pkg}, outside the npm registry`, 'publish and pin it to a registry version, or vendor it'));
-      else if (pkg && !/^(?:@[^/]+\/)?[^@]+@(?!latest$|\*$)[\w^~.+-]+$/.test(pkg)) out.push(mk('medium', 'mcp-unpinned', file, L(pkg), `MCP server "${name}" runs ${pkg} unpinned; a new release (or a hijacked one) runs with your permissions the next time the agent starts`, `pin a version, e.g. ${pkg.replace(/@.*$/, '')}@1.2.3`));
+      else if (pkg && !/^(?:@[^/]+\/)?[^@]+@(?!latest$|\*$)[\w^~.+-]+$/.test(pkg)) out.push(mk('medium', 'mcp-unpinned', file, L(pkg), `MCP server "${name}" runs ${pkg} unpinned; a new release (or a hijacked one) runs with your permissions the next time the agent starts`, `pin a version, e.g. ${bare(pkg)}@1.2.3`));
     }
     if (/^(?:uvx|pipx)$/.test(cmd)) {
       const pkg = pkgArgs.find((a) => a !== 'run');
       if (pkg && /^(?:git\+|https?:)/.test(pkg)) out.push(mk('high', 'mcp-remote-package', file, L(pkg), `MCP server "${name}" runs code straight from ${pkg}`, 'install a pinned release from a package index'));
-      else if (pkg && !/(?:==|@)\d/.test(pkg)) out.push(mk('medium', 'mcp-unpinned', file, L(pkg), `MCP server "${name}" runs ${pkg} unpinned`, `pin a version, e.g. ${pkg}==1.2.3`));
+      else if (pkg && !/(?:==|@)\d/.test(pkg)) out.push(mk('medium', 'mcp-unpinned', file, L(pkg), `MCP server "${name}" runs ${pkg} unpinned`, `pin a version, e.g. ${bare(pkg)}==1.2.3`));
     }
     const urls = [s.url, s.serverUrl, ...args.filter((a) => /^https?:\/\//.test(a))].filter((u) => typeof u === 'string');
     for (const u of urls) if (/^http:\/\//.test(u) && !isLocalHost(u)) out.push(mk('high', 'mcp-plain-http', file, L(u), `MCP server "${name}" talks to ${u} over plain http; tool calls and tokens cross the network readable and alterable`, 'use https'));
