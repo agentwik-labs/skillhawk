@@ -127,6 +127,7 @@ test('summary and notifications carry counts only, never commands or prompts; Sl
   assert.equal(sent.text, text);
   await assert.rejects(notify(r, 'slack', { webhook: 'http://insecure' }), /https/);
   assert.match(render(r), /Nothing was stopped\. To stop the flagged processes yourself: kill 100 300/);
+  assert.match(render(r), /Not checked: agents scheduled in the cloud.*claude\.ai\/code\/routines/, 'an empty list must not read as "nothing is scheduled"');
 });
 
 test('CLI: agents --json from fixtures; --fail-on-flag exits 3', () => {
