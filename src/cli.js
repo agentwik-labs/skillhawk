@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Store } from './store.js';
 import { createServer } from './server.js';
+import { current as licenseNow } from './license.js';
 import { createMcpHandler } from './mcp.js';
 import { AGENTS, detectAgents, installBundle, listInstalled, resolveAgents, uninstall, writeAgentsIndex } from './agents.js';
 import { loadConfig, RemoteRegistry, saveConfig } from './client.js';
@@ -355,7 +356,7 @@ async function serve(_args, f) {
   const host = f.host || process.env.HOST || '127.0.0.1';
   const allowedOrigins = (process.env.SKILLYARD_ALLOWED_ORIGINS || '').split(',').filter(Boolean);
   const server = createServer({
-    dataDir: dataDir(f), allowedOrigins, log: !!f.log, plans: f.plans || process.env.SKILLYARD_PLANS || 'off',
+    dataDir: dataDir(f), allowedOrigins, log: !!f.log, plans: f.plans || process.env.SKILLYARD_PLANS || 'off', licenseSeats,
     trustProxy: !!f.trustProxy || process.env.SKILLYARD_TRUST_PROXY === '1',
     rateLimit: Number(f.rateLimit ?? process.env.SKILLYARD_RATE_LIMIT ?? 300),
   });
@@ -365,6 +366,7 @@ async function serve(_args, f) {
   await new Promise((r) => server.listen(port, host, r));
   console.log(`skillhawk registry on http://${host}:${port}  (${stats.skills} skills, data: ${server.store.dataDir})`);
   console.log(`  web: http://${host === '0.0.0.0' ? 'localhost' : host}:${port}   mcp: http://${host === '0.0.0.0' ? 'localhost' : host}:${port}/mcp`);
+  seatNote({ notice: server.store.seatNotice() });
   if (!stats.skills) console.log('  registry is empty: run `skillhawk seed` to load the bundled skills');
 }
 
@@ -562,6 +564,10 @@ async function orgPlan(sub, args, f) {
   if (st.seatsUsed > st.seats) console.log('over the limit: new members are blocked until seats are added or members revoked');
 }
 
+/** Seats on this machine's Teams license; null without one. */
+const licenseSeats = () => { const st = licenseNow(); return st.ok ? st.payload.seats : null; };
+const seatNote = (t) => { if (t.notice) console.error(`note: ${t.notice}`); };
+
 async function token(args, f) {
   const sub = args.shift();
   const remote = !f.admin && adminRemote(f);
@@ -569,7 +575,8 @@ async function token(args, f) {
     if (sub === 'create') {
       if (!f.org) throw new Error('usage: skillhawk token create --org <org> [--role reader|editor|admin] [--name n]');
       const t = await remote.request('POST', `/api/orgs/${f.org}/tokens`, { name: f.name || 'token', ...(f.role ? { role: f.role } : { scopes: String(f.scopes || 'read').split(',') }), ...(f.service ? { kind: 'service' } : {}) });
-      return console.log(`token ${t.id} (${t.scopes.join(',')} for @${t.org}${t.kind === 'service' ? ', service: no seat, public skills only' : ''}), shown once:\n  ${t.token}`);
+      console.log(`token ${t.id} (${t.scopes.join(',')} for @${t.org}${t.kind === 'service' ? ', service: no seat, public skills only' : ''}), shown once:\n  ${t.token}`);
+      return seatNote(t);
     }
     if (sub === 'list') {
       if (!f.org) throw new Error('usage: skillhawk token list --org <org>');
@@ -583,12 +590,13 @@ async function token(args, f) {
     }
     throw new Error('usage: skillhawk token create|list|revoke');
   }
-  const store = new Store(dataDir(f));
+  const store = new Store(dataDir(f), { licenseSeats });
   if (sub === 'create') {
     if (!f.org && !f.admin) throw new Error('usage: skillhawk token create --org <org> [--scopes read,publish] | --admin');
     const scopes = f.admin ? ['admin', 'read', 'publish'] : String(f.scopes || 'read').split(',');
     const t = store.createToken({ org: f.admin ? null : f.org, name: f.name || 'token', kind: f.service ? 'service' : 'member', ...(f.role ? { role: f.role } : { scopes }) }, { name: 'cli' });
     console.log(`token ${t.id} (${t.scopes.join(',')}${t.org ? ` for @${t.org}` : ', admin'}${t.kind === 'service' ? ', service: no seat, public skills only' : ''}), shown once:\n  ${t.token}`);
+    seatNote(t);
   } else if (sub === 'list') {
     for (const t of store.listTokens(f.org || null)) console.log(`${t.id}  ${t.name.padEnd(16)} ${t.scopes.join(',').padEnd(14)} created ${t.createdAt.slice(0, 10)}  last used ${t.lastUsedAt?.slice(0, 10) || 'never'}`);
   } else if (sub === 'revoke' && args[0]) {

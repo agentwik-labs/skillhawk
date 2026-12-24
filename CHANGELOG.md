@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.9.9 (2026-12-24)
 
+- Teams: the vault now says so when more people have access than the license covers. It is a note to the admin; nobody is
+  blocked. A person in two orgs counts once, and service tokens and the first `owner` token do not count.
+- Fixed five false alarms in `rules`, found by reading every warning it gave on 11 public repos: an example folder layout is no
+  longer called a stale copy of the repo; a reason after a dash or on the next line counts as a reason; rules about secrets need
+  none; a list of principles is not a procedure; a line in both CLAUDE.md and AGENTS.md is reported once.
 - Fixed four false alarms, found by running Skillhawk on awslabs/aidlc-workflows:
   - `done`: renaming or splitting a test file no longer counts as deleting it. Tests are matched by name across files, so the
     finding now says which tests are gone and how many assertions were really lost.
