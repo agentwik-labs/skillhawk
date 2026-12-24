@@ -68,6 +68,6 @@ jobs:
       - name: Install skillhawk as npm would ship it
         shell: bash
         run: npm install -g "./$(npm pack --silent)"
-      - run: node --test test/gate.test.js
+      - run: node --test test/gate.test.js test/done.test.js
       - run: node test/live/gate.mjs
         if: always()

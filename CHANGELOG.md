@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: on Windows, `done --run` and the Stop hook could not start npm and always reported failing tests.
 - **New: `skillhawk gate`**, a plan gate for Claude Code. `gate on` adds hooks that refuse code edits until you type `approve`, and
   take the approval back if the approved part of the plan changes. A shell command that writes code anyway is caught by its result.
   Push and PR wait until every requirement has evidence, every changed file is in the plan, a separate agent has reviewed that
