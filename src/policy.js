@@ -50,7 +50,10 @@ export function compile(p) {
       const shell = a === 'claude-code' ? 'Bash' : 'Shell';
       const deny = [...cmds(p).map((c) => `${shell}(${c}${c.endsWith('*') ? '' : '*'})`), ...reads(p).map((r) => `Read(${r})`)];
       const permissions = { ...(deny.length ? { deny } : {}), ...(forbidBypass ? { disableBypassPermissionsMode: 'disable' } : {}) };
-      out[a] = { 'managed-settings.json': `${JSON.stringify(Object.keys(permissions).length ? { permissions } : {}, null, 2)}\n` };
+      // Claude Code: requiring a claude.ai sign-in makes it refuse to start on ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or
+      // apiKeyHelper, `claude -p` included (code.claude.com/docs/en/authentication, "Restrict login to your organization").
+      const login = a === 'claude-code' && p.apiKeys === 'forbid' ? { forceLoginMethod: 'claudeai' } : {};
+      out[a] = { 'managed-settings.json': `${JSON.stringify({ ...(Object.keys(permissions).length ? { permissions } : {}), ...login }, null, 2)}\n` };
     }
     if (a === 'codex') {
       const lines = ['# Codex requirements: users cannot loosen these. Written by skillhawk policy.'];
