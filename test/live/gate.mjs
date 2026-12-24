@@ -7,7 +7,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 
-const W = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gate-live-')));
+const W = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'gate-live-')));
 const home = path.join(W, 'home'), config = path.join(home, '.claude'), P = path.join(W, 'shop'), remote = path.join(W, 'remote.git');
 const win = process.platform === 'win32', slash = (f) => f.split(path.sep).join('/');
 const git = (...a) => execFileSync('git', a, { cwd: P, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();

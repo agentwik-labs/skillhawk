@@ -29,7 +29,8 @@ const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 });
 const list = (cwd, ...args) => git(cwd, ...args).split('\0').filter(Boolean);
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
-const real = (f) => { try { return fs.realpathSync(f); } catch { return path.join(real(path.dirname(f)), path.basename(f)); } };
+// The one true spelling of a path: links, Windows short names (RUNNER~1) and letter case all lead to the same file.
+const real = (f) => { try { return fs.realpathSync.native(f); } catch { return path.join(real(path.dirname(f)), path.basename(f)); } };
 
 /** The repo around `cwd`: its top folder and the gate's own two files, kept in .git so they are never committed. */
 function open(cwd) {

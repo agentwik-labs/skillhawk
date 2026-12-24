@@ -54,6 +54,15 @@ test('gate: code is refused until the user types approve; the plan and files out
   assert.equal(p.edit('src/cart.js').code, 0);
 });
 
+test('gate: another spelling of the path leads to the same file', () => {
+  const p = project();
+  const link = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sh-gate-link-')), 'l');
+  fs.symlinkSync(p.d, link, 'junction');
+  const spellings = [path.join(link, 'src/cart.js'), path.join(link, 'src/brand-new.js')];
+  if (fs.existsSync(path.join(p.d, 'SRC/CART.JS'))) spellings.push(path.join(p.d, 'SRC/CART.JS'), path.join(p.d, 'SRC/New.js'));
+  for (const file_path of spellings) assert.ok(p.send('PreToolUse', { tool_name: 'Write', tool_input: { file_path } }).refused, file_path);
+});
+
 test('gate: a plan without requirements cannot be approved, and an approved plan that changes needs a new approval', () => {
   const p = project();
   p.put('plans/count.md', 'Goal: things\n\n## Progress\n');
