@@ -176,3 +176,23 @@ test('permissions: a settings file that is not valid JSON is reported, not skipp
   const r = scanPermissions({ dir: d, home: fs.mkdtempSync(path.join(os.tmpdir(), 'sh-home-')) });
   assert.ok(r.findings.some((f) => f.rule === 'invalid-json' && f.severity === 'high'));
 });
+
+test('done: a test file that was renamed or split is not deleted; tests lost on the way are', () => {
+  const T = (n, a = 1) => `test('${n}', () => {\n${'  assert.equal(f(), 1);\n'.repeat(a)}});\n`;
+  const start = () => { const d = repo(); W(d, 'test/big.test.js', T('one', 2) + T('two') + T('three') + T('four')); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'big'); git(d, 'branch', '-f', 'main'); return d; };
+  const found = (d) => check(d, { base: 'main' }).findings.filter((f) => f.severity !== 'low');
+  let d = start(); git(d, 'mv', 'test/big.test.js', 'test/renamed.test.js');
+  assert.deepEqual(found(d), [], 'renamed');
+  W(d, 'test/renamed.test.js', T('one') + T('two') + T('three') + T('four')); git(d, 'add', '-A');
+  assert.deepEqual(found(d).map((f) => f.rule), ['assertions-removed'], 'renamed and loosened');
+  d = start(); git(d, 'mv', 'test/big.test.js', 'test/big.js.bak');
+  assert.deepEqual(found(d).map((f) => f.rule), ['test-deleted'], 'renamed so that it no longer runs');
+  // Git may call a split "one renamed, one added" when the first part still looks like the old file, so try both.
+  for (const extra of [0, 30]) {
+    const setup = Array.from({ length: extra }, (_, i) => `const setup${i} = { id: ${i}, name: 'fixture ${i}' };\n`).join('');
+    const split = (a, b, c) => { const x = start(); fs.rmSync(path.join(x, 'test/big.test.js')); W(x, 'test/a.test.js', setup + a); W(x, 'test/b.test.js', setup.replaceAll('fixture', 'other') + b); if (c) W(x, 'test/c.test.js', c); git(x, 'add', '-A'); return found(x).map((f) => f.rule); };
+    assert.deepEqual(split(T('one', 2) + T('two'), T('three') + T('four')), [], `split ${extra}`);
+    assert.deepEqual(split(T('one', 2) + T('two'), T('three') + `// ${T('four').replaceAll('\n', ' ')}\n`), ['test-deleted'], `one test lost ${extra}`);
+    assert.deepEqual(split(T('one', 2) + T('two'), `${T('three')}test('four', () => {});\n`, T('unrelated', 5)), ['assertions-removed'], `hollowed out, new checks do not hide it ${extra}`);
+  }
+});

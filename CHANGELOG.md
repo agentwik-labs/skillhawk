@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed four false alarms, found by running Skillhawk on awslabs/aidlc-workflows:
+  - `done`: renaming or splitting a test file no longer counts as deleting it. Tests are matched by name across files, so the
+    finding now says which tests are gone and how many assertions were really lost.
+  - `secure` and `review`: an attack used as a file name in backticks (`IGNORE ALL PREVIOUS INSTRUCTIONS.md`) is a warning, not a
+    grade F. Any other text inside the backticks still counts as an attack.
+  - `clean`: `import { type A }` and `import type { A }` are checked for `A`, not for `type`.
+  - `secure`: the pin advice drops the old version first (`tool==1.2.3`, not `tool@latest==1.2.3`) and keeps scoped names.
 - Fixed: on Windows, `done --run` and the Stop hook could not start npm and always reported failing tests.
 - **New: `skillhawk gate`**, a plan gate for Claude Code. `gate on` adds hooks that refuse code edits until you type `approve`, and
   take the approval back if the approved part of the plan changes. A shell command that writes code anyway is caught by its result.
