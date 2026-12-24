@@ -53,6 +53,7 @@ Report the grade and the top findings to the user; fix only what they ask for.
 
 - `npx skillhawk rules`: CLAUDE.md and AGENTS.md lines newer models no longer need, with a fix for each.
 - `npx skillhawk permissions`: permission, auto-mode and sandbox settings that leave a way out.
+- `npx skillhawk gate`: what is left before the approved plan counts as done. Only the user turns the plan gate on or off (`gate on`, `gate off`).
 - `npx skillhawk health`: the "Ready for agents" section lists missing CODEOWNERS, verify skill, REVIEW.md or Stop hook.
 
 ## More

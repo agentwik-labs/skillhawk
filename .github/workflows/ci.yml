@@ -48,3 +48,26 @@ jobs:
           test "$(npx skillyard --version)" = "$(npx skillhawk --version)"   # the old command name still works
           npx skillhawk compile "$GITHUB_WORKSPACE/registry/public/$(ls "$GITHUB_WORKSPACE/registry/public" | head -1)" --to all --out compiled
           echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx skillhawk mcp | grep -q '"review_skill"'   # local MCP server answers with no registry
+
+  # The plan gate inside real Claude Code, with a scripted stand-in for the model (no account, no key, no cost).
+  gate-live:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: Install skillhawk as npm would ship it
+        shell: bash
+        run: npm install -g "./$(npm pack --silent)"
+      - run: node --test test/gate.test.js test/done.test.js
+      - run: node test/live/gate.mjs
+        if: always()

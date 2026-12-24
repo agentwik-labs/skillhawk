@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed: on Windows, `done --run` and the Stop hook could not start npm and always reported failing tests.
+- **New: `skillhawk gate`**, a plan gate for Claude Code. `gate on` adds hooks that refuse code edits until you type `approve`, and
+  take the approval back if the approved part of the plan changes. A shell command that writes code anyway is caught by its result.
+  Push and PR wait until every requirement has evidence, every changed file is in the plan, a separate agent has reviewed that
+  exact code, and `skillhawk done` passes with the tests. The log is written by the hook, not by the agent (`gate log`).
+  Start a message with "no plan" for a small change. The idea comes from the hooks in awslabs/aidlc-workflows (MIT-0).
 - Teams policy: `"apiKeys": "forbid"` now blocks API keys in Claude Code, not only reports them. The compiled settings require a
   claude.ai sign-in, and Claude Code then refuses to start on `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `apiKeyHelper`
   ([docs](https://code.claude.com/docs/en/authentication)). Compile and install the policy again: until then, `policy check`

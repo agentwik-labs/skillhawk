@@ -159,7 +159,7 @@ export function check(dir, { base, run = false } = {}) {
   let tests = null;
   if (run) {
     const tc = testCommand(top);
-    if (tc) { const t = Date.now(); const r = spawnSync(tc[0], tc[1], { cwd: top, encoding: 'utf8', timeout: 15 * 60e3 }); tests = { command: [tc[0], ...tc[1]].join(' '), code: r.status, seconds: Math.round((Date.now() - t) / 100) / 10, tail: `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-15).join('\n') }; }
+    if (tc) { const t = Date.now(); const r = spawnSync(tc[0], tc[1], { cwd: top, encoding: 'utf8', timeout: 15 * 60e3, shell: process.platform === 'win32' /* npm is npm.cmd there */ }); tests = { command: [tc[0], ...tc[1]].join(' '), code: r.status, seconds: Math.round((Date.now() - t) / 100) / 10, tail: `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-15).join('\n') }; }
     else tests = { command: null };
   }
   return { dir: top, base: b === 'HEAD' ? 'HEAD (uncommitted work only)' : b.slice(0, 10), findings, tests };
