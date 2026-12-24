@@ -29,8 +29,8 @@ export class LocalRegistry {
   readFile(scope, name, version, p) { return this.store.readFile(scope, name, version, p, this.auth).toString('utf8'); }
 }
 
-export function createServer({ dataDir = 'data', adminToken = process.env.SKILLYARD_ADMIN_TOKEN, allowedOrigins = [], log = false, publicUrl = process.env.SKILLYARD_PUBLIC_URL, plans = 'off', billing = billingConfig(), stripe, trustProxy = false, rateLimit = 0 } = {}) {
-  const store = new Store(dataDir, { plans });
+export function createServer({ dataDir = 'data', adminToken = process.env.SKILLYARD_ADMIN_TOKEN, allowedOrigins = [], log = false, publicUrl = process.env.SKILLYARD_PUBLIC_URL, plans = 'off', licenseSeats = null, billing = billingConfig(), stripe, trustProxy = false, rateLimit = 0 } = {}) {
+  const store = new Store(dataDir, { plans, licenseSeats });
   const routes = [];
   const route = (method, pattern, fn, opts = {}) => routes.push({ method, re: new RegExp(`^${pattern}$`), fn, ...opts });
   const baseOf = (req) => (publicUrl || `http://${req.headers.host}`).replace(/\/+$/, '');

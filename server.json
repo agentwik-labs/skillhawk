@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://skillhawk.ai/tools/mcp/",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "skillhawk",
-      "version": "0.9.8",
+      "version": "0.9.9",
       "transport": {
         "type": "stdio"
       },

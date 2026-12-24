@@ -19,7 +19,7 @@ The hosted Team plan matches the public Teams price: $30 a developer a month, so
 
 ## Enforcement
 
-- **Off by default.** It is on only with `serve --plans enforce` (or `SKILLYARD_PLANS=enforce`). This is passed into `createServer`, so a shell variable can't change the test suite. A self-hosted MIT server stays unlimited. `/api/health` reports `plans` and `billing`.
+- **Off by default.** It is on only with `serve --plans enforce` (or `SKILLYARD_PLANS=enforce`). This is passed into `createServer`, so a shell variable can't change the test suite. A self-hosted server never blocks a member. If more people hold tokens than its Teams license covers, `serve` and `token create` print a note to the admin (`Store.seatNotice`). `/api/health` reports `plans` and `billing`.
 - **Seat.** A seat is one distinct member name holding an active member token. Rules:
   - Each name holds at most 3 tokens, so one name can't stand in for a whole team.
   - Service tokens (`--service`, admin-only) take no seat. `canRead` refuses them private skills on every route: get, bundle, files, diff, MCP and stream.

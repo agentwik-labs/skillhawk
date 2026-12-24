@@ -20,8 +20,9 @@ export class HttpError extends Error {
 
 export class Store {
   /** plans: 'enforce' turns on seat limits, feature gates and read-only billing states (hosted vault); default off. */
-  constructor(dataDir, { plans = 'off' } = {}) {
+  constructor(dataDir, { plans = 'off', licenseSeats = null } = {}) {
     this.enforce = plans === 'enforce';
+    this.licenseSeats = licenseSeats; // () => seats on the Teams license, read when needed so a renewed key counts
     this.dataDir = path.resolve(dataDir);
     this.dbPath = path.join(this.dataDir, 'db.json');
     this.blobDir = path.join(this.dataDir, 'blobs');
@@ -47,6 +48,15 @@ export class Store {
   /** A seat is one distinct member name with at least one active member token. */
   seatsUsed(org) {
     return new Set(this.memberTokens(org).map((t) => t.name)).size;
+  }
+
+  /** A plain sentence when more people hold tokens than the Teams license covers, else null. It never blocks anyone.
+   *  One license covers the whole server, so a person in two orgs counts once; the "owner" token made with an org is not a person. */
+  seatNotice() {
+    let seats; try { seats = Number(this.licenseSeats?.()); } catch { return null; }
+    if (!(seats > 0)) return null;
+    const people = new Set(Object.values(this.db.tokens).filter((t) => t.org && !t.revoked && t.kind !== 'service' && t.name !== 'owner').map((t) => t.name)).size;
+    return people > seats ? `${people} people have access and your Teams license covers ${seats}. Nobody is blocked. Remove someone (skillhawk revoke --user <name>) or add developers: help@skillhawk.ai` : null;
   }
 
   billingState(slug) {
@@ -263,7 +273,8 @@ export class Store {
     this.log('token.create', { org, tokenId: id, scopes, role });
     this.save();
     if (org) this.audit({ action: 'token.create', org, tokenId: id, member: name, kind, scopes }, auth);
-    return { id, token: secret, org: org || null, name, scopes, kind, role: this.db.tokens[id].role };
+    const notice = org && kind === 'member' ? this.seatNotice() : null;
+    return { id, token: secret, org: org || null, name, scopes, kind, role: this.db.tokens[id].role, ...(notice ? { notice } : {}) };
   }
 
   listTokens(org) {

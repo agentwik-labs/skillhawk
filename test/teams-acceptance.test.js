@@ -85,3 +85,29 @@ test('governance counts member revocations (revoke, offboard) and only active to
   assert.equal(access.tokens.some((t) => t.name === 'bob'), false);
   assert.equal(access.revocations[0].member, 'bob');
 });
+
+test('more people than the license covers: the admin gets a note and nobody is blocked', async () => {
+  const s = createServer({ dataDir: path.join(tmp, 'seats'), adminToken: 'root', licenseSeats: () => 2 });
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${s.address().port}`;
+  for (const o of ['one', 'two']) s.store.createOrg({ slug: o });
+  const add = async (org, name, extra = {}) => (await fetch(`${url}/api/orgs/${org}/tokens`, { method: 'POST', headers: H, body: JSON.stringify({ name, role: 'reader', ...extra }) })).json();
+  assert.equal((await add('one', 'owner')).notice, undefined);
+  assert.equal((await add('one', 'ana')).notice, undefined);
+  assert.equal((await add('one', 'ben')).notice, undefined, 'exactly at the limit is fine');
+  assert.equal((await add('two', 'ana')).notice, undefined, 'the same person in a second org counts once');
+  assert.equal((await add('one', 'ci', { role: undefined, kind: 'service' })).notice, undefined);
+  const over = await add('one', 'cy');
+  assert.match(over.token, /^sy_/, 'the member is still added');
+  assert.match(over.notice, /3 people have access and your Teams license covers 2\. Nobody is blocked/);
+  s.store.revokeMember('one', 'cy');
+  assert.equal(s.store.seatNotice(), null, 'gone once someone is removed');
+  s.close();
+  // From the command line, with the 5-seat test license.
+  const dir = path.join(tmp, 'seats-cli');
+  const local = (name) => new Promise((res) => { const p = spawn(process.execPath, [CLI, 'token', 'create', '--org', 'acme', '--role', 'reader', '--name', name, '--data', dir], { env: { ...process.env, HOME: tmp, SKILLYARD_REGISTRY: '', SKILLHAWK_LICENSE: TEST_KEY, SKILLHAWK_TEST_LICENSE_PUBKEY: TEST_PUB } }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (status) => res({ status, e })); });
+  new (await import('../src/store.js')).Store(dir).createOrg({ slug: 'acme' });
+  for (const n of ['a', 'b', 'c', 'd', 'e']) assert.doesNotMatch((await local(n)).e, /people have access/);
+  const six = await local('f');
+  assert.equal(six.status, 0); assert.match(six.e, /note: 6 people have access and your Teams license covers 5/);
+});
