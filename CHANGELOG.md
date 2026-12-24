@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Teams policy: compile and install your policy again.** Until then `policy check` reports the installed files as changed.
+  - Fixed: Gemini CLI ignored the whole command policy, because it requires a `priority` on every rule and ours had none.
+    Blocked commands were not blocked in Gemini CLI in earlier versions, and `policy check` did not say so.
+  - Fixed: `denyReads` was left out for Codex and Gemini CLI without a word. Both now get it.
+  - `denyReads` means any folder at any depth on every agent (`.env` also covers `packages/api/.env`). `~/` and full paths work too.
+    GitHub Copilot used to ask, not refuse, for a file in a subfolder.
+  - `policy compile` now lists what the policy asks for that an agent will not enforce.
+  - Tested with the policy installed in Claude Code 2.1.358 and Copilot CLI 1.0.129, in Gemini CLI 0.74.1's own policy engine, and
+    with the same paths in the Codex 0.159.3 sandbox on macOS.
+
 ## 0.9.9 (2026-12-24)
 
 - Teams: the vault now says so when more people have access than the license covers. It is a note to the admin; nobody is
