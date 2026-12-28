@@ -269,7 +269,7 @@ export class Store {
     }
     const secret = `sy_${crypto.randomBytes(24).toString('base64url')}`;
     const id = crypto.randomBytes(6).toString('hex');
-    this.db.tokens[id] = { id, org: org || null, name, scopes, role: role || (scopes.includes('publish') ? 'editor' : scopes.includes('admin') ? 'admin' : 'reader'), ...(kind === 'service' ? { kind } : {}), hash: hashToken(secret), createdAt: new Date().toISOString(), lastUsedAt: null };
+    this.db.tokens[id] = { id, org: org || null, name, scopes, role: role || (scopes.includes('publish') ? 'editor' : scopes.includes('admin') ? 'admin' : 'reader'), ...(kind === 'service' ? { kind } : {}), ...(auth?.tokenId ? { createdBy: { tokenId: auth.tokenId, name: auth.name } } : {}), hash: hashToken(secret), createdAt: new Date().toISOString(), lastUsedAt: null };
     this.log('token.create', { org, tokenId: id, scopes, role });
     this.save();
     if (org) this.audit({ action: 'token.create', org, tokenId: id, member: name, kind, scopes }, auth);
@@ -281,12 +281,15 @@ export class Store {
     return Object.values(this.db.tokens).filter((t) => t.org === org).map(({ hash, ...t }) => t);
   }
 
-  revokeToken(id, org) {
+  /** The record stays, marked revoked, so the leaver report still lists it and a later call gets a clear error. */
+  revokeToken(id, org, auth = { name: 'cli' }) {
     const t = this.db.tokens[id];
     if (!t || (org !== undefined && t.org !== org)) throw new HttpError(404, 'token not found');
-    delete this.db.tokens[id];
+    const lastAdmin = t.org && !t.revoked && t.role === 'admin' && !Object.values(this.db.tokens).some((x) => x.org === t.org && x.id !== id && !x.revoked && x.role === 'admin');
+    if (lastAdmin && auth?.org) throw new HttpError(409, 'this is the last admin token of the org; create another admin first');
+    t.revoked ||= { at: new Date().toISOString(), by: auth?.name || 'admin' };
     this.log('token.revoke', { org: t.org, tokenId: id });
-    if (t.org) this.audit({ action: 'token.revoke', org: t.org, tokenId: id, member: t.name }, null);
+    if (t.org) this.audit({ action: 'token.revoke', org: t.org, tokenId: id, member: t.name }, auth);
     this.save();
   }
 
@@ -299,7 +302,10 @@ export class Store {
     this.log('member.revoke', { org, member });
     this.save();
     this.audit({ action: 'member.revoke', org, member, tokenIds: hits.map((t) => t.id) }, auth);
-    return { member, org, revoked: hits.map((t) => t.id) };
+    // Access this person handed out keeps working: say so, because one of these may be theirs under another name.
+    const ids = new Set(hits.map((t) => t.id));
+    const stillActive = Object.values(this.db.tokens).filter((t) => t.org === org && !t.revoked && ids.has(t.createdBy?.tokenId)).map((t) => ({ id: t.id, name: t.name, role: roleOf(t), createdAt: t.createdAt, lastUsedAt: t.lastUsedAt }));
+    return { member, org, revoked: [...ids], stillActive };
   }
 
   setLeaseDays(slug, days) {

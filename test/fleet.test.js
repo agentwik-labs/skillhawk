@@ -15,16 +15,45 @@ const noAgents = { collect: async () => ({ flagged: { billing: [], shell: [] } }
 test('one policy compiles to each agent\'s documented locked settings', () => {
   const c = compile(POLICY);
   assert.deepEqual(Object.keys(c).sort(), ['claude-code', 'codex', 'copilot', 'gemini']);
-  assert.deepEqual(JSON.parse(c['claude-code']['managed-settings.json']), { permissions: { deny: ['Bash(git push --force*)', 'Bash(rm -rf*)', 'Read(//**/.env)', 'Read(//**/.env/**)'], disableBypassPermissionsMode: 'disable' }, forceLoginMethod: 'claudeai' });
-  assert.deepEqual(JSON.parse(c.copilot['managed-settings.json']).permissions.deny, ['Shell(git push --force)', 'Shell(git push --force *)', 'Shell(rm -rf)', 'Shell(rm -rf *)', 'Read(//**/.env)', 'Read(//**/.env/**)']);
+  const claude = JSON.parse(c['claude-code']['managed-settings.json']);
+  assert.equal(claude.permissions.disableBypassPermissionsMode, 'disable'); assert.equal(claude.forceLoginMethod, 'claudeai');
+  for (const r of ['Bash(git push --force*)', 'Bash(git -* push --force*)', 'Bash(rm -rf*)', 'Read(//**/.env)', 'Read(//**/.env/**)']) assert.ok(claude.permissions.deny.includes(r), r);
+  const copilot = JSON.parse(c.copilot['managed-settings.json']).permissions.deny;
+  for (const r of ['Shell(git push --force)', 'Shell(git push --force *)', 'Shell(git push * --force)', 'Shell(rm -rf *)', 'Read(//**/.env)']) assert.ok(copilot.includes(r), r);
   const codex = c.codex['requirements.toml'];
   assert.match(codex, /allowed_approval_policies = \["untrusted", "on-request"\]/);
   assert.match(codex, /allowed_login_methods = \["chatgpt"\]/);
   assert.match(codex, /\{ pattern = \[\{ token = "rm" \}, \{ token = "-rf" \}\], decision = "forbidden" \}/);
   assert.deepEqual(JSON.parse(c.gemini['settings.json']), { security: { disableYoloMode: true }, mcp: { allowed: ['github'] } });
-  assert.match(c.gemini['policies/skillhawk.toml'], /commandPrefix = "rm -rf"\ndecision = "deny"\npriority = 999/);
+  assert.match(c.gemini['policies/skillhawk.toml'], /toolName = "run_shell_command"\nargsPattern = ".*"\ndecision = "deny"\npriority = 999/);
   assert.match(policyHash(POLICY), /^[0-9a-f]{12}$/);
   assert.deepEqual(Object.keys(compile({ ...POLICY, agents: ['codex'] })), ['codex']);
+});
+
+test('a blocked command is blocked in its usual spellings, and its neighbours are not', () => {
+  const c = compile({ name: 'x', denyCommands: ['git push --force', 'rm -rf', 'npm publish'] });
+  const claude = JSON.parse(c['claude-code']['managed-settings.json']).permissions.deny;
+  for (const r of ['Bash(git push --force*)', 'Bash(git push * --force*)', 'Bash(git push * -f*)', 'Bash(rm -fr*)', 'Bash(rm -r -f*)', 'Bash(npm publish*)']) assert.ok(claude.includes(r), r);
+  assert.match(c.codex['requirements.toml'], /\{ token = "push" \}, \{ token = "-f" \}/);
+  const pats = [...c.gemini['policies/skillhawk.toml'].matchAll(/argsPattern = (".*")/g)].map((m) => JSON.parse(m[1]));
+  for (const p of pats) assert.doesNotMatch(p, /\([^()]*[*+][^()]*\)[*+?{]/, 'Gemini CLI skips a rule with a repeat inside a repeat');
+  const denied = (command) => pats.some((p) => new RegExp(p).test(`{\0"command":${JSON.stringify(command)}\0}`));
+  for (const x of ['git push --force', 'git push origin main --force', 'git push -f', 'git -C . push --force', 'rm -rf x', 'rm -fr x', 'rm -r -f x', '/bin/rm -rf x', 'cd a && git push --force', 'ls\nrm -rf x', 'npm publish']) assert.ok(denied(x), x);
+  for (const x of ['git push origin main', 'git push --force-with-lease', 'rm -r x', 'rm file', 'git push origin feature-f', 'npm run rm-rf', 'npm test']) assert.ok(!denied(x), x);
+});
+
+test('a colleague cannot replace a failing device report with a passing one', async () => {
+  const s = createServer({ dataDir: tmp(), adminToken: 'root' });
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  s.store.createOrg({ slug: 'acme' });
+  const [dana, eve, boss] = [['dana', 'reader'], ['eve', 'editor'], ['boss', 'admin']].map(([name, role]) => s.store.createToken({ org: 'acme', name, role }));
+  const send = async (t, compliant) => (await fetch(`http://127.0.0.1:${s.address().port}/api/fleet/checkups`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${t.token}` }, body: JSON.stringify({ skillhawkCheckup: 1, version: 't', machine: 'dana-mbp', days: 30, from: '2026-12-01', to: '2026-12-18', repos: [], cost: { usd: 1, sessions: 1, unattendedUsd: 0, byModel: [], byRepo: [], noPriceFor: [] }, secrets: { found: 0, different: 0, byKind: {}, places: [] }, billing: { jobs: [], shell: [] }, risky: [], tests: [], policy: { policy: 'acme', hash: 'h', agents: [], compliant, violations: [] } }) })).status;
+  const now = () => s.store.db.fleet.acme['dana-mbp'];
+  assert.equal(await send(dana, false), 200);
+  assert.equal(await send(eve, true), 403); assert.equal(now().file.policy.compliant, false);
+  assert.equal(await send(boss, true), 200, 'an org admin can take a device over'); assert.equal(now().by.name, 'boss');
+  assert.deepEqual(s.store.auditLog({ org: 'acme' }).filter((e) => e.action.startsWith('fleet.')).map((e) => `${e.action} ${e.who}`).sort(), ['fleet.checkup boss', 'fleet.checkup dana', 'fleet.refused eve']);
+  s.close();
 });
 
 test('denyReads reaches every agent, at any depth, in the home folder and as a full path', () => {
@@ -43,13 +72,14 @@ test('denyReads reaches every agent, at any depth, in the home folder and as a f
 });
 
 test('compile names what an agent will not enforce', () => {
-  const all = gaps({ ...POLICY, denyCommands: ['rm -rf', 'curl *'] }).join('\n');
+  const all = gaps({ ...POLICY, denyCommands: ['rm -rf', 'curl * evil.com', 'npm publish *'] }).join('\n');
   assert.match(all, /A script the agent writes and runs can still open the file/);
   assert.match(all, /Gemini CLI and GitHub Copilot: API keys are not blocked/);
   assert.match(all, /Codex and GitHub Copilot: the MCP allowlist is not blocked or reported/);
-  assert.match(all, /Codex: commands with \* are not blocked: curl \*/);
+  assert.match(all, /Codex: commands with \* are not blocked: curl \* evil\.com\./);
   assert.doesNotMatch(gaps({ ...POLICY, agents: ['codex'] }).join('\n'), /Gemini|Copilot/);
-  assert.deepEqual(gaps({ name: 'x', denyCommands: ['rm -rf'] }), []);
+  assert.match(gaps({ name: 'x', denyCommands: ['rm -rf'] }).join(), /a guardrail, not a wall/);
+  assert.deepEqual(gaps({ name: 'x', bypass: 'forbid' }), []);
 });
 
 test('a device is checked agent by agent: missing, changed, bypass mode, unlisted tool server; installed, it is in policy', async () => {

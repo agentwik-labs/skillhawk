@@ -149,7 +149,7 @@ ${nav(b, 'teams')}
     <div class="hero-copy">
       <p class="tm-kicker" data-load style="--d:0ms">Skillhawk Teams</p>
       <h1 id="tm-h" class="lines"><span class="line"><span data-load style="--d:40ms">One policy.</span></span><span class="line"><span data-load style="--d:100ms">Every agent.</span></span><span class="line"><span data-load style="--d:160ms">Knowledge that stays.</span></span></h1>
-      <p class="lead" data-load style="--d:300ms">One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine, with proof it held. When someone leaves, what only they knew stays, from git history and opt-in sharing, never from their agent sessions.</p>
+      <p class="lead" data-load style="--d:300ms">One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot on every developer's machine, and a check that each machine still follows it. When someone leaves, what only they knew stays, from git history and opt-in sharing, never from their agent sessions.</p>
       <p class="pp-act" data-load style="--d:380ms">${buy ? `<a class="hm-btn pp-buy" href="#tc-t">Price and buy Teams${arrow}</a>` : `<a class="hm-btn pp-buy" href="${pilotLink(b)}">Start a ${T.pilotDays}-day pilot${arrow}</a>`}</p>
       <p class="cmd-note" data-load style="--d:440ms">${buy ? `Or <a class="link" href="${pilotLink(b)}">start with a ${T.pilotDays}-day pilot</a>: one` : 'One'} month at your team's price, from ${usd(teamsPilotUsd(T.minSeats))} for ${T.minSeats} developers, invoiced by email and credited to your first year.${buy ? '' : ` Or <a class="link" href="${WAIT_MAIL}">join the free waitlist</a> for self-serve checkout.`}</p>
     </div>

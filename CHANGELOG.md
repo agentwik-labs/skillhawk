@@ -1,7 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.9.10 (2026-12-28)
 
+- **Vault security: update the server, then look at your members** (`skillhawk token list --org <org>`). Found by attacking our own vault:
+  - Only an org admin can create or revoke tokens. Before, an editor could make a second token under another name and keep access
+    after being offboarded, or delete an admin's token.
+  - `offboard` and `revoke` name the access a leaver handed out that still works. This is known only for tokens made from this version on.
+  - Token revokes are logged under the name of the person who did them (they were logged as anonymous), and the last admin token
+    of an org cannot be removed by its own org.
+  - A device report belongs to the token that first sent it, so a colleague cannot replace a failing report with a passing one.
+    Refusals and changes are in the audit log. Reports still come from the device itself: they are a check, not proof.
+- Teams policy: `denyCommands` covers the usual spellings: flags after other arguments, `-f` for `git push --force`, `rm -fr`, `rm -r -f`.
+  Codex matches only the start of a command, so there a flag after other arguments is still not blocked; `policy compile` says so.
+- License keys are checked only against our own public key; a setting meant for our tests worked in the released package too.
 - **Teams policy: compile and install your policy again.** Until then `policy check` reports the installed files as changed.
   - Fixed: Gemini CLI ignored the whole command policy, because it requires a `priority` on every rule and ours had none.
     Blocked commands were not blocked in Gemini CLI in earlier versions, and `policy check` did not say so.

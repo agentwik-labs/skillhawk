@@ -14,6 +14,7 @@ import { buildEvidence, verifyEvidence } from '../src/evidence.js';
 import { buildGovernance } from '../src/governance.js';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'skillyard.js');
+const PRELOAD = new URL('./_license.js', import.meta.url).href;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skillhawk-accept-'));
 let server; let base;
 const H = { authorization: 'Bearer root', 'content-type': 'application/json' };
@@ -22,7 +23,7 @@ const skill = (name) => ({
   'skill.json': Buffer.from(JSON.stringify({ name, version: '1.0.0', title: name, summary: `${name} summary`, category: 'engineering', tags: ['t'] })),
 });
 // async: the server runs in this process, so a blocking spawn would deadlock it
-const cli = (args) => new Promise((res) => { const p = spawn(process.execPath, [CLI, ...args], { env: { ...process.env, HOME: tmp, SKILLYARD_REGISTRY: base, SKILLYARD_TOKEN: 'root', SKILLHAWK_LICENSE: TEST_KEY, SKILLHAWK_TEST_LICENSE_PUBKEY: TEST_PUB, SKILLHAWK_NO_HINTS: '1', SKILLYARD_DATA: '' }, cwd: tmp }); let stdout = ''; let stderr = ''; p.stdout.on('data', (d) => { stdout += d; }); p.stderr.on('data', (d) => { stderr += d; }); p.on('close', (status) => res({ status, stdout, stderr })); });
+const cli = (args) => new Promise((res) => { const p = spawn(process.execPath, ['--import', PRELOAD, CLI, ...args], { env: { ...process.env, HOME: tmp, SKILLYARD_REGISTRY: base, SKILLYARD_TOKEN: 'root', SKILLHAWK_LICENSE: TEST_KEY, SH_TEST_PUB: TEST_PUB, SKILLHAWK_NO_HINTS: '1', SKILLYARD_DATA: '' }, cwd: tmp }); let stdout = ''; let stderr = ''; p.stdout.on('data', (d) => { stdout += d; }); p.stderr.on('data', (d) => { stderr += d; }); p.on('close', (status) => res({ status, stdout, stderr })); });
 
 before(async () => {
   server = createServer({ dataDir: path.join(tmp, 'data'), adminToken: 'root' });
@@ -105,9 +106,30 @@ test('more people than the license covers: the admin gets a note and nobody is b
   s.close();
   // From the command line, with the 5-seat test license.
   const dir = path.join(tmp, 'seats-cli');
-  const local = (name) => new Promise((res) => { const p = spawn(process.execPath, [CLI, 'token', 'create', '--org', 'acme', '--role', 'reader', '--name', name, '--data', dir], { env: { ...process.env, HOME: tmp, SKILLYARD_REGISTRY: '', SKILLHAWK_LICENSE: TEST_KEY, SKILLHAWK_TEST_LICENSE_PUBKEY: TEST_PUB } }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (status) => res({ status, e })); });
+  const local = (name) => new Promise((res) => { const p = spawn(process.execPath, ['--import', PRELOAD, CLI, 'token', 'create', '--org', 'acme', '--role', 'reader', '--name', name, '--data', dir], { env: { ...process.env, HOME: tmp, SKILLYARD_REGISTRY: '', SKILLHAWK_LICENSE: TEST_KEY, SH_TEST_PUB: TEST_PUB } }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (status) => res({ status, e })); });
   new (await import('../src/store.js')).Store(dir).createOrg({ slug: 'acme' });
   for (const n of ['a', 'b', 'c', 'd', 'e']) assert.doesNotMatch((await local(n)).e, /people have access/);
   const six = await local('f');
   assert.equal(six.status, 0); assert.match(six.e, /note: 6 people have access and your Teams license covers 5/);
+});
+
+test('an editor cannot hand out or remove access, so nobody keeps a way in after being removed', async () => {
+  const s = createServer({ dataDir: path.join(tmp, 'access'), adminToken: 'root' });
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${s.address().port}`;
+  const api = async (m, p, t, b) => { const r = await fetch(url + p, { method: m, headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: b && JSON.stringify(b) }); return { status: r.status, body: await r.json() }; };
+  s.store.createOrg({ slug: 'acme' });
+  const T = '/api/orgs/acme/tokens'; const add = async (t, name, role) => (await api('POST', T, t, { name, role })).body;
+  const owner = await add('root', 'owner', 'admin'), eve = await add(owner.token, 'eve', 'editor'), bob = await add(owner.token, 'bob', 'reader');
+  assert.equal((await api('POST', T, eve.token, { name: 'build-bot', role: 'reader' })).status, 403);
+  assert.equal((await api('DELETE', `${T}/${owner.id}`, eve.token)).status, 403);
+  assert.equal((await api('DELETE', `${T}/${owner.id}`, owner.token)).status, 409, 'the last admin cannot lock everyone out');
+  assert.equal((await api('DELETE', `${T}/${bob.id}`, bob.token)).status, 200, 'anyone may give up their own');
+  assert.equal((await api('GET', '/api/whoami', bob.token)).status, 401);
+  assert.equal(s.store.auditLog({ org: 'acme' }).find((e) => e.action === 'token.revoke').who, 'bob', 'the log names who did it');
+  // An admin who leaves may have made a second way in: revoke lists it.
+  const ann = await add(owner.token, 'ann', 'admin'); const spare = await add(ann.token, 'ci-bot', 'editor');
+  const cut = (await api('POST', '/api/orgs/acme/revoke', owner.token, { member: 'ann' })).body;
+  assert.deepEqual(cut.stillActive.map((t) => t.id), [spare.id]);
+  s.close();
 });
