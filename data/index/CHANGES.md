@@ -2,6 +2,21 @@
 
 Newest first. Data: one JSON file per week in this folder; `latest.json` is the newest.
 
+## 2026-12-28
+
+343 skills from 14 repositories; grades A=101 B=55 C=145 D=30 F=12; 6 with a high security finding.
+
+Graded with skillhawk 0.9.10; the week before used 0.9.8. Part of the change is the checks, not the skills.
+
+Since 2026-12-23: 0 added, 6 removed, 1 changed.
+- `emilkowalski/skills/skills/emil-design-eng`: grade D -> B
+- removed `emilkowalski/skills/skills/animate`
+- removed `emilkowalski/skills/skills/animation-performance`
+- removed `emilkowalski/skills/skills/find-animation-opportunities`
+- removed `emilkowalski/skills/skills/interrupt-ui`
+- removed `emilkowalski/skills/skills/remove-animations`
+- removed `emilkowalski/skills/skills/review-animations`
+
 ## 2026-12-23
 
 349 skills from 14 repositories; grades A=104 B=56 C=146 D=31 F=12; 6 with a high security finding.
