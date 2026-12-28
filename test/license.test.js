@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { signKey, TEST_KEY } from './_license.js';
+import { signKey, TEST_KEY, TEST_PUB } from './_license.js';
 import { verify, requireTeams, renewIfDue, load } from '../src/license.js';
 
 const BIN = path.resolve('bin/skillyard.js');
@@ -44,8 +45,9 @@ test('revoke and offboard pass the gate on an expired key; other Teams commands 
   assert.throws(() => requireTeams('serve', { env: { ...process.env, ...env } }), /expired/);
 });
 
-test('the test public key only works under node --test', () => {
-  assert.equal(verify(TEST_KEY, { env: { SKILLHAWK_TEST_LICENSE_PUBKEY: process.env.SKILLHAWK_TEST_LICENSE_PUBKEY } }).ok, false);
+test('no environment variable makes a home-made key valid', () => {
+  const r = spawnSync(process.execPath, ['bin/skillyard.js', 'policy', 'compile', 'x.json'], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: 'child', SKILLHAWK_TEST_LICENSE_PUBKEY: TEST_PUB, SH_TEST_PUB: TEST_PUB, SKILLHAWK_LICENSE: TEST_KEY } });
+  assert.match(r.stderr, /not issued by Skillhawk, or altered/);
 });
 
 test('a subscription key renews near its end or after it; the environment key of a server picks up the renewed copy', async () => {

@@ -38,6 +38,30 @@ export function loadPolicy(file) {
 }
 const agentsOf = (p) => p.agents?.length ? p.agents : Object.keys(AGENTS);
 const cmds = (p) => (p.denyCommands || []).map((c) => c.trim()).filter(Boolean);
+// The same flag, written another way. A rule for one spelling covers the others.
+const SAME = [[/^git push$/, [['--force'], ['-f']]], [/^rm$/, [['-rf'], ['-fr'], ['-r', '-f'], ['-f', '-r'], ['-Rf'], ['-fR'], ['-R', '-f'], ['--recursive', '--force'], ['--force', '--recursive']]]];
+/** "git push --force" -> { base: "git push", flags: [["--force"], ["-f"]] }: the program with its subcommand, then the flags that make
+ *  it dangerous, wherever they stand. Anything else (a word after a flag, or a *) is taken as written: flags is null. */
+function forms(c) {
+  const w = c.replace(/\s*\*+$/, '').split(/\s+/), i = w.findIndex((x) => x.startsWith('-'));
+  if (c.replace(/\s*\*+$/, '').includes('*') || (i >= 0 && (i === 0 || w.slice(i).some((x) => !x.startsWith('-'))))) return { base: w.join(' '), flags: null };
+  if (i < 0) return { base: w.join(' '), flags: [[]] };
+  const base = w.slice(0, i).join(' '), own = w.slice(i);
+  const same = SAME.find(([re, sets]) => re.test(base) && sets.some((s) => s.join(' ') === own.join(' ')));
+  return { base, flags: same ? same[1] : [own] };
+}
+/** The prefix rules for one command: the flags right after it, and after other arguments. */
+const spellings = (c) => { const { base, flags } = forms(c); return (/^git \S/.test(base) && flags ? [base, base.replace('git ', 'git -* ')] : [base]).flatMap((b) => prefixes(b, flags)); };
+const prefixes = (base, flags) => (flags ? flags.flatMap((f) => (f.length ? [`${base} ${f.join(' ')}`, `${base} * ${f.join(' * ')}`] : [base])) : [base]);
+const reEsc = (t) => t.replace(/[.+^${}()|[\]\\*?]/g, '\\$&');
+/** Gemini CLI: one pattern per spelling, matched anywhere in the shell command, so a path before the program or another command in
+ *  front does not hide it. It refuses patterns with a repeat inside a repeat, and skips the rule, so these stay plain. */
+function geminiCommand(c) {
+  const { base, flags } = forms(c), rest = '[^;&|\\x00]*', word = (t) => t.split('*').map(reEsc).join(rest);
+  const [prog, ...sub] = base.split(' ').map(word);
+  const start = `\\x00"command":[^\\x00]*(?:[^A-Za-z0-9_.-]|\\\\n)${prog}${sub.length ? `(?:\\s|\\s${rest}\\s)${sub.join('\\s+')}` : ''}`;
+  return (flags || [[]]).map((f) => `${start}${f.map((x) => `${rest}\\s${reEsc(x)}`).join('')}[^A-Za-z0-9_-]`);
+}
 /** denyReads, each as one of three kinds: { root: '~' } in the home folder, { root: '/' } a full path, { root: '' } any folder at
  *  any depth (".env" also means "packages/api/.env"). A folder covers everything in it. */
 const reads = (p) => (p.denyReads || []).map((r) => r.trim()).filter(Boolean).map((r) => {
@@ -63,7 +87,7 @@ export function compile(p) {
     if (a === 'claude-code' || a === 'copilot') {
       const shell = a === 'claude-code' ? 'Bash' : 'Shell';
       // Copilot reads "rm -rf *" as "starts with rm -rf" and anything else as that exact command, so it gets both.
-      const cmd = a === 'claude-code' ? (c) => [`${shell}(${c}${c.endsWith('*') ? '' : '*'})`] : (c) => { const b = c.replace(/\s*\*+$/, ''); return [`${shell}(${b})`, `${shell}(${b} *)`]; };
+      const cmd = (c) => spellings(c).flatMap((b) => (a === 'claude-code' ? [`${shell}(${b}*)`] : [`${shell}(${b})`, `${shell}(${b} *)`]));
       const deny = [...cmds(p).flatMap(cmd), ...readRules(p)];
       const permissions = { ...(deny.length ? { deny } : {}), ...(forbidBypass ? { disableBypassPermissionsMode: 'disable' } : {}) };
       // Claude Code: requiring a claude.ai sign-in makes it refuse to start on ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or
@@ -75,7 +99,7 @@ export function compile(p) {
       const lines = ['# Codex requirements: users cannot loosen these. Written by skillhawk policy.'];
       if (forbidBypass) lines.push('allowed_approval_policies = ["untrusted", "on-request"]', 'allowed_sandbox_modes = ["read-only", "workspace-write"]');
       if (p.apiKeys === 'forbid') lines.push('allowed_login_methods = ["chatgpt"]');
-      const rules = cmds(p).filter((c) => !c.includes('*')).map((c) => `  { pattern = [${c.split(/\s+/).map((t) => `{ token = ${q(t)} }`).join(', ')}], decision = "forbidden" },`);
+      const rules = cmds(p).filter((c) => !c.replace(/\s*\*+$/, '').includes('*')).flatMap((c) => { const f = forms(c); return f.flags ? f.flags.map((x) => [f.base, ...x].join(' ')) : [f.base]; }).map((c) => `  { pattern = [${c.split(/\s+/).map((t) => `{ token = ${q(t)} }`).join(', ')}], decision = "forbidden" },`);
       if (rules.length) lines.push('', '[rules]', 'prefix_rules = [', ...rules, ']');
       const files = reads(p).map(({ root, rest }) => (root === '~' ? '~/' : root ? '/' : '/**/') + rest);
       if (files.length) lines.push('', '[permissions.filesystem]', `deny_read = [${files.map(q).join(', ')}]`);
@@ -83,7 +107,7 @@ export function compile(p) {
     }
     if (a === 'gemini') {
       const s = { security: { ...(forbidBypass ? { disableYoloMode: true } : {}) }, ...(Array.isArray(p.mcpAllowlist) ? { mcp: { allowed: [...p.mcpAllowlist] } } : {}) };
-      const rules = cmds(p).map((c) => `[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = ${q(c.replace(/\s*\*+$/, ''))}\ndecision = "deny"\npriority = 999\n`);
+      const rules = cmds(p).flatMap(geminiCommand).map((x) => `[[rule]]\ntoolName = "run_shell_command"\nargsPattern = ${q(x)}\ndecision = "deny"\npriority = 999\n`);
       for (const r of reads(p)) rules.push(`[[rule]]\ntoolName = ["read_file", "read_many_files", "grep_search", "run_shell_command"]\nargsPattern = ${q(geminiRead(r))}\ndecision = "deny"\npriority = 999\n`);
       out[a] = { 'settings.json': `${JSON.stringify(s, null, 2)}\n`, ...(rules.length ? { 'policies/skillhawk.toml': `# Gemini CLI admin policy. Written by skillhawk policy.\n${rules.join('\n')}` } : {}) };
     }
@@ -102,7 +126,11 @@ export function gaps(p) {
   }
   if (p.apiKeys === 'forbid') add(['gemini', 'copilot'], 'API keys are not blocked, only reported by policy check.');
   if (Array.isArray(p.mcpAllowlist)) { add(['claude-code'], 'the MCP allowlist is not blocked, only reported by policy check.'); add(['codex', 'copilot'], 'the MCP allowlist is not blocked or reported.'); }
-  const star = cmds(p).filter((c) => c.includes('*')); if (star.length) add(['codex'], `commands with * are not blocked: ${star.join(', ')}. Write them without it.`);
+  if (cmds(p).length) {
+    out.push('denyCommands is a guardrail, not a wall. It stops the usual spellings; a script, an alias or another program can still do the same thing. Protect what matters where it lives too, for example with branch protection on GitHub.');
+    const late = cmds(p).filter((c) => forms(c).flags?.some((f) => f.length)); if (late.length) add(['codex'], `a flag that comes after other arguments is not blocked (Codex matches only the start of a command): ${late.join(', ')}.`);
+  }
+  const star = cmds(p).filter((c) => c.replace(/\s*\*+$/, '').includes('*')); if (star.length) add(['codex'], `commands with * are not blocked: ${star.join(', ')}. Write them without it.`);
   return out;
 }
 export const policyHash = (p) => crypto.createHash('sha256').update(JSON.stringify(compile(p))).digest('hex').slice(0, 12);

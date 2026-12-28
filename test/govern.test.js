@@ -36,16 +36,16 @@ test('beacon is off by default and enabling needs the legal flag', async () => {
   assert.ok(!/\/r\//.test(await pullText(alice)));
   assert.throws(() => store.setBeacon('acme', true, false), /legal-review/);
   assert.ok(!store.getOrg('acme').beacon?.enabled);
-  assert.throws(() => execFileSync('node', [BIN, 'org', 'settings', 'acme', '--beacon', 'on', '--data', path.join(tmp, 'data')], { stdio: 'pipe' }), /legal-review/);
+  assert.throws(() => execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'org', 'settings', 'acme', '--beacon', 'on', '--data', path.join(tmp, 'data')], { stdio: 'pipe' }), /legal-review/);
 });
 
 test('org settings --beacon on succeeds with --i-have-legal-review', () => {
   const data = path.join(tmp, 'cli-data');
   new Store(data).createOrg({ slug: 'beta' });
-  const out = execFileSync('node', [BIN, 'org', 'settings', 'beta', '--beacon', 'on', '--i-have-legal-review', '--data', data]).toString();
+  const out = execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'org', 'settings', 'beta', '--beacon', 'on', '--i-have-legal-review', '--data', data]).toString();
   assert.match(out, /@beta: beacon on/);
   assert.equal(new Store(data).getOrg('beta').beacon.enabled, true);
-  execFileSync('node', [BIN, 'org', 'settings', 'beta', '--beacon', 'off', '--data', data]);
+  execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'org', 'settings', 'beta', '--beacon', 'off', '--data', data]);
   assert.equal(new Store(data).getOrg('beta').beacon.enabled, false);
 });
 
@@ -66,7 +66,7 @@ test('enabled beacon adds one reference link; a hit is recorded; unknown token i
   assert.deepEqual(Object.keys(a[0]).sort(), ['at', 'ip', 'org', 'recipient', 'referer', 'skill', 'token', 'userAgent', 'version']);
   await fetch(`${m[1]}/r/AAAAAAAAAAAAAAAAAAAAAA`);
   assert.equal(store.alerts('acme').length, 1);
-  const out = execFileSync('node', [BIN, 'alerts', '--org', 'acme', '--data', path.join(tmp, 'data')]).toString();
+  const out = execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'alerts', '--org', 'acme', '--data', path.join(tmp, 'data')]).toString();
   assert.match(out, /alice/);
   store.setBeacon('acme', false, false);
 });
@@ -93,7 +93,7 @@ test('evidence pack names the leaker, verifies signature and hash chain', async 
 test('tampering with an audit line breaks audit verify', () => {
   const data = path.join(tmp, 'data');
   assert.equal(store.verifyAudit().ok, true);
-  assert.match(execFileSync('node', [BIN, 'audit', 'verify', '--data', data]).toString(), /^ok/);
+  assert.match(execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'audit', 'verify', '--data', data]).toString(), /^ok/);
   const file = path.join(data, 'audit.jsonl');
   const orig = fs.readFileSync(file, 'utf8');
   const lines = orig.trim().split('\n');
@@ -102,7 +102,7 @@ test('tampering with an audit line breaks audit verify', () => {
   const r = store.verifyAudit();
   assert.equal(r.ok, false);
   assert.match(r.errors.join(' '), /line 2/);
-  assert.throws(() => execFileSync('node', [BIN, 'audit', 'verify', '--data', data], { stdio: 'pipe' }));
+  assert.throws(() => execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'audit', 'verify', '--data', data], { stdio: 'pipe' }));
   // removing an entry also breaks the chain
   fs.writeFileSync(file, `${orig.trim().split('\n').filter((_, i) => i !== 2).join('\n')}\n`);
   assert.equal(store.verifyAudit().ok, false);

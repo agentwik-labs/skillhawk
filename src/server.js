@@ -129,14 +129,23 @@ export function createServer({ dataDir = 'data', adminToken = process.env.SKILLY
     const { tidy } = await import('./checkup.js');
     let f; try { f = tidy(body); } catch (e) { throw new HttpError(400, e.message); }
     const fleet = ((store.db.fleet ||= {})[auth.org] ||= {});
-    fleet[f.machine] = { at: new Date().toISOString(), file: f };
+    // A device belongs to the token that first reported it, so nobody can replace a colleague's failing report with a passing
+    // one. An org admin can take a device over; so can anyone once that first token is revoked (a reinstalled laptop).
+    const old = Object.hasOwn(fleet, f.machine) ? fleet[f.machine] : null, owner = old?.by && store.db.tokens[old.by.tokenId];
+    if (owner && !owner.revoked && old.by.tokenId !== auth.tokenId && auth.role !== 'admin') {
+      store.audit({ action: 'fleet.refused', org: auth.org, machine: f.machine, reportedBy: old.by.name }, auth);
+      throw new HttpError(403, `${f.machine} is reported by another member; use another --name or ask an org admin`);
+    }
+    const state = (x) => (x?.policy ? `${x.policy.hash}:${x.policy.compliant}` : 'none');
+    if (!old || old.by?.tokenId !== auth.tokenId || state(old.file) !== state(f)) store.audit({ action: 'fleet.checkup', org: auth.org, machine: f.machine, compliant: f.policy ? f.policy.compliant : null, policy: f.policy?.hash || null }, auth);
+    Object.defineProperty(fleet, f.machine, { value: { at: new Date().toISOString(), by: { tokenId: auth.tokenId, name: auth.name }, file: f }, enumerable: true, configurable: true, writable: true });
     store.save();
     return { stored: f.machine, devices: Object.keys(fleet).length };
   });
   route('GET', '/api/orgs/([a-z0-9-]+)/fleet', ({ auth, m }) => {
     orgManager(auth, m[1]);
     const fleet = store.db.fleet?.[m[1]] || {};
-    return { devices: Object.entries(fleet).map(([machine, x]) => ({ machine, at: x.at, compliant: x.file.policy ? x.file.policy.compliant : null })) };
+    return { devices: Object.entries(fleet).map(([machine, x]) => ({ machine, at: x.at, reportedBy: x.by?.name || null, compliant: x.file.policy ? x.file.policy.compliant : null })) };
   });
   route('GET', '/api/orgs/([a-z0-9-]+)/fleet/report', async ({ auth, m }) => {
     orgManager(auth, m[1]);
@@ -146,19 +155,18 @@ export function createServer({ dataDir = 'data', adminToken = process.env.SKILLY
     return { raw: renderHtml(combine(files), { company: m[1] }), type: 'text/html; charset=utf-8' };
   });
   route('GET', '/api/orgs/([a-z0-9-]+)/tokens', ({ auth, m }) => { orgManager(auth, m[1]); return { tokens: store.listTokens(m[1]) }; });
+  // Access is an admin's job: an editor who could create or delete tokens could keep a way in after being removed.
   route('POST', '/api/orgs/([a-z0-9-]+)/tokens', ({ auth, m, body }) => {
-    orgManager(auth, m[1]);
+    if (!store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create tokens');
     const scopes = Array.isArray(body?.scopes) ? body.scopes : ['read'];
     if (scopes.includes('admin')) throw new HttpError(400, 'org tokens cannot have the admin scope');
     const kind = body?.kind === 'service' ? 'service' : 'member';
-    if (kind === 'service' && !store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create service tokens');
     const role = typeof body?.role === 'string' ? body.role : undefined;
-    if (role === 'admin' && !store.isOrgAdmin(auth, m[1])) throw new HttpError(403, 'only an org admin can create admin tokens');
     return { status: 201, body: store.createToken({ org: m[1], name: body?.name || 'token', kind, ...(role ? { role } : { scopes }) }, auth) };
   });
   route('DELETE', '/api/orgs/([a-z0-9-]+)/tokens/([a-f0-9]+)', ({ auth, m }) => {
-    orgManager(auth, m[1]);
-    store.revokeToken(m[2], m[1]);
+    if (!store.isOrgAdmin(auth, m[1]) && !(auth?.org === m[1] && auth.tokenId === m[2])) throw new HttpError(403, 'only an org admin can revoke someone else\'s token');
+    store.revokeToken(m[2], m[1], auth);
     return { revoked: true };
   });
   route('GET', '/api/orgs/([a-z0-9-]+)/events', ({ auth, m }) => { orgManager(auth, m[1]); return { events: store.events(m[1]) }; });

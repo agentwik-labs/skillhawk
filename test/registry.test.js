@@ -114,7 +114,7 @@ test('security scan blocks malicious skills and flags risky ones', async () => {
 });
 
 test('token management over the API', async () => {
-  const h = { Authorization: `Bearer ${acmeToken}`, 'Content-Type': 'application/json' };
+  const h = { Authorization: `Bearer ${server.store.createToken({ org: 'acme', name: 'boss', role: 'admin' }).token}`, 'Content-Type': 'application/json' };
   const created = await (await fetch(`${base}/api/orgs/acme/tokens`, { method: 'POST', headers: h, body: JSON.stringify({ name: 'ci', scopes: ['read'] }) })).json();
   assert.match(created.token, /^sy_/);
   const listed = await (await fetch(`${base}/api/orgs/acme/tokens`, { headers: h })).json();
@@ -122,7 +122,7 @@ test('token management over the API', async () => {
   assert.equal((await fetch(`${base}/api/orgs/acme/tokens`, { headers: { Authorization: `Bearer ${acmeRead}` } })).status, 403);
   assert.equal((await fetch(`${base}/api/orgs/acme/tokens`, { method: 'POST', headers: h, body: JSON.stringify({ scopes: ['admin'] }) })).status, 400);
   assert.equal((await fetch(`${base}/api/orgs/acme/tokens/${created.id}`, { method: 'DELETE', headers: h })).status, 200);
-  await assert.rejects(reg(created.token).search({}), /invalid token/);
+  await assert.rejects(reg(created.token).search({}), /access revoked/);
 });
 
 test('MCP: initialize, tools, prompts, resources, auth', async () => {

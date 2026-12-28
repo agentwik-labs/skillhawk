@@ -149,13 +149,13 @@ test('CLI: mark appends to marks.json and trace reads it', () => {
   const marks = path.join(tmp, 'marks.json');
   const src = path.join(ROOT, 'registry', 'public', 'code-review');
   for (const who of ['alice', 'bob']) {
-    const out = execFileSync('node', [BIN, 'mark', src, '--recipient', who, '--version', '1.0.0', '--secret', SECRET, '--out', path.join(tmp, who), '--marks', marks], { encoding: 'utf8' });
+    const out = execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'mark', src, '--recipient', who, '--version', '1.0.0', '--secret', SECRET, '--out', path.join(tmp, who), '--marks', marks], { encoding: 'utf8' });
     assert.match(out, /review grade A/);
   }
   assert.equal(JSON.parse(fs.readFileSync(marks, 'utf8')).length, 2);
   assert.ok(fs.existsSync(path.join(tmp, 'bob', 'skill.json')) || fs.existsSync(path.join(tmp, 'bob', 'SKILL.md')));
   const leak = path.join(tmp, 'leak.md');
   fs.writeFileSync(leak, fs.readFileSync(path.join(tmp, 'bob', 'SKILL.md'), 'utf8').split('\n').slice(10, 40).join('\n'));
-  const out = execFileSync('node', [BIN, 'trace', leak, '--marks', marks, '--secret', SECRET], { encoding: 'utf8' });
+  const out = execFileSync('node', ['--import', new URL('./_license.js', import.meta.url).href, BIN, 'trace', leak, '--marks', marks, '--secret', SECRET], { encoding: 'utf8' });
   assert.match(out.split('\n')[0], /^bob\b/);
 });

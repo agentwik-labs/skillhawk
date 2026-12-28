@@ -55,8 +55,9 @@ export async function offboardCmd(args, f) {
   if (!member) throw new Error('usage: skillhawk offboard <member> [--org o] [--out report.md] [--repo path ...]');
   const reg = new RemoteRegistry(loadConfig());
   const org = await orgOf(reg, f);
-  await reg.request('POST', `/api/orgs/${org}/revoke`, { member });
+  const cut = await reg.request('POST', `/api/orgs/${org}/revoke`, { member });
   let md = formatReport(await reg.request('GET', `/api/orgs/${org}/members/${encodeURIComponent(member)}/holdings`));
+  if (cut.stillActive?.length) md += `\n## Check these: access ${member} gave out that still works\n\n${cut.stillActive.map((t) => `- ${t.name} (${t.role}), token ${t.id}, created ${t.createdAt.slice(0, 10)}, last used ${t.lastUsedAt?.slice(0, 10) || 'never'}. Not a colleague? \`skillhawk token revoke ${t.id} --org ${org}\``).join('\n')}\n`;
   const repos = [].concat(f.repo && f.repo !== true ? f.repo : []).flatMap((x) => String(x).split(','));
   if (repos.length) md += await knowledgeSection((f.as && f.as !== true) ? f.as : member, repos);
   if (f.out && f.out !== true) { fs.writeFileSync(f.out, md); console.log(`revoked ${member}; report written to ${f.out}`); } else process.stdout.write(md);

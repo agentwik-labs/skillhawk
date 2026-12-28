@@ -306,7 +306,7 @@ body.sp { padding: 0; display: flex; gap: 0; border-radius: 0; background: var(-
     const built = (team?.items || []).filter((x) => x.startsWith('Built: ')).map((x) => strip(x, 'Built'));
     const building = (team?.items || []).filter((x) => x.startsWith('Building: ')).map((x) => strip(x, 'Building'));
     const groups = journey.PROTECT.groups.map((g) => ({ name: g.name, tools: g.tools.filter((t) => !/Not offered/.test(t.note || '')) }));
-    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, with proof it held, and team knowledge that stays when someone leaves. ${team?.onSale ? 'Buy it online or start with a 30-day pilot.' : '30-day pilot or free waitlist.'}`,
+    page({ p: '/teams/', title: 'Skillhawk Teams: one policy for every coding agent', description: `${team ? `${team.price} ${team.per}. ` : ''}One set of rules for Claude Code, Codex, Gemini CLI and GitHub Copilot, and a check that each machine still follows it, and team knowledge that stays when someone leaves. ${team?.onSale ? 'Buy it online or start with a 30-day pilot.' : '30-day pilot or free waitlist.'}`,
       ld: [crumbs([['Skillhawk', '/'], ['Teams', '/teams/']])],
       body: (b) => `${trail(b, [['Skillhawk', ''], ['Teams']])}
     <h1>Skillhawk Teams</h1>

@@ -36,18 +36,19 @@ export const GATED = {
 const home = () => process.env.SKILLHAWK_HOME || path.join(os.homedir(), '.skillhawk');
 const keyFile = () => path.join(home(), 'license');
 
-function publicKey(env = process.env) {
-  // Tests sign their own keys; the override only works under `node --test`.
-  if (env.NODE_TEST_CONTEXT && env.SKILLHAWK_TEST_LICENSE_PUBKEY) return env.SKILLHAWK_TEST_LICENSE_PUBKEY;
+/** The key licenses are checked against. No environment variable changes it; tests replace `trust.pem` in their own process. */
+export const trust = { pem: null };
+function publicKey() {
+  if (trust.pem) return trust.pem;
   return fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'license-public-key.pem'), 'utf8');
 }
 
 /** { ok, signed, payload?, reason?, daysLeft?, inGrace? }. signed = issued by Skillhawk, even if expired. */
-export function verify(token, { now = Date.now(), env = process.env } = {}) {
+export function verify(token, { now = Date.now() } = {}) {
   const [body, sig] = String(token || '').trim().split('.');
   if (!body || !sig) return { ok: false, signed: false, reason: 'not a license key' };
   let good = false;
-  try { good = crypto.verify(null, Buffer.from(body), crypto.createPublicKey(publicKey(env)), Buffer.from(sig, 'base64url')); } catch { good = false; }
+  try { good = crypto.verify(null, Buffer.from(body), crypto.createPublicKey(publicKey()), Buffer.from(sig, 'base64url')); } catch { good = false; }
   if (!good) return { ok: false, signed: false, reason: 'not issued by Skillhawk, or altered' };
   let payload;
   try { payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { return { ok: false, signed: false, reason: 'unreadable key' }; }
@@ -63,7 +64,7 @@ export const load = (env = process.env) => {
   const set = (env.SKILLHAWK_LICENSE || '').trim();
   if (!set) return saved();
   // the renewed copy of the same subscription wins over the older key a server was started with
-  const a = verify(set, { env }).payload; const tok = saved(); const b = tok ? verify(tok, { env }) : null;
+  const a = verify(set).payload; const tok = saved(); const b = tok ? verify(tok) : null;
   return a?.sub && b?.signed && b.payload?.sub === a.sub && b.payload.exp > a.exp ? tok : set;
 };
 
